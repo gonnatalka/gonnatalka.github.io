@@ -716,7 +716,31 @@ body.zoom #colors .sw,body.zoom #mcolors .sw{width:19px;height:19px}
 #colldlg .row{flex-wrap:wrap}
 #colldlg{width:min(620px,94vw)}
 #colldlg .csm{font-size:13px}
-#collbar .cbd{height:28px;padding:0 10px;border-radius:999px;border:0;background:linear-gradient(135deg,#21a366,#2fbf7a);color:#fff;font:600 13px Onest,system-ui,sans-serif;cursor:pointer;white-space:nowrap}
+#collbar .cbd{display:inline-flex;align-items:center;gap:8px;min-height:34px;padding:3px 12px 3px 14px;border-radius:999px;border:1px solid var(--line,#d5dbe8);background:var(--bar,#fff);color:var(--ink,#1d2433);font:600 14px Onest,system-ui,sans-serif;cursor:pointer;white-space:nowrap}
+#collbar .cbd.on{border:0;background:linear-gradient(135deg,#21a366,#2fbf7a);color:#fff;box-shadow:0 3px 10px rgba(33,163,102,.3)}
+#collbar .cbd small{font-weight:500;font-size:12px;opacity:.85}
+#collbar .cbd b{font-size:15px}
+#collbar .cbd i{font-style:normal;font-size:11px;opacity:.8}
+#collbar .cu.on{background:#e9f8f0;border-color:#9fdcbc;color:#14583a;display:inline-flex;align-items:center;gap:6px}
+#collbar .cwait{display:inline-flex;align-items:center;gap:6px}
+#collbar .cnt{height:28px;padding:0 12px;border-radius:999px;border:0;background:#fff3bf;color:#7a5600;font:600 13px Onest,system-ui,sans-serif;cursor:pointer;animation:cpulse 1.2s ease-in-out 3}
+@keyframes cpulse{50%{box-shadow:0 0 0 6px rgba(250,200,60,.35)}}
+.sd{width:9px;height:9px;border-radius:50%;background:#21a366;flex:none;display:inline-block}
+.sd.off{background:#c4cad6}
+#collmenu{position:fixed;z-index:2000004;min-width:240px;max-width:min(340px,94vw);max-height:70vh;overflow:auto;padding:6px;border-radius:14px;background:var(--bar,#fff);border:1px solid var(--line,#d5dbe8);box-shadow:0 12px 32px rgba(20,30,60,.2);display:flex;flex-direction:column;gap:2px;font:500 14px Onest,system-ui,sans-serif}
+#collmenu[hidden]{display:none}
+#collmenu button{display:flex;align-items:center;gap:10px;width:100%;min-height:40px;padding:6px 12px;border:0;border-radius:10px;background:none;color:var(--ink,#1d2433);font:inherit;text-align:left;cursor:pointer}
+#collmenu button:hover{background:rgba(61,91,217,.08)}
+#collmenu button.here{background:#e9f8f0;font-weight:600}
+#collmenu button small{margin-left:auto;font-size:12px;color:var(--mute,#667)}
+#collmenu .mi{width:9px;text-align:center}
+#collmenu .mall{color:var(--accent,#3d5bd9);border-top:1px solid var(--line,#d5dbe8);border-radius:0 0 10px 10px;margin-top:4px}
+#collmenu p{margin:8px 12px;color:var(--mute,#667)}
+.rcur{position:absolute;left:0;top:0;z-index:2000000;pointer-events:none;transition:transform .12s linear,opacity .5s}
+.rcur svg{width:24px;height:24px;display:block;fill:#3d5bd9;filter:drop-shadow(0 1px 2px rgba(0,0,0,.3))}
+.rcur span{position:absolute;left:18px;top:20px;padding:2px 9px;border-radius:999px;background:#3d5bd9;color:#fff;font:600 12px/1.5 Onest,system-ui,sans-serif;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.18)}
+.rcur.t svg{fill:#e8590c}.rcur.t span{background:#e8590c}
+.rcur.idle{opacity:.35}
 #colldlg .snow{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;justify-content:space-between;margin:4px 0 12px;padding:10px 12px;border-radius:12px;background:#e9f8f0;color:#14583a}
 #colldlg .slist{display:flex;flex-direction:column;gap:6px;max-height:min(46vh,420px);overflow:auto;margin:6px 0 0}
 #colldlg .sempty{margin:8px 0}
@@ -735,7 +759,7 @@ body.zoom #colors .sw,body.zoom #mcolors .sw{width:19px;height:19px}
 #colldlg .sadd{display:flex;gap:8px;margin:12px 0 0}
 #colldlg .sadd input{flex:1}
 #colldlg #stot{margin:8px 0 0}#colldlg #stot:empty{display:none}
-@media(max-width:600px){#collbar{right:6px;left:auto;padding:4px 6px;gap:4px}#collbar .cu{height:26px;padding:0 8px;font-size:12px}#collbar .cu.me{display:none}}
+@media(max-width:600px){#collbar{right:6px;left:auto;padding:4px 6px;gap:4px}#collbar .cu{height:26px;padding:0 8px;font-size:12px}#collbar .cu.me{display:none}#collbar .cbd small{display:none}}
 </style>
 </head>
 <body>
@@ -8766,14 +8790,16 @@ function listen(){
   CO.pg=pages[cur]?pid(pages[cur]):'';
   R.child('fr').once('value').then(s=>{if(CO.R!==R)return;const v=s.val()||{};for(const k in v)if(!CO.fr.has(k))CO.fr.set(k,v[k]);CO.frOk=true;flushSoon(50)}).catch(()=>{});
   R.child('d').on('value',onVal,e=>{say('Немає доступу до бази: перевірте правила.')});
-  R.child('u').on('value',s=>{CO.users=s.val()||{};bar()});
+  R.child('cur/'+CO.me).onDisconnect().remove();
+  R.child('u').on('value',s=>{CO.users=s.val()||{};bar();drawCurs()});
+  R.child('cur').on('value',s=>{CO.curs=s.val()||{};drawCurs()});
   CO.db.ref('.info/connected').on('value',s=>{CO.conn=!!s.val();bar()});
   CO.on=true;bar();
 }
 function stop(){
   const R=CO.R;CO.on=false;
-  if(R){try{R.child('d').off();R.child('u').off();CO.db.ref('.info/connected').off();R.child('u/'+CO.me).remove().catch(()=>{});R.child('u/'+CO.me).onDisconnect().cancel()}catch(e){}}
-  CO.R=null;CO.users={};CO.blobs.clear();CO.bget.clear();CO.infl.clear();
+  if(R){try{R.child('d').off();R.child('u').off();R.child('cur').off();R.child('cur/'+CO.me).remove().catch(()=>{});CO.db.ref('.info/connected').off();R.child('u/'+CO.me).remove().catch(()=>{});R.child('u/'+CO.me).onDisconnect().cancel()}catch(e){}}
+  CO.R=null;CO.users={};CO.curs={};drawCurs();CO.blobs.clear();CO.bget.clear();CO.infl.clear();
   document.body.classList.remove('coll-st');
   pages.forEach(p=>{p._cwp=null});
   bar();
@@ -8804,6 +8830,7 @@ async function joinRoom(room,host,role,name){
 }
 /* вчитель: відкрити дошку учня; своя дошка запам’ятовується, щоб до неї повернутися */
 async function openStudent(room,name){
+  if(CO.note&&CO.note.r===room)CO.note=null;
   if(CO.on&&CO.room===room)return;
   if(!name){try{name=(await (await dbc()).ref('rooms/'+room+'/meta/n').once('value')).val()||''}catch(e){}}
   if(!CO.on){try{CO.own=await lessonData()}catch(e){CO.own=null}}
@@ -8824,38 +8851,130 @@ function errText(e){const s=String(e&&(e.code||e.message)||e);return /permission
 /* ---------- вигляд: кнопка, смужка з учасниками ---------- */
 const btn=$('#collbtn'),cbar=$('#collbar'),dlg=$('#colldlg');
 function say(m){CO.msg=m||'';bar()}
+const isT=()=>!!LS.get('doshka.tk')&&CO.role!=='s';
 function bar(){
   btn.classList.toggle('act',CO.on);
-  if(!CO.on&&!CO.msg){cbar.hidden=true;return}
+  const T=isT();
+  if(!CO.on&&!CO.msg&&!CO.note&&!(T&&SL.ready)){cbar.hidden=true;menu(true);return}
   cbar.hidden=false;
   try{const b=document.querySelector('.bar').getBoundingClientRect();cbar.style.top=Math.round(b.bottom+8)+'px'}catch(e){}
   const idx=id=>pages.findIndex(p=>p._sid===id);
   let h='';
-  if(CO.on){
-    h+='<span class="cdot'+(CO.conn?' ok':'')+'" title="'+(CO.conn?'Зв’язок є':'Немає зв’язку: зміни передадуться, щойно зв’язок повернеться')+'"></span>';
-    if(CO.role==='t'&&CO.sname)h+='<button class="cbd" data-c="list" title="Мої учні">Дошка: '+esc(CO.sname)+'</button>';
-    const us=Object.entries(CO.users).sort((a,b)=>(a[1].r==='t'?0:1)-(b[1].r==='t'?0:1)||String(a[1].n).localeCompare(String(b[1].n)));
-    for(const [id,u] of us){
-      if(id===CO.me&&CO.role==='t')continue;
-      const i=idx(u.pg),me=id===CO.me;
-      h+='<button class="cu'+(me?' me':'')+(u.r==='t'?' t':'')+'" data-pg="'+esc(u.pg||'')+'" title="'+(me?'Це ви':'Перейти на сторінку, де зараз '+esc(u.n))+'">'+esc(u.n||'Без імені')+(me?' (ви)':'')+(i>=0&&pages.length>1?' · стор. '+(i+1):'')+'</button>';
+  if(CO.on)h+='<span class="cdot'+(CO.conn?' ok':'')+'" title="'+(CO.conn?'Зв’язок є':'Немає зв’язку: зміни передадуться, щойно зв’язок повернеться')+'"></span>';
+  if(T){
+    h+='<button class="cbd'+(CO.on?' on':'')+'" data-c="menu" aria-haspopup="menu" title="Перейти на дошку іншого учня">'+(CO.on?'<small>Дошка учня</small><b>'+esc(CO.sname||'…')+'</b>':'<b>Моя дошка</b>')+'<i>▾</i></button>';
+    if(CO.on){
+      const seenN=new Set(),st=Object.entries(CO.users).filter(([id,u])=>id!==CO.me&&u&&u.r==='s'&&!seenN.has(u.n)&&seenN.add(u.n));
+      if(st.length)for(const [id,u] of st){const i=idx(u.pg);h+='<button class="cu on" data-pg="'+esc(u.pg||'')+'" title="Перейти на сторінку, де зараз '+esc(u.n)+'"><span class="sd"></span>'+esc(u.n||'Учень')+' на дошці'+(i>=0&&pages.length>1?' · стор. '+(i+1):'')+'</button>'}
+      else h+='<span class="cwait"><span class="sd off"></span>'+esc(CO.sname||'Учень')+' зараз не на дошці</span>';
+    }else{
+      const on=Object.keys(SL.list).filter(r=>SL.on[r]);
+      for(const r of on)h+='<button class="cu on" data-r="'+esc(r)+'" title="Відкрити дошку"><span class="sd"></span>'+esc(SL.list[r].n||'Учень')+' на дошці</button>';
     }
-    if(!us.some(([id])=>id!==CO.me))h+='<span class="cwait">'+(CO.role==='t'?'учня зараз немає на дошці':'вчителя зараз немає на дошці')+'</span>';
+  }else if(CO.on){
+    const us=Object.entries(CO.users).sort((a,b)=>(a[1].r==='t'?0:1)-(b[1].r==='t'?0:1));
+    for(const [id,u] of us){
+      const i=idx(u.pg),me=id===CO.me;
+      h+='<button class="cu'+(me?' me':'')+(u.r==='t'?' t':'')+'" data-pg="'+esc(u.pg||'')+'" title="'+(me?'Це ти':'Перейти на сторінку, де зараз '+esc(u.n))+'">'+esc(u.n||'Без імені')+(me?' (ти)':'')+(i>=0&&pages.length>1?' · стор. '+(i+1):'')+'</button>';
+    }
+    if(!us.some(([id])=>id!==CO.me))h+='<span class="cwait">вчителя зараз немає на дошці</span>';
   }
+  if(CO.note)h+='<button class="cnt" data-r="'+esc(CO.note.r)+'">'+esc(CO.note.t)+' — відкрити</button>';
   if(CO.msg)h+='<span class="cmsg">'+esc(CO.msg)+'</span>';
   cbar.innerHTML=h;
+  if(!cmenu.hidden)menu();
 }
+/* меню швидкого переходу між дошками учнів */
+const cmenu=document.createElement('div');cmenu.id='collmenu';cmenu.hidden=true;cmenu.setAttribute('role','menu');document.body.append(cmenu);
+function menu(close){
+  if(close){cmenu.hidden=true;return}
+  const rows=Object.entries(SL.list).sort((a,b)=>String(a[1].n).localeCompare(String(b[1].n),'uk'));
+  let h='';
+  if(CO.on)h+='<button data-own="1"><span class="mi">↩</span>Моя дошка</button>';
+  for(const [r,s] of rows){const here=CO.on&&CO.room===r;h+='<button data-r="'+esc(r)+'"'+(here?' class="here"':'')+'><span class="sd'+(SL.on[r]?'':' off')+'"></span>'+esc(s.n||'Без імені')+'<small>'+(here?'відкрита зараз':SL.on[r]?'на дошці':'')+'</small></button>'}
+  if(!rows.length)h+='<p>Учнів ще немає.</p>';
+  h+='<button data-c="list" class="mall">Усі учні й посилання…</button>';
+  cmenu.innerHTML=h;
+  const b=cbar.querySelector('.cbd');
+  if(b){const r=b.getBoundingClientRect();cmenu.style.top=Math.round(r.bottom+6)+'px';cmenu.style.right=Math.max(6,Math.round(innerWidth-r.right))+'px'}
+  cmenu.hidden=false;
+}
+cmenu.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;menu(true);
+  if(b.dataset.own)backToOwn();
+  else if(b.dataset.c==='list')showList();
+  else if(b.dataset.r&&!(CO.on&&CO.room===b.dataset.r))openStudent(b.dataset.r,(SL.list[b.dataset.r]||{}).n||'');
+});
+document.addEventListener('pointerdown',e=>{if(!cmenu.hidden&&!e.target.closest('#collmenu,#collbar .cbd'))menu(true)},true);
 addEventListener('resize',()=>{if(!cbar.hidden)bar()});
 cbar.addEventListener('click',e=>{
-  if(e.target.closest('[data-c="list"]')){showList();return}
+  if(e.target.closest('[data-c="menu"]')){if(cmenu.hidden)menu();else menu(true);return}
+  const n=e.target.closest('[data-r]');
+  if(n){if(n.classList.contains('cnt'))CO.note=null;openStudent(n.dataset.r,(SL.list[n.dataset.r]||{}).n||'');return}
   const b=e.target.closest('.cu');if(!b)return;
-  if(b.classList.contains('me')){showDlg(CO.role==='t'?'list':'student');return}
+  if(b.classList.contains('me')){showDlg('student');return}
   const i=pages.findIndex(p=>p._sid===b.dataset.pg);if(i>=0&&i!==cur)go(i);
 });
+
+/* ---------- стрілочки інших людей з підписом ---------- */
+const CUR=new Map();
+const ARR='<svg viewBox="0 0 24 24"><path d="M4 2.5l15 9.2-6.6 1.6-3.4 6.9z" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg>';
+function drawCurs(){
+  const seen=new Set();
+  for(const [id,c] of Object.entries(CO.curs||{})){
+    if(id===CO.me||!c||!CO.on)continue;const u=CO.users[id];if(!u)continue;
+    const p=pages.find(q=>q._sid===c.p);if(!p)continue;
+    let o=CUR.get(id);
+    if(!o){o={el:document.createElement('div'),n:null,k:'',t:Date.now()};o.el.className='rcur';o.el.innerHTML=ARR+'<span></span>';CUR.set(id,o)}
+    o.el.classList.toggle('t',u.r==='t');
+    if(o.n!==u.n){o.n=u.n;o.el.querySelector('span').textContent=u.n||'…'}
+    if(o.el.parentNode!==p.el)p.el.append(o.el);
+    const k=c.x+','+c.y;if(o.k!==k){o.k=k;o.t=Date.now();o.el.classList.remove('idle')}
+    o.el.style.transform='translate('+(+c.x||0)+'px,'+(+c.y||0)+'px)';
+    seen.add(id);
+  }
+  for(const [id,o] of CUR)if(!seen.has(id)){o.el.remove();CUR.delete(id)}
+}
+setInterval(()=>{const n=Date.now();for(const o of CUR.values())o.el.classList.toggle('idle',n-o.t>8000)},2000);
+let curT=0,curLast=null;
+stage.addEventListener('pointermove',e=>{
+  if(!CO.on||!CO.R||Object.keys(CO.users).length<2)return;
+  const p=pages[cur];if(!p)return;const r=p.cv.getBoundingClientRect();
+  curLast={x:Math.round(e.clientX-r.left),y:Math.round(e.clientY-r.top),p:pid(p)};
+  if(curT)return;
+  curT=setTimeout(()=>{curT=0;if(CO.on&&CO.R&&curLast)CO.R.child('cur/'+CO.me).set(curLast).catch(()=>{})},110);
+},{passive:true,capture:true});
+stage.addEventListener('pointerleave',()=>{curLast=null;if(CO.on&&CO.R)CO.R.child('cur/'+CO.me).remove().catch(()=>{})});
+
+/* ---------- учні вчителя: хто зараз на дошці (вчитель бачить завжди) ---------- */
+let SW=null;
+function watchStudents(){
+  if(SW)return SW;
+  if(!LS.get('doshka.tk'))return Promise.resolve();
+  SW=(async()=>{
+    const db=await dbc();SL.db=db;
+    await new Promise(ok=>{
+      db.ref('rooms/'+tkey()+'/list').on('value',s=>{
+        SL.list=s.val()||{};
+        for(const r of Object.keys(SL.w))if(!SL.list[r]){db.ref('rooms/'+r+'/u').off();delete SL.w[r];delete SL.on[r]}
+        for(const r of Object.keys(SL.list))if(!SL.w[r]){
+          SL.w[r]=1;
+          db.ref('rooms/'+r+'/u').on('value',x=>{
+            const u=x.val()||{},was=SL.on[r];SL.on[r]=Object.values(u).some(z=>z&&z.r==='s');
+            if(was===false&&SL.on[r]&&!(CO.on&&CO.room===r)){CO.note={r,t:(SL.list[r]&&SL.list[r].n||'Учень')+' зараз на дошці'};setTimeout(()=>{if(CO.note&&CO.note.r===r){CO.note=null;bar()}},15000)}
+            renderList();bar();
+          });
+        }
+        SL.ready=true;renderList();bar();ok();
+      },()=>{SW=null;ok()});
+    });
+  })().catch(()=>{SW=null});
+  return SW;
+}
 const linkOf=room=>{const h=LS.get('doshka.fb')||CO.host;return location.origin+location.pathname+'?r='+room+(h===DEFDB?'':'&db='+encodeURIComponent(h))};
 
 /* ---------- панель «Мої учні» ---------- */
-const SL={list:{},on:{},refs:[],open:'',db:null,sz:{}};
+const SL={list:{},on:{},w:{},refs:[],open:'',db:null,sz:{},ready:false};
 const fmt=b=>b<1024*1024?Math.max(1,Math.round(b/1024))+' КБ':(b/1048576).toFixed(b<10*1048576?1:0).replace('.',',')+' МБ';
 const GRACE=12*3600*1000;
 /* розмір дошки учня й прибирання файлів, які давно ніде не потрібні */
@@ -8878,20 +8997,11 @@ async function dropFile(db,k){
 function unwatch(){SL.refs.forEach(([r,f])=>{try{r.off('value',f)}catch(e){}});SL.refs=[]}
 async function showList(note){
   if(!LS.get('doshka.fb'))return showDlg('setup');
-  showDlg('list',note);
+  menu(true);showDlg('list',note);tkey();
   try{
-    const db=await dbc();unwatch();SL.db=db;
-    const lr=db.ref('rooms/'+tkey()+'/list');
-    const f=lr.on('value',s=>{
-      SL.list=s.val()||{};
-      for(const r of Object.keys(SL.list))if(!(r in SL.on)){
-        SL.on[r]=false;const ur=db.ref('rooms/'+r+'/u');
-        const g=ur.on('value',x=>{const u=x.val()||{};SL.on[r]=Object.values(u).some(z=>z&&z.r==='s');renderList()});
-        SL.refs.push([ur,g]);roomInfo(db,r);
-      }
-      renderList();
-    },e=>{const m=dlg.querySelector('.slist');if(m)m.innerHTML='<p class="cwarn">'+esc(errText(e))+'</p>'});
-    SL.refs.push([lr,f]);
+    await watchStudents();
+    const db=await dbc();renderList();
+    for(const r of Object.keys(SL.list))roomInfo(db,r);
   }catch(e){const m=dlg.querySelector('.slist');if(m)m.innerHTML='<p class="cwarn">'+esc(errText(e))+'</p>'}
 }
 function roomSize(r){const z=SL.sz[r];if(!z)return 0;let t=z.sz;for(const k in z.fr)t+=+z.fr[k]||0;return t}
@@ -8968,6 +9078,7 @@ function showDlg(st,note){
       (CO.on&&CO.role==='t'?'<div class="snow"><span>Зараз відкрита дошка учня: <b>'+esc(CO.sname||'')+'</b></span><button data-c="own">Повернутися до своєї дошки</button></div>':'<p class="csm">У кожного учня своя дошка: усе на ній зберігається між уроками. Відкрийте дошку учня, щоб працювати з ним; ваша дошка почекає, поки ви повернетеся.</p>')+
       '<div class="slist"><p class="sempty">Завантажую список…</p></div>'+
       '<p class="csm" id="stot"></p>'+
+      '<label class="clab ctn">Ваше ім’я для учнів (так підписана ваша стрілочка)<input id="ctname" type="text" autocomplete="off" maxlength="40" value="'+esc(LS.get('doshka.tname')||'Вчитель')+'"></label>'+
       '<div class="sadd"><input id="snew" type="text" autocomplete="off" maxlength="40" placeholder="Ім’я нового учня"><button class="primary" data-c="add">Додати</button></div>'+
       '<div class="row"><button data-c="setup" class="clink">Налаштування</button><span class="sp"></span><button data-c="close">Закрити</button></div>';
   }else if(st==='student'){
@@ -8984,7 +9095,12 @@ function showDlg(st,note){
   if(!dlg.open)try{dlg.showModal()}catch(e){dlg.setAttribute('open','')}
   if(st==='setup'){const f=$('#cfb');setTimeout(()=>f.focus(),30)}
 }
-dlg.addEventListener('close',()=>{unwatch();SL.on={};SL.open=''});
+dlg.addEventListener('close',()=>{SL.open=''});
+dlg.addEventListener('change',e=>{
+  if(e.target.id!=='ctname')return;
+  const n=e.target.value.trim().replace(/\s+/g,' ').slice(0,40)||'Вчитель';LS.set('doshka.tname',n);
+  if(CO.on&&CO.role==='t'&&CO.R){CO.name=n;CO.R.child('u/'+CO.me+'/n').set(n).catch(()=>{})}
+});
 const Q=new URLSearchParams(location.search),QR=(Q.get('r')||'').replace(/[^a-z0-9]/gi,''),QH=hostOf(Q.get('db'))||(Q.get('r')?DEFDB:'');
 async function joinS(){
   say('Відкриваю дошку…');
@@ -9023,6 +9139,7 @@ btn.onclick=()=>{
   if(CO.on&&CO.role==='s'){showDlg('student');return}
   if(!LS.get('doshka.fb'))showDlg('setup');else showList();
 };
+watchStudents();
 /* відкрили посилання учня */
 if(QR&&QH){
   const s=LS.get('doshka.coll');
