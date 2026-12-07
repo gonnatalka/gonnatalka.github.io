@@ -47,6 +47,10 @@ button.primary{background:var(--accent);border-color:var(--accent);color:var(--a
 .page.bg-pink{background:#fbe8ee}
 .page.bg-peach{background:#fdeadb}
 .page.bg-sand{background:#efe2c9}
+.page.bg-black{background:#16181d}
+.page.bg-green{background:#1f4b3b}
+.page.bg-navy{background:#1b2f57}
+#stage[data-dark] #ted{background:rgba(24,28,38,.92)}
 .pg{width:52px;height:24px;box-sizing:border-box;border:1px solid var(--line);border-radius:6px;padding:0 4px;background:var(--bg);color:var(--ink);font:inherit;font-size:13px;text-align:center;flex:none;-webkit-user-select:text;user-select:text}
 select{font:inherit;color:var(--ink);background:var(--bar);border:1px solid var(--line);border-radius:8px;padding:5px 8px}
 .page.cur{display:block}
@@ -592,6 +596,7 @@ body.zoom .credit #vext{width:32px;height:32px;font-size:20px}
 #handbtn svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 #handbtn:hover{background:#e9eefb;transform:translateY(-1px)}
 #handbtn.on{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;box-shadow:0 3px 10px rgba(61,91,217,.32)}
+#handbtn:not(.on){color:#34405a;box-shadow:0 0 0 1.5px #7d89a3,0 2px 10px rgba(20,30,60,.16)}
 #pgdock .tabs button[data-del]{width:32px;height:28px;margin-left:6px;padding:0;font-size:14px}
 #pgdock .tabs button[data-del].on{width:auto;padding:0 10px;font-size:12px}
 @media (max-width:1720px){
@@ -736,6 +741,22 @@ body.zoom #colors .sw,body.zoom #mcolors .sw{width:19px;height:19px}
 .av{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;flex:none;overflow:hidden;color:#fff;font:700 11px Onest,system-ui,sans-serif;letter-spacing:.02em}
 .av img{width:100%;height:100%;object-fit:cover;display:block}
 .av.off{opacity:.45;filter:grayscale(.6)}
+#collbar .ctl{display:inline-flex;align-items:center;gap:6px;height:32px;min-width:32px;padding:0 7px;border-radius:999px;border:1px solid var(--line,#d5dbe8);background:var(--bar,#fff);color:var(--mute,#667);font:600 12px Onest,system-ui,sans-serif;cursor:pointer;box-shadow:0 2px 8px rgba(20,30,60,.08);white-space:nowrap}
+#collbar .ctl svg,#collbar .cst svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#collbar .ctl.act{background:#3d5bd9;border-color:#3d5bd9;color:#fff}
+#collbar .ctl.act.lock{background:#e8590c;border-color:#e8590c}
+#collbar .ctl.ov{padding:0 12px}
+#collbar .cst{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:999px;background:#eef3ff;color:#2443b8;font:600 12px Onest,system-ui,sans-serif;box-shadow:0 2px 8px rgba(20,30,60,.08)}
+#collbar .cst.lock{background:#fff0e6;color:#a0410a}
+.coll-lock .bar,.coll-lock #pgdock,.coll-lock #handbtn,.coll-lock #vup,.coll-lock #vdn{pointer-events:none!important;opacity:.45}
+.coll-lock #stage{pointer-events:none!important}
+.coll-ov #collbar{transform:scale(var(--ovk,1));transform-origin:top right;max-width:calc((100vw - 20px)/var(--ovk,1))}
+.coll-ov #collmenu{transform:scale(var(--ovk,1));transform-origin:top right}
+#colldlg .stpl{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:12px 0 0;padding:10px 12px;border-radius:12px;background:var(--bg);border:1px dashed var(--line);font-size:13px;color:var(--mute)}
+#colldlg .stpl:empty{display:none}
+#colldlg .stpl b{color:var(--ink)}
+#colldlg .stb{display:flex;gap:6px;flex-wrap:wrap}
+#colldlg .stb button{height:32px;padding:0 10px;font-size:13px}
 #colldlg .savb{padding:0;border:0;background:none;border-radius:50%;cursor:pointer;height:auto!important}
 #colldlg .savb .av{width:36px;height:36px;font-size:13px}
 #colldlg .savb .av.on{box-shadow:0 0 0 3px #7fd1a6}
@@ -820,7 +841,7 @@ body.zoom #colors .sw,body.zoom #mcolors .sw{width:19px;height:19px}
     <button id="collbtn" title="Спільна робота з учнем: учень заходить за посиланням і працює з вами на цій дошці" aria-label="Спільна робота з учнем"><svg viewBox="0 0 24 24" fill="none" stroke="#3d5bd9" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="8.5" cy="8" r="3.2"/><path d="M2.8 19.5c.4-3.3 2.8-5.3 5.7-5.3s5.3 2 5.7 5.3"/><circle cx="16.6" cy="9" r="2.6"/><path d="M15.6 14.4c.3-.1.7-.1 1-.1 2.4 0 4.3 1.7 4.6 4.6"/></svg></button>
     <button id="save" title="Зберегти урок" aria-label="Зберегти урок"><svg viewBox="0 0 24 24" width="24" height="24" stroke-linejoin="round" stroke-linecap="round"><path d="M5 4h11l3 3v13H5z" fill="#eef0f5" stroke="#7d869a" stroke-width="1.6"/><path d="M8 4v5h7V4" fill="#fff" stroke="#7d869a" stroke-width="1.5"/><path d="M8 20v-6h8v6" fill="#fff" stroke="#7d869a" stroke-width="1.5"/></svg></button>
     <button id="open" title="Відкрити збережений урок" aria-label="Відкрити збережений урок"><svg viewBox="0 0 24 24" width="24" height="24" stroke-linejoin="round" stroke-linecap="round"><path d="M3 18V6.5A1.5 1.5 0 0 1 4.5 5H9l2 2.2h6.5A1.5 1.5 0 0 1 19 8.7V10" fill="#e9ecf2" stroke="#7d869a" stroke-width="1.6"/><path d="M5.2 19h12.9a1.4 1.4 0 0 0 1.35-1l2-6.6a1 1 0 0 0-.96-1.3H8.2a1.4 1.4 0 0 0-1.35 1z" fill="#fafbfd" stroke="#7d869a" stroke-width="1.6"/></svg></button>
-    <div class="grp" id="bgpick" style="position:relative"><button id="bgbtn" class="bgsw" title="Колір сторінки" aria-label="Колір сторінки"></button><div class="menu" id="bgmenu" hidden></div><select id="bg" hidden><option value="">Біла</option><option value="grid">Клітинка</option><option value="yellow">Жовта</option><option value="mint">М’ятна</option><option value="sky">Блакитна</option><option value="lavender">Лавандова</option><option value="pink">Рожева</option><option value="peach">Персикова</option><option value="sand">Пісочна</option></select></div>
+    <div class="grp" id="bgpick" style="position:relative"><button id="bgbtn" class="bgsw" title="Колір сторінки" aria-label="Колір сторінки"></button><div class="menu" id="bgmenu" hidden></div><select id="bg" hidden><option value="">Біла</option><option value="grid">Клітинка</option><option value="yellow">Жовта</option><option value="mint">М’ятна</option><option value="sky">Блакитна</option><option value="lavender">Лавандова</option><option value="pink">Рожева</option><option value="peach">Персикова</option><option value="sand">Пісочна</option><option value="black">Чорна</option><option value="green">Темно-зелена</option><option value="navy">Темно-синя</option></select></div>
     <button id="fsbtn" title="На весь екран (зручно для проєктора)" aria-label="На весь екран"></button>
   </div>
 </div>
@@ -934,15 +955,17 @@ body.zoom #colors .sw,body.zoom #mcolors .sw{width:19px;height:19px}
    <li><b>Осі й клітинка:</b> на сторінці «Клітинка» осі координат і числова пряма самі стають так, що нуль лежить у вузлі клітинки, а одна поділка дорівнює одній клітинці. Так буває і коли ви ставите осі на сторінці з клітинкою, і коли вмикаєте клітинку, а осі вже стоять. Після пересування, зміни розміру чи перемикання «Нуль» осі знову стають на вузол. Трикутник чи інша фігура з вершинами у вузлах пересувається на цілі клітинки, тож вершини лишаються у вузлах. Графіки, побудовані на осях, рухаються разом із ними. «Назад» повертає все одним кроком.</li>
    <li><b>Поділка:</b> для осей координат і числової прямої на панелі під ними є «Поділка» з кнопками «−» і «+». Ними змінюється величина поділки (0,1; 0,2; 0,25; 0,5; 1; 2; 5; 10; 20; 50; 100), і підписи на осях міняються. Графіки, які будуються після цього, враховують обрану величину, а графіки, що вже стоять на цих осях, одразу перебудовуються під нову поділку. «Назад» повертає.</li>
    <li><b>Довжина числової прямої:</b> пряму можна розтягнути, щоб вона охоплювала більше чисел, наприклад від −10 до 10 і далі. Виділіть пряму Вказівником і тягніть синій квадратик у куті рамки або натискайте «+» і «−» в розділі «Розмір». Ширина поділки не змінюється, на прямій додаються чи зникають поділки. Якщо нуль посередині, пряма росте в обидва боки від нуля, якщо нуль зліва, то вправо.</li>
+   <li><b>Від’ємна частина осей (наприклад, лише перша чверть):</b> у виділених осей є ще два кружечки зі стрілками: біля лівого кінця осі x і біля нижнього кінця осі y. Потягніть їх, щоб скоротити чи подовжити лише від’ємну частину осі (можна прибрати її майже повністю й лишити тільки першу чверть). Після цього кружечки біля стрілок x і y подовжують чи скорочують лише додатну частину. «Назад» повертає.</li>
    <li><b>Довжина осей:</b> виділіть осі координат Вказівником: біля стрілки осі x і біля стрілки осі y з’являться кружечки зі стрілками. Потягніть кружечок біля стрілки x вправо чи вліво: вісь x подовжиться чи скоротиться одразу в обидва боки від нуля (наприклад, щоб були числа від −10 до 10). Так само кружечок біля стрілки y подовжує вісь y вгору й униз. Поділка й нуль лишаються на місці. Графіки, побудовані на цих осях, подовжуються разом з осями просто під час перетягування і доходять до нових країв (так само й графіки з уроків, збережених раніше). «Назад» повертає попередню довжину.</li>
    <li><b>Розмір осей:</b> синій квадратик у правому нижньому куті рамки збільшує чи зменшує всю систему координат разом із графіками. На панелі під осями лишаються «Цифри», «Клітинка» й «Поділка».</li>
+   <li><b>Осі з π для тригонометрії:</b> коли будуєте sin, cos, tg чи ctg (з меню графіків або своєю формулою, наприклад <code>2sin(x)</code>), осі самі переходять на поділки π/2, π, 3π/2…; нові осі для цього ставляться ширшими. На панелі під осями є «Вісь x: π/2» і «π/4»: можна перемкнути чи вимкнути. <b>Коли є клітинка</b> (сторінка «Клітинка» або кнопка «Клітинка» самих осей) — шкільний масштаб, як у зошиті: одиниця = 2 клітинки, π/2 = 3 клітинки, π = 6 клітинок, π/4 = 1,5 клітинки. <b>Коли клітинки немає</b> — точний масштаб: π/2 ≈ 1,57 стоїть трохи правіше за 1,5, π ≈ 3,14 трохи правіше за 3, а над віссю x ледь помітно стоять цілі числа 1, 2, 3…, щоб діти бачили різницю. Увімкнули чи вимкнули клітинку осей або змінили фон сторінки — масштаб і графіки перебудовуються самі. Якщо підписи π/4, 3π/4… не вміщуються, вони стають другим рядком нижче. Координати точок перетину графіків теж пишуться через π, наприклад (π/2; 1).</li>
    <li>Для осей координат і числової прямої на панелі є «Цифри» (показати чи сховати числа). Для числової прямої також «Нуль»: посередині (є від'ємні числа) або зліва (пряма починається з нуля).</li>
    <li>Для тіл і плоских фігур є «Підписи A B C» (назви вершин). Те саме можна ввімкнути заздалегідь у меню фігур.</li>
    <li>Щоб знову показати панель, оберіть Вказівник і клацніть на фігурі.</li>
    <li><b>Зафарбувати грані:</b> виділіть тіло Вказівником, на панелі під ним у розділі «Грані» оберіть колір і клацайте на потрібні грані. «✕» прибирає заливку, Esc закінчує зафарбовування.</li>
    <li><b>Невидимі (задні) грані:</b> у тому ж розділі натисніть «Невидимі грані», оберіть колір і клацніть усередині пунктирних ребер, де ця грань. Вона зафарбується напівпрозорою й просвічуватиме крізь переднє. Клацніть ще раз, щоб зафарбувати наступну задню грань у тому ж місці.</li>
    <li>У меню фігур є перемикач «Розпізнавати тіла, намальовані олівцем»: накресліть розумним олівцем куб чи піраміду, і дошка замінить ескіз рівною фігурою з пунктиром невидимих ребер.</li>
-   <li>Лінійка, косинці, транспортир і циркуль завжди мають справжній розмір у сантиметрах, їх масштабувати не потрібно.</li>
+   <li>На лінійці, косинцях і циркулі 1 см завжди дорівнює двом клітинкам: відрізок у 4 клітинки має 2 см. Коли збільшуєте чи зменшуєте клітинку кнопками «+» і «−» унизу ліворуч, інструменти збільшуються чи зменшуються разом із нею й лишаються на тих самих місцях малюнка, тож 1 см і далі дорівнює двом клітинкам. На дуже великій клітинці лінійка коротша (менше сантиметрів), щоб уміщалася на екрані.</li>
   </ul>
 
   <h3>Графіки функцій</h3>
@@ -960,7 +983,7 @@ body.zoom #colors .sw,body.zoom #mcolors .sw{width:19px;height:19px}
 
   <h3>Позначки в геометрії</h3>
   <ul>
-   <li>Кнопка з кутом: оберіть позначку (риски рівних відрізків, стрілки паралельних прямих, прямий кут, дуги кутів) і клацайте на потрібних місцях. Позначку можна ставити на відрізках, сторонах фігур і прямих, проведених розумним олівцем чи з лінійкою. Кут вказуйте клацанням усередині кута біля його вершини. Стрілки паралельності на всіх відрізках дивляться в один бік. Позначка на стороні чи в куті фігури (трикутника, чотирикутника, фігури розумного олівця) прив’язана до неї: коли тягнете вершину, риски лишаються на своїй стороні, дуги — у своєму куті, а білі гуртки на вершинах, як і раніше, з’являються; видалите фігуру — зникнуть і її позначки. Прямий кут прямокутного трикутника й прямокутної трапеції вже позначений самою фігурою, другий квадратик туди не ставиться.</li>
+   <li>Кнопка з кутом: оберіть позначку (риски рівних відрізків, стрілки паралельних прямих, прямий кут, дуги кутів, хвилька спільної сторони) і клацайте на потрібних місцях. <b>Хвилька</b> (остання в меню) позначає спільну сторону двох трикутників: вона лягає вздовж сторони, як буква S. Позначку можна ставити на відрізках, сторонах фігур і прямих, проведених розумним олівцем чи з лінійкою. Кут вказуйте клацанням усередині кута біля його вершини. Стрілки паралельності на всіх відрізках дивляться в один бік. Позначка на стороні чи в куті фігури (трикутника, чотирикутника, фігури розумного олівця) прив’язана до неї: коли тягнете вершину, риски лишаються на своїй стороні, дуги — у своєму куті, а білі гуртки на вершинах, як і раніше, з’являються; видалите фігуру — зникнуть і її позначки. Прямий кут прямокутного трикутника й прямокутної трапеції вже позначений самою фігурою, другий квадратик туди не ставиться.</li>
    <li>Якщо поруч немає відрізка чи кута, з'явиться червоне кільце, і нічого не додасться. Esc закінчує розставляння позначок.</li>
   </ul>
 
@@ -1034,16 +1057,16 @@ body.zoom #colors .sw,body.zoom #mcolors .sw{width:19px;height:19px}
   <ul>
    <li><b>Панель:</b> усі кнопки стоять в одному рядку, тож і на ноутбуці лишається більше місця для письма. Якщо екран дуже вузький або ввімкнено великі кнопки, панель сама переноситься на другий рядок.</li>
    <li><b>Сторінки:</b> кружечки з номерами внизу ліворуч. «+» додає нову, «✕» видаляє поточну (потрібно натиснути двічі: спершу з'явиться «Точно?»). Видалену сторінку повертає «Назад» (Ctrl+Z), якщо після видалення ви ще нічого не змінили на сторінці, яка відкрилася.</li>
-   <li><b>Продовжити листок:</b> маленький квадратик «+» унизу праворуч, між підписом автора й кнопкою «і», додає місце знизу, щоб дописати задачу. Усе написане вище лишається на місці. Можна натискати кілька разів. Коли листок довший, з’являються стрілки ▲ ▼ і квадратик «−»: він скасовує останнє продовження. Спочатку він перепитує («Скасувати?»), тож випадково не спрацює; якщо в нижній частині щось написано, листок скоротити не вийде. Прокручувати можна й колесом миші. Така сторінка в PDF теж довша.</li>
+   <li><b>Продовжити листок:</b> маленький квадратик «+» унизу праворуч, між підписом автора й кнопкою «і», додає місце знизу, щоб дописати задачу. Усе написане вище лишається на місці. Можна натискати кілька разів. Коли листок довший, з’являються стрілки ▲ ▼ і квадратик «−»: він скасовує останнє продовження. Спочатку він перепитує («Скасувати?»), тож випадково не спрацює; якщо в нижній частині щось написано, листок скоротити не вийде. Прокручувати можна й колесом миші. У PDF такий листок стає кількома сторінками звичайного розміру, розрізаними між написами й малюнками.</li>
    <li><b>Підпис унизу праворуч:</b> «Авторка: Тетяна Ковтун».</li>
-   <li><b>Колір сторінки:</b> кружечок праворуч у панелі (біла, клітинка, кольорові).</li>
+   <li><b>Колір сторінки:</b> кружечок праворуч у панелі (біла, клітинка, кольорові, а також чорна, темно-зелена й темно-синя). На темній сторінці олівець і ручка одразу пишуть білим (і коли обираєте темний колір, і коли переходите на таку сторінку), а на світлій сторінці знову чорним.</li>
    <li><b>Повний екран:</b> кнопка з екраном, зручно для проєктора.</li>
    <li><b>Масштаб браузера</b> (Ctrl і колесо миші): після зміни масштабу писати й малювати можна по всій ширині й висоті сторінки, до самого правого краю.</li>
   </ul>
 
   <h3>Зберегти й відкрити урок</h3>
   <ul>
-   <li><b>PDF для учня</b> (кнопка з аркушем і стрілкою, поруч із дискетою): усі сторінки уроку зберігаються в один файл PDF, який учень гортає як звичайний документ. Унизу кожної сторінки стоїть номер, наприклад «3 / 8». Підручник стоїть на тих сторінках, на яких ви з ним працювали, а ваші записи лежать поверх нього. Продовжені сторінки в PDF довші. Збереження кількох сторінок із підручником займає кілька секунд, дочекайтеся, поки зникне вікно очікування. Для подальшої роботи над уроком зберігайте його кнопкою з дискетою.</li>
+   <li><b>PDF для учня</b> (кнопка з аркушем і стрілкою, поруч із дискетою): усі сторінки уроку зберігаються в один файл PDF, який учень гортає як звичайний документ. Унизу кожної сторінки стоїть номер, наприклад «3 / 8». Підручник стоїть на тих сторінках, на яких ви з ним працювали, а ваші записи лежать поверх нього. Продовжений листок у PDF стає кількома сторінками звичайного розміру; дошка ділить його там, де немає написів і малюнків, тож нічого не розрізається. Збереження кількох сторінок із підручником займає кілька секунд, дочекайтеся, поки зникне вікно очікування. Для подальшої роботи над уроком зберігайте його кнопкою з дискетою.</li>
    <li><b>Зберегти</b> (дискета, Ctrl+S): завантажується файл уроку у форматі HTML (розширення .html) з усіма сторінками, вікнами й записами. Його можна відкрити кнопкою «Відкрити» (папка) або просто двічі клацнути на файлі: відкриється дошка з цим уроком. Уроки, збережені раніше у форматі JSON, теж відкриваються кнопкою «Відкрити». Назва складається автоматично з теми й дати. Якщо на дошці відкрито підручник PDF, він зберігається всередині файлу разом із номером сторінки, на якій ви зупинилися. Після відкриття уроку підручник з’являється на тому ж місці й гортається як зазвичай. Через це файл уроку стає більшим: приблизно як сам підручник і ще третина.</li>
    <li><b>Відкрити</b> (папка): оберіть збережений файл уроку. Якщо урок був збережений раніше, коли підручник у файл не записувався, дошка попросить обрати PDF і відкриє його на збереженій сторінці.</li>
    <li>Не закривайте вкладку, не зберігши: дошка попередить (і тоді, коли ви щось скасували «Назад» і намалювали інше).</li>
@@ -1057,7 +1080,7 @@ body.zoom #colors .sw,body.zoom #mcolors .sw{width:19px;height:19px}
   </ul>
 
   <h3>Швидкі клавіші</h3>
-  <p><code>V</code> вказівник · <code>P</code> олівець · <code>D</code> точка · <code>L</code> пунктир · <code>R</code> ручка · <code>T</code> текст · <code>M</code> маркер · <code>E</code> гумка · <code>Delete</code> видалити виділене · <code>Ctrl+C</code> / <code>Ctrl+V</code> копіювати й вставити виділене · <code>Ctrl+Z</code> назад · <code>Ctrl+Y</code> вперед · <code>Ctrl+S</code> зберегти · <code>Esc</code> закрити меню чи скасувати.</p>
+  <p>Клавіші працюють за будь-якої розкладки (українська теж: Ctrl+Я — назад, Ctrl+Н — вперед).<br><code>V</code> вказівник · <code>P</code> олівець · <code>D</code> точка · <code>L</code> пунктир · <code>R</code> ручка · <code>T</code> текст · <code>M</code> маркер · <code>E</code> гумка · <code>Delete</code> видалити виділене · <code>Ctrl+C</code> / <code>Ctrl+V</code> копіювати й вставити виділене · <code>Ctrl+Z</code> назад · <code>Ctrl+Y</code> вперед · <code>Ctrl+S</code> зберегти · <code>Esc</code> закрити меню чи скасувати.</p>
   </div>
   <div class="row"><span class="sp"></span><button id="helpok" class="primary">Зрозуміло</button></div>
 </dialog>
@@ -1084,7 +1107,8 @@ if(LOCK_VIEW){
 }
 
 const COLORS=[['#1d2433','Чорний'],['#d92d20','Червоний'],['#2f5bd8','Синій'],['#1a9a5b','Зелений'],['#e08a00','Помаранчевий'],['#8b3fd1','Фіолетовий'],['#d6246e','Малиновий'],['#5cae1f','Салатовий'],['#1aa3d9','Блакитний'],['#ffffff','Білий']];
-const BGS=['grid','yellow','mint','sky','lavender','pink','peach','sand'];
+const BGS=['grid','yellow','mint','sky','lavender','pink','peach','sand','black','green','navy'];
+const DARKBG=['black','green','navy'];let bgDark=false;
 let GRID=24;/* розмір клітинки поточної сторінки (у кожної сторінки свій: p.gs) */
 let zoomMode=false,autoHw=false,autoT=0,pages=[],cur=0,tool='move',color=COLORS[0][0],mcolor='#ffd43b',uid=0,editing=null;
 let cons=null,cdrag=null,pbar=null,RESTORING=false;
@@ -1751,7 +1775,7 @@ function graphDots(p){
     const V=visItems(p),AX=V.filter(t=>t.type==='shape'&&t.shape.kind==='fig'&&t.shape.name==='axes'&&t.shape.box),GR=V.filter(t=>graphFx(t));
     if(!AX.length||GR.length<2){p._gx=[];p._gxK='';return}
     const on=GR.map(g=>graphHost(p,g,V));
-    const key=AX.map(a=>{const h=a.shape,b=h.box;return a.id+':'+[b.x0,b.y0,b.w,b.h,h.st,h.unit||1].map(v=>Math.round((v||0)*100)).join(',')}).join('|')+'#'+
+    const key=AX.map(a=>{const h=a.shape,b=h.box;return a.id+':'+[b.x0,b.y0,b.w,b.h,h.st,h.unit||1,h.pi||0].map(v=>Math.round((v||0)*100)).join(',')}).join('|')+'#'+
       GR.map((g,i)=>{const q=g.shape.parts.find(z=>z.t==='p'),v=q&&q.v[0];return g.id+':'+graphFx(g)+':'+(v?Math.round(v[0])+','+Math.round(v[1]):'')+':'+(on[i]?on[i].id:0)}).join('|');
     if(p._gxK!==key){
       p._gxK=key;const D=[];
@@ -1773,10 +1797,10 @@ function graphDots(p){
 }
 /* спільні точки двох функцій у межах осей: зміна знаку різниці (уточнення поділом навпіл) і дотик (найменша різниця) */
 function graphMeet(f,g,fr){
-  const b=fr.box,st=fr.st,un=fr.unit||1,cx=fr.cx,cy=fr.cy,xl=b.x0+6,xr=b.x0+b.w-18,yt=b.y0+14,yb=b.y0+b.h-4;
+  const b=fr.box,st=fr.st,un=fr.unit||1,xu=fr.xu||un,cx=fr.cx,cy=fr.cy,xl=b.x0+6,xr=b.x0+b.w-18,yt=b.y0+14,yb=b.y0+b.h-4;
   const M=Math.max(4,Math.round(2*st)),k0=Math.ceil((xl-cx)/st*M),k1=Math.floor((xr-cx)/st*M);
   if(k1-k0>40000)return[];
-  const X=k=>k*un/M,h=x=>{const a=f(x),c=g(x);return isFinite(a)&&isFinite(c)?a-c:NaN};
+  const X=k=>k*xu/M,h=x=>{const a=f(x),c=g(x);return isFinite(a)&&isFinite(c)?a-c:NaN};
   const tiny=x=>{const a=f(x),c=g(x);return 1e-9*(1+Math.abs(a)+Math.abs(c))};
   const H=[];for(let k=k0;k<=k1;k++)H.push(h(X(k)));
   const zero=i=>isFinite(H[i])&&Math.abs(H[i])<=tiny(X(k0+i));
@@ -1805,17 +1829,18 @@ function graphMeet(f,g,fr){
   const out=[],nice=v=>{const r=Math.round(v*1e6)/1e6;return Math.abs(r)<1e-9?0:r};
   for(const r0 of R){
     const xv=nice(r0),yv=nice((f(xv)+g(xv))/2);if(!isFinite(yv))continue;
-    const sx=cx+xv/un*st,sy=cy-yv/un*st;
+    const sx=cx+xv/xu*st,sy=cy-yv/un*st;
     if(sx<xl-.5||sx>xr+.5||sy<yt||sy>yb)continue;
     if(out.some(o=>Math.hypot(o.x-sx,o.y-sy)<2))continue;
-    out.push({x:sx,y:sy,X:xv,Y:yv});
+    out.push({x:sx,y:sy,X:xv,Y:yv,pi:fr.pi||0});
   }
   return out;
 }
 /* координати точки перетину: (2; 4); якщо число не ціле й не має двох знаків після коми, пишемо ≈ і два знаки */
 function gxText(d){
   const c=v=>{const r=Math.round(v*100)/100;return Math.abs(v-r)<1e-6?fmtNum(r):'≈'+fmtNum(r)};
-  return '('+c(d.X)+'; '+c(d.Y)+')';
+  const cp=v=>{const r=v/Math.PI*12,n=Math.round(r);if(Math.abs(r-n)>2e-5)return c(v);if(!n)return '0';const g=(a,b)=>b?g(b,a%b):a,m=g(Math.abs(n),12),a=Math.abs(n)/m,b=12/m;return (n<0?'−':'')+(a===1?'':a)+'π'+(b===1?'':'/'+b)};
+  return '('+(d.pi?cp(d.X):c(d.X))+'; '+c(d.Y)+')';
 }
 {
   const tip=document.createElement('div'),ring=document.createElement('div');tip.id='gxtip';ring.id='gxring';tip.hidden=ring.hidden=true;
@@ -1852,7 +1877,7 @@ function instPts(i){
     return o;
   }
   const g=geo(i);g.hs.forEach(h=>o.push(T(i,h[1],h[2])));
-  if(i.k==='ruler'){seg(T(i,0,0),T(i,567,0));seg(T(i,0,58),T(i,567,58))}
+  if(i.k==='ruler'){seg(T(i,0,0),T(i,RL(),0));seg(T(i,0,58),T(i,RL(),58))}
   else if(i.k==='sq'){seg(T(i,0,0),T(i,i.A,0));seg(T(i,0,0),T(i,0,i.B));seg(T(i,i.A,0),T(i,0,i.B))}
   else{seg(T(i,-196,0),T(i,196,0));seg(T(i,-196,18),T(i,196,18));for(let a=0;a<=180;a+=10)o.push(T(i,196*Math.cos(rad(a)),-196*Math.sin(rad(a))));
     if(i.ga!=null){const a=rad(i.ga);seg(T(i,196*Math.cos(a),-196*Math.sin(a)),T(i,268*Math.cos(a),-268*Math.sin(a)),18)}}
@@ -2065,7 +2090,7 @@ function newPage(){
   p.bg='yellow';el.classList.add('bg-yellow');instInit(p);selInit(p);pages.push(p);go(pages.length-1);
   if(!RESTORING)autoPdf(p);
 }
-function go(i){deselectText();cur=i;GRID=pages[i].gs||24;pages.forEach((p,j)=>p.el.classList.toggle('cur',j===i));tabs();$('#bg').value=pages[i].bg||'';syncBg();gsSync();if(cons){cons=null;cdrag=null;consSync()}navSync();pbarSync();kbarSync()}
+function go(i){deselectText();cur=i;GRID=pages[i].gs||24;cmSet(GRID);pages.forEach((p,j)=>p.el.classList.toggle('cur',j===i));tabs();$('#bg').value=pages[i].bg||'';syncBg();gsSync();if(cons){cons=null;cdrag=null;consSync()}navSync();pbarSync();kbarSync()}
 const pageBin=[];
 const pageSig=p=>p?p.strokes.length+':'+(p.strokes.length?p.strokes[p.strokes.length-1].id:0)+':'+p.wins.length+':'+p.redo.length:'';
 function pageBack(){
@@ -3573,9 +3598,10 @@ function scaleText(f){
 }
 $('#size').oninput=e=>{if(SZ[tool]){SZ[tool].v=+e.target.value;syncSize()}};
 $('#bg').onchange=e=>{
-  const p=pages[cur];p.bg=e.target.value;
+  const p=pages[cur],wasGrid=p.bg==='grid';p.bg=e.target.value;
   BGS.forEach(k=>p.el.classList.remove('bg-'+k));
   if(p.bg)p.el.classList.add('bg-'+p.bg);
+  if(wasGrid!==(p.bg==='grid'))piSyncPage(p);
   if(p.bg==='grid')gridSync(p);
   gsSync();
 };
@@ -3630,10 +3656,11 @@ function updHist(){const p=pages[cur];if(!p)return;{const z=pageBin[pageBin.leng
 setInterval(updHist,250);
 $('#undo').onclick=undo;$('#redo').onclick=redo;
 addEventListener('keydown',e=>{
-  if(e.target.closest&&e.target.closest('textarea,input,select'))return;
-  const m=e.ctrlKey||e.metaKey,k=(e.key||'').toLowerCase();
-  if(m&&k==='z'&&!e.shiftKey){e.preventDefault();undo()}
-  else if(m&&(k==='y'||(k==='z'&&e.shiftKey))){e.preventDefault();redo()}
+  /* Ctrl+Z і Ctrl+Y працюють за будь-якої розкладки клавіатури (українська: Ctrl+Я, Ctrl+Н) і після повзунка товщини */
+  if(e.target.closest&&(e.target.closest('textarea,select')||(e.target.closest('input')&&!/^(range|checkbox|radio|button|color)$/i.test(e.target.type||''))))return;
+  const m=e.ctrlKey||e.metaKey,k=(e.key||'').toLowerCase(),kz=e.code==='KeyZ'||k==='z'||k==='я',ky=e.code==='KeyY'||k==='y'||k==='н';
+  if(m&&kz&&!e.shiftKey){e.preventDefault();undo()}
+  else if(m&&(ky||(kz&&e.shiftKey))){e.preventDefault();redo()}
 });
 function doClear(all){
   const p=pages[cur],list=all?p.wins.filter(w=>!w._d.locked):[];
@@ -3717,22 +3744,26 @@ $('#gfile').onchange=e=>{
 };
 
 /* ---------- інструменти вчителя ---------- */
-const CM=37.8,rad=d=>d*Math.PI/180,GL={pn:'✎',er:'⌫',mv:'✥',rot:'⟳',del:'✕',fl:'⇄',cc:'✥',cp:'✎',cr:'↔',cw:'⟳',cf:'⇄'};
+let CM=48/* 1 см = 2 клітинки сторінки; міняється разом із розміром клітинки (cmSet) */;
+/* лінійка: стільки сантиметрів, скільки вміщується (до 12 см); 1 см = 2 клітинки */
+const RLC=()=>Math.max(3,Math.min(12,Math.floor(1100/CM))),RL=()=>RLC()*CM;
+function cmSet(g){CM=2*(g||24);MM=CM/10}
+const rad=d=>d*Math.PI/180,GL={pn:'✎',er:'⌫',mv:'✥',rot:'⟳',del:'✕',fl:'⇄',cc:'✥',cp:'✎',cr:'↔',cw:'⟳',cf:'⇄'};
 function tkp(x0,y0,dx,dy,nx,ny,n,lab){
   let d='',t='';
-  for(let k=0;k<=n;k++){const L=k%10?(k%5?6:10):15,x=x0+dx*k*3.78,y=y0+dy*k*3.78;d+='M'+x+' '+y+'l'+nx*L+' '+ny*L;
+  for(let k=0;k<=n;k++){const L=k%10?(k%5?6:10):15,x=x0+dx*k*CM/10,y=y0+dy*k*CM/10;d+='M'+x+' '+y+'l'+nx*L+' '+ny*L;
     if(lab&&k&&k%10===0)t+='<text x="'+(x-(k===n?15:4))+'" y="'+(y+ny*28+4)+'" font-size="11" fill="#3a3000" stroke="none">'+k/10+'</text>'}
   return '<path d="'+d+'"/>'+t;
 }
 function T(i,lx,ly){const f=i.flip?-lx:lx,c=Math.cos(i.rot),s=Math.sin(i.rot);return{x:i.x+f*c-ly*s,y:i.y+f*s+ly*c}}
 const GEOC=new Map();
 function geo(i){
-  const key=i.k+'|'+(i.A||'')+'|'+(i.B||'')+'|'+(i.flip?1:0);let v=GEOC.get(key);
+  const key=i.k+'|'+(i.A||'')+'|'+(i.B||'')+'|'+(i.flip?1:0)+'|'+CM;let v=GEOC.get(key);
   if(!v){v=geo0(i);GEOC.set(key,v)}return v;
 }
 function geo0(i){
-  if(i.k==='ruler'){const L=567,H=58;return{e:[[0,0,L,0],[0,H,L,H]],hs:[['pn',L/2-20,H/2+6],['er',L/2+20,H/2+6],['rot',L+22,H/2],['del',-22,H/2]],
-    s:'<rect width="'+L+'" height="'+H+'" rx="6" fill="rgba(255,226,130,.55)" stroke="#b58900"/>'+tkp(0,0,1,0,0,1,150,1)}}
+  if(i.k==='ruler'){const L=RL(),H=58;return{e:[[0,0,L,0],[0,H,L,H]],hs:[['pn',L/2-20,H/2+6],['er',L/2+20,H/2+6],['rot',L+22,H/2],['del',-22,H/2]],
+    s:'<rect width="'+L+'" height="'+H+'" rx="6" fill="rgba(255,226,130,.55)" stroke="#b58900"/>'+tkp(0,0,1,0,0,1,RLC()*10,1)}}
   if(i.k==='sq'){
     const A=i.A,B=i.B,c=Math.hypot(A,B),r=(A+B-c)/2,ins=Math.min(56,r*.72),k=(r-ins)/r,f=(x,y)=>(r+k*(x-r)).toFixed(1)+' '+(r+k*(y-r)).toFixed(1);
     let lab='';
@@ -3742,7 +3773,7 @@ function geo0(i){
       if(d<B-10&&35/A+(d+7)/B<=1)lab+=LB(27,d,m);}
     const out='M0 0H'+A+'L0 '+B+'Z',inn='M'+f(0,0)+'L'+f(A,0)+'L'+f(0,B)+'Z';
     return{e:[[0,0,A,0],[0,0,0,B],[A,0,0,B]],hs:[['pn',A/3-20,B/3],['er',A/3+20,B/3],['rot',A+22,0],['fl',-22,B],['del',-22,-22]],
-      s:'<path d="'+out+inn+'" fill-rule="evenodd" fill="rgba(120,190,255,.40)" stroke="#2b6cb0" stroke-width="2" stroke-linejoin="round"/><path d="'+inn+'" fill="rgba(0,0,0,.001)" stroke="#2b6cb0" stroke-opacity=".5"/><g stroke="#1e3a5f">'+tkp(0,0,1,0,0,1,Math.floor(A/3.78))+tkp(0,0,0,1,1,0,Math.floor(B/3.78))+'</g>'+lab};
+      s:'<path d="'+out+inn+'" fill-rule="evenodd" fill="rgba(120,190,255,.40)" stroke="#2b6cb0" stroke-width="2" stroke-linejoin="round"/><path d="'+inn+'" fill="rgba(0,0,0,.001)" stroke="#2b6cb0" stroke-opacity=".5"/><g stroke="#1e3a5f">'+tkp(0,0,1,0,0,1,Math.floor(A/(CM/10)))+tkp(0,0,0,1,1,0,Math.floor(B/(CM/10)))+'</g>'+lab};
   }
   const R=190,Ro=R+6;let d='',t='',rl='';
   for(let a=0;a<=180;a++){const L=a%10?(a%5?6:10):15,c=Math.cos(rad(a)),sn=Math.sin(rad(a));d+='M'+R*c+' '+-R*sn+'L'+(R-L)*c+' '+-(R-L)*sn;
@@ -3968,9 +3999,9 @@ function instExtra(p,i,n){
   geo(i).hs.forEach(([k,lx,ly])=>{const q=T(i,lx,ly);h+=hd(n,k,q.x,q.y,(k==='pn'&&i.draw&&i.draw!=='er')||(k==='er'&&i.draw==='er'))});
   if(i.k==='ruler'){
     const y0=14,y1=58-14,zn=(x0,x1)=>[T(i,x0,y0),T(i,x1,y0),T(i,x1,y1),T(i,x0,y1)].map(q=>q.x+','+q.y).join(' ');
-    const tc=T(i,75,29),t2=T(i,567-75,29),tp=(q)=>'<text class="tip" x="'+q.x+'" y="'+(q.y+5)+'" text-anchor="middle" font-size="14" font-weight="700" fill="#1e3a5f" stroke="#fff" stroke-width="5" paint-order="stroke">Повернути</text>';
+    const tc=T(i,75,29),t2=T(i,RL()-75,29),tp=(q)=>'<text class="tip" x="'+q.x+'" y="'+(q.y+5)+'" text-anchor="middle" font-size="14" font-weight="700" fill="#1e3a5f" stroke="#fff" stroke-width="5" paint-order="stroke">Повернути</text>';
     h+='<g data-n="'+n+'" data-h="rz" style="pointer-events:auto;cursor:grab"><polygon class="hit" points="'+zn(0,150)+'"/>'+tp(tc)+'</g>'
-     +'<g data-n="'+n+'" data-h="rz" style="pointer-events:auto;cursor:grab"><polygon class="hit" points="'+zn(567-150,567)+'"/>'+tp(t2)+'</g>';
+     +'<g data-n="'+n+'" data-h="rz" style="pointer-events:auto;cursor:grab"><polygon class="hit" points="'+zn(RL()-150,RL())+'"/>'+tp(t2)+'</g>';
   }
   if(i.k==='prot'){if(i.ga==null)i.ga=60;h+=protGuide(i,n)}
   if(p._isnap&&p._isnap.i===i)h+='<g data-h="mk" style="pointer-events:none"><circle cx="'+p._isnap.x+'" cy="'+p._isnap.y+'" r="11" fill="rgba(217,45,32,.14)" stroke="#d92d20" stroke-width="2.4"/><circle cx="'+p._isnap.x+'" cy="'+p._isnap.y+'" r="2.6" fill="#d92d20"/></g>';
@@ -3981,11 +4012,14 @@ function instHtml(p,i,n){
   return '<g data-n="'+n+'" data-h="body" style="pointer-events:visiblePainted;cursor:grab"><g transform="'+instTr(i)+'" stroke="#6b5200" stroke-width="1.2" fill="none">'+geo(i).s+'</g></g><g>'+instExtra(p,i,n)+'</g>';
 }
 function ri(p,only){
+  const g0=CM;cmSet(p.gs||24);try{riDo(p,only)}finally{cmSet(g0/2)}
+}
+function riDo(p,only){
   const w=only!=null&&only>=0&&p.sv.children.length===p.inst.length?p.sv.children[only]:null,i=w?p.inst[only]:null;
-  if(w&&i&&w.dataset.k===i.k+(i.flip?'f':'')){
+  if(w&&i&&w.dataset.k===i.k+(i.flip?'f':'')+CM){
     if(i.k==='comp')w.innerHTML=compSvg(p,i,only);
     else{w.firstChild.firstChild.setAttribute('transform',instTr(i));w.lastChild.innerHTML=instExtra(p,i,only)}
-  }else p.sv.innerHTML=p.inst.map((x,n)=>'<g data-k="'+x.k+(x.flip?'f':'')+'">'+instHtml(p,x,n)+'</g>').join('');
+  }else p.sv.innerHTML=p.inst.map((x,n)=>'<g data-k="'+x.k+(x.flip?'f':'')+CM+'">'+instHtml(p,x,n)+'</g>').join('');
   if(p===pages[cur]){if(pbar)pbarSync();kbarSync();if(!p.sv.classList.contains('dr'))dockSoon()}
 }
 function arcStroke(i,d,id){
@@ -4015,7 +4049,7 @@ function instInit(p){
     p._isnap=sn?{i,x:sn.x,y:sn.y}:null;const t=sn||raw;i.x=t.x;i.y=t.y;
   };
   /* поворот: край сам лягає через точку, якщо підвести його близько до неї */
-  const rotCands=i=>i.k==='ruler'?[[0,567]]:i.k==='prot'?[[0,196],[Math.PI,196]]:[[i.flip?Math.PI:0,i.A],[Math.PI/2,i.B]];
+  const rotCands=i=>i.k==='ruler'?[[0,RL()]]:i.k==='prot'?[[0,196],[Math.PI,196]]:[[i.flip?Math.PI:0,i.A],[Math.PI/2,i.B]];
   const alignRot=(d,pv,rot,cands)=>{
     let best=null,bd=d.tol*.55;
     for(const a of d.sd.pts){
@@ -4051,7 +4085,7 @@ function instInit(p){
     if(k==='lf'){i.lift=!i.lift;ri(p);return}
     if(i&&i.k==='comp'&&(k==='kc'||k==='kw'||k==='ko')){compDown(k,i,e,q);return}
     if(k==='rz'){
-      const lx=(q.x-i.x)*Math.cos(i.rot)+(q.y-i.y)*Math.sin(i.rot),px=lx>567/2?0:567,pv=T(i,px,0);sv.setPointerCapture(e.pointerId);sv.style.cursor='grabbing';sv.classList.add('dr');
+      const lx=(q.x-i.x)*Math.cos(i.rot)+(q.y-i.y)*Math.sin(i.rot),px=lx>RL()/2?0:RL(),pv=T(i,px,0);sv.setPointerCapture(e.pointerId);sv.style.cursor='grabbing';sv.classList.add('dr');
       drag={k:'rb',i,pid:e.pointerId,pv,px,da:Math.atan2(q.y-pv.y,q.x-pv.x)-i.rot,sd:snapCache(p),tol:e.pointerType==='touch'?22:12};return;
     }
     if(k==='pn'){const on=i.draw&&i.draw!=='er';if(!on&&['move','eraser','text','dot'].includes(tool))pick('pen');i.draw=on?false:'pen';ri(p);return}
@@ -4091,7 +4125,7 @@ function instInit(p){
     }
     else if(k==='rb'){
       const pv=drag.pv;let dg=(Math.atan2(q.y-pv.y,q.x-pv.x)-drag.da)*180/Math.PI;dg=((dg%360)+360)%360;
-      const al=alignRot(drag,pv,dg*Math.PI/180,[[drag.px?Math.PI:0,567]]);p._isnap=al?{i,x:al.a.x,y:al.a.y}:null;
+      const al=alignRot(drag,pv,dg*Math.PI/180,[[drag.px?Math.PI:0,RL()]]);p._isnap=al?{i,x:al.a.x,y:al.a.y}:null;
       if(al)dg=(((al.rot*180/Math.PI)%360)+360)%360;else{const r=Math.round(dg/15)*15;if(Math.abs(dg-r)<3)dg=r}if(dg>=360)dg-=360;
       i.rot=dg*Math.PI/180;i.x=pv.x-drag.px*Math.cos(i.rot);i.y=pv.y-drag.px*Math.sin(i.rot);
     }
@@ -4157,7 +4191,7 @@ function drawPencil(c,x,y,col){
   P([[78,-5],[88,-5],[88,5],[78,5]],'#f08fa6');
   c.restore();
 }
-const MM=CM/10;
+let MM=CM/10;
 function edgeProj(i,ei,u,v,q){
   const L=dist(u,v)||1;let t=((q.x-u.x)*(v.x-u.x)+(q.y-u.y)*(v.y-u.y))/L;t=Math.max(0,Math.min(L,t));
   if(i.k==='ruler'||(i.k==='sq'&&ei<2)){const r=Math.round(t/MM)*MM;if(r<=L+.01)t=Math.min(L,r)}
@@ -4203,7 +4237,7 @@ $('#instgrp').addEventListener('click',e=>{
   const sb=e.target.closest('button[data-s]');if(sb){armStamp(sb.dataset.s);return}
   const b=e.target.closest('button[data-k]');if(!b)return;
   const k=b.dataset.k,p=pages[cur],n=p.inst.length*30,cx=stage.clientWidth/2,cy=stage.clientHeight/2;
-  p.inst.push({ruler:{k:'ruler',x:cx-283+n,y:cy-30+n,rot:0},sq45:{k:'sq',A:340,B:340,x:cx-170+n,y:cy-170+n,rot:0},sq30:{k:'sq',A:400,B:231,x:cx-200+n,y:cy-115+n,rot:0},
+  p.inst.push({ruler:{k:'ruler',x:cx-RL()/2+n,y:cy-30+n,rot:0},sq45:{k:'sq',A:340*CM/48,B:340*CM/48,x:cx-170+n,y:cy-170+n,rot:0},sq30:{k:'sq',A:400*CM/48,B:231*CM/48,x:cx-200+n,y:cy-115+n,rot:0},
     prot:{k:'prot',x:cx+n,y:cy+90+n,rot:0,ga:60},comp:{k:'comp',cx:cx-90+n,cy:cy+150+n,r:4*CM,ang:-0.25}}[k]);
   if(k==='comp'){p.kc=p.inst[p.inst.length-1];setTimeout(()=>snapCache(p),0)}
   ri(p);
@@ -4226,6 +4260,7 @@ function strokeHit(s,q,r){
     if(h.kind==='poly')return pl(h.v.concat([h.v[0]]));
     if(h.kind==='ellipse'){const rc=Math.cos(h.rot||0),rs=Math.sin(h.rot||0),ex=q.x-h.cx,ey=q.y-h.cy;return Math.abs(Math.hypot((ex*rc+ey*rs)/h.rx,(-ex*rs+ey*rc)/h.ry)-1)*Math.min(h.rx,h.ry)<=r}
     if(h.kind==='curve')return pl(h.pts);
+    if(h.kind==='fig'&&h.name==='formula'){const b=itemBox(s);return!!b&&q.x>=b.x0-r&&q.x<=b.x1+r&&q.y>=b.y0-r&&q.y<=b.y1+r}
     if(h.kind==='fig')return h.parts.some(q=>q.t!=='t'&&pl(partPts(q,28)))||!!(h.faces&&h.faces.some(fc=>fc.c&&inPoly(q,fc.v)));
     if(h.kind==='dot')return Math.hypot(q.x-h.x,q.y-h.y)<=h.r+r;
     if(h.kind==='fill')return inPoly(q,h.v)&&!(h.holes||[]).some(z=>inPoly(q,z));
@@ -4452,9 +4487,16 @@ stage.addEventListener('pointermove',hovMove);
 stage.addEventListener('pointerleave',()=>{hov.hidden=true});
 
 /* ---------- колір сторінки (без слів) і режим учня ---------- */
-const BGC={'':'#ffffff',grid:'#ffffff',yellow:'#ffffee',mint:'#e2f3e8',sky:'#e3effa',lavender:'#ece8fa',pink:'#fbe8ee',peach:'#fdeadb',sand:'#efe2c9'};
+const BGC={'':'#ffffff',grid:'#ffffff',yellow:'#ffffee',mint:'#e2f3e8',sky:'#e3effa',lavender:'#ece8fa',pink:'#fbe8ee',peach:'#fdeadb',sand:'#efe2c9',black:'#16181d',green:'#1f4b3b',navy:'#1b2f57'};
 const bgStyle=v=>'background-color:'+BGC[v]+(v==='grid'?';background-image:linear-gradient(#aab6d3 1px,transparent 1px),linear-gradient(90deg,#aab6d3 1px,transparent 1px);background-size:6px 6px':'');
-function syncBg(){const b=$('#bgbtn');if(b)b.style.cssText=bgStyle($('#bg').value);document.documentElement.style.setProperty('--pgbg',BGC[$('#bg').value]||'#fff')}
+function syncBg(){const b=$('#bgbtn');if(b)b.style.cssText=bgStyle($('#bg').value);document.documentElement.style.setProperty('--pgbg',BGC[$('#bg').value]||'#fff');stage.toggleAttribute('data-dark',DARKBG.includes($('#bg').value));bgInk()}
+/* на темній сторінці чорний олівець і ручка одразу пишуть білим; на світлій після темної білий знову стає чорним */
+function bgInk(){
+  const d=DARKBG.includes($('#bg').value);if(d===bgDark)return;
+  const ink=c=>{color=c;document.querySelectorAll('#colors .sw').forEach((x,i)=>x.classList.toggle('on',COLORS[i][0]===c));syncSize()};
+  if(d&&color===COLORS[0][0])ink('#ffffff');else if(!d&&color==='#ffffff')ink(COLORS[0][0]);
+  bgDark=d;
+}
 const bgMenu=$('#bgmenu');
 bgMenu.innerHTML=Object.keys(BGC).map(v=>'<button class="bgsw" data-v="'+v+'" aria-label="Колір сторінки" style="'+bgStyle(v)+'"></button>').join('');
 $('#bgbtn').onclick=()=>{bgMenu.hidden=!bgMenu.hidden};
@@ -4727,6 +4769,29 @@ function bracePts(x0,x1,yt,h,up){
 }
 const UNITS=[0.1,0.2,0.25,0.5,1,2,5,10,20,50,100];
 const fmtU=v=>String(Math.round(v*1e6)/1e6).replace('.',',');
+/* підпис поділки осі x у частках π: π/4, π/2, 3π/4, π, 2π... */
+/* довжина поділки π/2 чи π/4 на осі x. Коли є клітинка (клітинка фону сторінки або «Клітинка» самих осей) — шкільний масштаб, як у зошиті:
+   одиниця = 2 клітинки, π/2 = 3 клітинки, π = 6 клітинок, π/4 = 1,5 клітинки. Без клітинки точний масштаб (π/2 ≈ 1,57 одиниці) */
+function piStx(o,st){const n=o.pi,u=o.unit||1;if(o.pg&&o.pc){const h=st/o.pc/(o.pst?2:1);return Math.max(h,Math.round(st*(3/n)/u/h)*h)}return st*(Math.PI/n)/u}
+/* крок осей до вмикання π: після вимкнення π осі стають такими, як були (зокрема й осі зі старих уроків) */
+function piBase(sh){
+  if(sh.pst)return sh.pst;
+  if(sh.pg&&sh.pc)return sh.st/sh.pc*(sh.psc||1);
+  if(sh.pk)return sh.st/2;
+  return sh.st||Math.max(20,Math.min(32,Math.min(sh.box.w,sh.box.h)/9));
+}
+function piOff(sh){sh.st=piBase(sh);['pi','pk','pg','pc','psc','pst'].forEach(k=>delete sh[k])}
+/* вмикає вісь x у частках π (n = 2 чи 4). Клітинка є (фон сторінки чи «Клітинка» осей) — шкільний масштаб: одиниця = 2 клітинки;
+   на сторінці «Клітинка» клітинка осей = клітинка сторінки, інакше клітинка осей — половина колишньої поділки (одиниця не змінюється).
+   Без клітинки — точний масштаб; дрібна поділка (менше 40 px) подвоюється */
+function piOn(sh,n,pageGrid){
+  const b=piBase(sh);piOff(sh);sh.pst=b;sh.pi=n;
+  if(pageGrid||sh.lg){const c=pageGrid?GRID:Math.max(16,b/2);sh.pg=1;sh.pc=2;sh.st=2*c}
+  else sh.st=b<40?b*2:b;
+}
+/* чи є у формулі sin, cos, tg, ctg (а не arcsin, arccos…): такий графік будується на осях із поділками π */
+const TRIG_RE=/(^|[^a-zа-яі])(sin|cos|tg|ctg|tan|cot)(?![a-wyz])/i;
+function piLab(k,n){const g=(a,b)=>b?g(b,a%b):a,d=g(k,n),a=k/d,b=n/d;return (a===1?'':a)+'π'+(b===1?'':'/'+b)}
 /* прямі кути прямокутної трапеції ABCD: при вершинах A і B */
 function traprtMarks(v,m){
   m=Math.min(18,m);const P=i=>({x:v[i][0],y:v[i][1]}),A=P(0),B=P(1),C=P(2),D=P(3);
@@ -4768,13 +4833,30 @@ function flatParts(id,b,lab,o){
   else if(id==='trapiso')poly([[0,1],[F.tiso,0],[1-F.tiso,0],[1,1]],['A','B','C','D']);
   else if(id==='traprt'){poly([[0,1],[0,0],[F.trt,0],[1,1]],['A','B','C','D']);const pl=parts.find(z=>z.t==='p');parts.push(...traprtMarks(pl.v,.14*Math.min(b.w,b.h)))}
   else if(id==='rtri'){poly([[0,0],[1,1],[0,1]],['A','B','C']);const m=.14*Math.min(b.w,b.h),cx=X(0),cy=Y(1);parts.push({t:'p',v:[[cx,cy-m],[cx+m,cy-m],[cx+m,cy]],d:0})}
-  else if(id==='axes'){const LB=k=>fmtU(k*(o.unit||1));
-    const x1=b.x0+b.w,y1=b.y0+b.h,cx=X(.5),cy=Y(.5),st=o.st||Math.max(20,Math.min(32,Math.min(b.w,b.h)/9)),u=st/26,tk=st*.2,ns=Math.max(10,Math.min(18,st*.52));
+  else if(id==='axes'){const LB=k=>fmtU(k*(o.unit||1)),LX=k=>o.pi?piLab(k,o.pi):LB(k);
+    const x1=b.x0+b.w,y1=b.y0+b.h,cx=X(o.ofx!=null?o.ofx:.5),cy=Y(o.ofy!=null?o.ofy:.5),st=o.st||Math.max(20,Math.min(32,Math.min(b.w,b.h)/9)),u=(o.pi?Math.min(st,48):st)/26,tk=(o.pi?Math.min(st,48):st)*.2,ns=Math.max(10,Math.min(18,st*.52)),xs=o.pi?piStx(o,st):st;
     const N=(t,x,y)=>({t:'t',n:1,x,y,s:t,sz:ns});
+    /* вісь x у частках π: підписи трохи менші; якщо сусідні не вміщуються, підписується кожна друга поділка */
+    /* дроби π/2, π/4, 3π/4… пишуться з горизонтальною рискою дробу (π, 2π — звичайним текстом) */
+    const PFM=(k,ng)=>{if(!o.pi)return null;const g=(a,c)=>c?g(c,a%c):a,d=g(k,o.pi),a=k/d,c=o.pi/d;if(c===1)return null;
+      const f={t:'frac',n:{t:'txt',s:(a===1?'':a)+'π'},d:{t:'txt',s:String(c)}};return ng?{t:'neg',a:f}:f};
+    const pfs=ns*.85,NX=(t,x,y,fm)=>{const q={t:'t',n:1,x,y,s:t,sz:pfs};if(fm){q.fm=fm;q.sz=ns}return q};let ps=1,pr=()=>true,fh=0;
+    if(o.pi){const mc=piLab.c||(piLab.c=document.createElement('canvas').getContext('2d'));mc.font='500 '+pfs+'px Calibri,Carlito,"Segoe UI",Arial,sans-serif';
+      const LW=(k,ng)=>{const f=PFM(k,ng);if(f){const m=mathBox({t:'t',sz:ns,fm:f});if(m)return m.w}return mc.measureText((ng?'\u2212':'')+LX(k)).width};
+      {const m=mathBox({t:'t',sz:ns,fm:PFM(1,0)||{t:'txt',s:'π'}});fh=m?(m.a+m.d)/2:pfs*.5}
+      const K=Math.min(24,Math.max(1,Math.floor(Math.max(x1-cx,cx-b.x0)/xs))),wl=k=>LW(k,1);
+      for(;ps<8;ps*=2){let ok=true;for(let k=ps;k+ps<=K;k+=ps)if((wl(k)+wl(k+ps))/2>ps*xs-6){ok=false;break}if(ok)break}
+      pr=k=>cx+k*xs+LW(k,0)/2<x1-14*u-2}
     parts.push({t:'l',a:[b.x0,cy],b:[x1,cy],d:0,ar:2},{t:'l',a:[cx,y1],b:[cx,b.y0],d:0,ar:2});
-    for(let k=1;cx+k*st<x1-20;k++){parts.push({t:'l',a:[cx+k*st,cy-tk],b:[cx+k*st,cy+tk],d:0});if(o.num)parts.push(N(LB(k),cx+k*st,cy+tk+ns*.8+2))}
+    /* підписи π, що не вміщуються в один рядок (π/4, 3π/4… між π/2, π…), стають другим рядком трохи нижче, а не зникають */
+    const ls=ps>1?ps/2:1,LY=k=>o.pi?cy+tk+fh+4+(ps>1&&k%ps?2*fh+4:0):cy+tk+ns*.8+2+(ps>1&&k%ps?pfs*1.15:0);
+    for(let k=1;cx+k*xs<x1-20;k++){parts.push({t:'l',a:[cx+k*xs,cy-tk],b:[cx+k*xs,cy+tk],d:0});if(o.num&&k%ls===0&&pr(k))parts.push((o.pi?NX:N)(LX(k),cx+k*xs,LY(k),PFM(k,0)))}
     /* від'ємні числа на осі x трохи лівіше: цифра стоїть під поділкою, а «−1» на осі x не налазить на «−1» на осі y */
-    for(let k=1;cx-k*st>b.x0+8;k++){parts.push({t:'l',a:[cx-k*st,cy-tk],b:[cx-k*st,cy+tk],d:0});if(o.num)parts.push(N('\u2212'+LB(k),cx-k*st-ns*.42,cy+tk+ns*.8+2))}
+    for(let k=1;cx-k*xs>b.x0+8;k++){parts.push({t:'l',a:[cx-k*xs,cy-tk],b:[cx-k*xs,cy+tk],d:0});if(o.num&&k%ls===0)parts.push((o.pi?NX:N)('\u2212'+LX(k),cx-k*xs-ns*.42,LY(k),PFM(k,1)))}
+    /* без клітинки, у режимі π: ледь помітні цілі числа 1, 2, 3… над віссю x, щоб видно, де π/2 ≈ 1,57 між 1 і 2 */
+    if(o.pi&&!o.pg&&o.num){const us=st/(o.unit||1);let sk=1;while(us*sk<26&&sk<64)sk*=2;const fz=Math.max(9,ns*.72);
+      for(const sg of [1,-1])for(let j=sk;sg>0?cx+j*us<x1-20:cx-j*us>b.x0+8;j+=sk){const x=cx+sg*j*us;
+        parts.push({t:'l',a:[x,cy-tk*.6],b:[x,cy+tk*.6],d:0,fa:.35},{t:'t',n:1,x:x-(sg<0?fz*.25:0),y:cy-tk-fz*.75,s:(sg<0?'\u2212':'')+j,sz:fz,fa:.42})}}
     for(let k=1;cy-k*st>b.y0+20;k++){parts.push({t:'l',a:[cx-tk,cy-k*st],b:[cx+tk,cy-k*st],d:0});if(o.num)parts.push(N(LB(k),cx-tk-3-LB(k).length*ns*.3,cy-k*st))}
     for(let k=1;cy+k*st<y1-8;k++){parts.push({t:'l',a:[cx-tk,cy+k*st],b:[cx+tk,cy+k*st],d:0});if(o.num)parts.push(N('\u2212'+LB(k),cx-tk-3-(LB(k).length+1)*ns*.3,cy+k*st))}
     parts.push({t:'t',x:x1-8*u,y:cy+22*u,s:'x',sz:22*u},{t:'t',x:cx+17*u,y:b.y0+8*u,s:'y',sz:22*u},(o.num?{t:'t',x:cx-12*u,y:cy-11*u,s:'O',sz:18*u}:{t:'t',x:cx-13*u,y:cy+16*u,s:'O',sz:20*u}));
@@ -4823,7 +4905,8 @@ function partPts(q,N){
 var FIGPHASE=0;
 /* легка клітинка всередині осей координат (для сторінки без клітинки): клітинка = поділка, росте й меншає разом з осями */
 function axesGrid(ctx,h){
-  const b=h.box,st=h.st,o=figOrigin(h,st),x1=b.x0+b.w,y1=b.y0+b.h;
+  /* у шкільному масштабі з π клітинка осей — половина одиниці */
+  const b=h.box,st=h.pi&&h.pg&&h.pc&&h.pst?h.st/h.pc:h.st,o=figOrigin(h,h.st),x1=b.x0+b.w,y1=b.y0+b.h;
   const gx0=o.x-Math.floor((o.x-b.x0-4)/st)*st,gx1=o.x+Math.floor((x1-16-o.x)/st)*st,gy0=o.y-Math.floor((o.y-b.y0-16)/st)*st,gy1=o.y+Math.floor((y1-4-o.y)/st)*st;
   if(!(gx1>gx0&&gy1>gy0))return;
   ctx.save();ctx.setLineDash([]);ctx.strokeStyle='#c4cee3';ctx.lineWidth=1;ctx.beginPath();
@@ -4837,8 +4920,9 @@ function figDraw(ctx,s){
   if(h.name==='axes'&&h.lg&&h.box&&h.st>4&&FIGPHASE!=='l')axesGrid(ctx,h);
   if(h.faces&&FIGPHASE!=='l')for(const hid of [1,0]){ctx.save();if(hid)ctx.globalAlpha*=.45;for(const fc of h.faces){if(!fc.c||!fc.h!==!hid)continue;ctx.beginPath();fc.v.forEach((v,i)=>i?ctx.lineTo(v[0],v[1]):ctx.moveTo(v[0],v[1]));ctx.closePath();ctx.fillStyle=fc.c;ctx.fill()}ctx.restore()}
   for(const q of (FIGPHASE==='f'?[]:h.parts)){
-    if(q.t==='t'&&(q.off||((q.m||q.v)&&drawMath(ctx,q,col))))continue;
-    if(q.t==='t'){ctx.save();ctx.fillStyle=col;ctx.font=(q.n?'500 ':'italic 600 ')+q.sz+'px Calibri,Carlito,"Segoe UI",Arial,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(q.s,q.x,q.y);ctx.restore();continue}
+    if(q.t==='t'&&(q.off||((q.m||q.v||q.fm)&&drawMath(ctx,q,col))))continue;
+    if(q.t==='t'){ctx.save();ctx.fillStyle=col;if(q.fa)ctx.globalAlpha*=q.fa;ctx.font=(q.n?'500 ':'italic 600 ')+q.sz+'px Calibri,Carlito,"Segoe UI",Arial,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(q.s,q.x,q.y);ctx.restore();continue}
+    const ga0=ctx.globalAlpha;if(q.fa)ctx.globalAlpha=ga0*q.fa;
     ctx.setLineDash(q.d?[w*3+3,w*2.4+2]:[]);ctx.strokeStyle=q.c||q.gc||col;ctx.lineWidth=q.c?w+1:w;ctx.beginPath();
     if(q.t==='l'){ctx.moveTo(q.a[0],q.a[1]);ctx.lineTo(q.b[0],q.b[1])}
     else if(q.t==='e')ctx.ellipse(q.c[0],q.c[1],q.rx,q.ry,0,q.a0,q.a1);
@@ -4852,6 +4936,7 @@ function figDraw(ctx,s){
       ctx.setLineDash([]);const hl=Math.max(11,w*3.5+7),hw=hl*.42,dx=q.b[0]-q.a[0],dy=q.b[1]-q.a[1],l=Math.hypot(dx,dy)||1,ux=dx/l,uy=dy/l;
       ctx.beginPath();ctx.moveTo(q.b[0]-ux*hl-uy*hw,q.b[1]-uy*hl+ux*hw);ctx.lineTo(q.b[0],q.b[1]);ctx.lineTo(q.b[0]-ux*hl+uy*hw,q.b[1]-uy*hl-ux*hw);ctx.stroke();
     }
+    if(q.fa)ctx.globalAlpha=ga0;
   }
   ctx.restore();ctx.beginPath();
 }
@@ -5199,6 +5284,7 @@ function applyXf(p,x,inv){
   if(x.gs)gsApply(p,inv?x.gs[0]:x.gs[1]);
   const f=inv?(X,Y)=>({x:(X-x.tx)/x.k,y:(Y-x.ty)/x.k}):(X,Y)=>({x:x.k*X+x.tx,y:x.k*Y+x.ty}),k=inv?1/x.k:x.k,set=new Set(x.ids);
   p.strokes.forEach(s=>{if(set.has(s.id))mapGeo(s,f,k)});
+  if(x.gs)instXf(p,f,k);
   const wl=PANW.get(x);if(wl){const g=inv?-1:1;wl.forEach(w=>{if(!p.wins.includes(w))return;w.style.left=(w.offsetLeft+g*x.tx)+'px';w.style.top=(w.offsetTop+g*x.ty)+'px'})}
 }
 function selPolys(s){
@@ -5220,7 +5306,7 @@ function itemBox(s){
   const o=[];selPolys(s).forEach(l=>l.forEach(q=>o.push(q)));
   if(s.type==='shape'){const h=s.shape;
     if(h.kind==='dot')o.push({x:h.x-h.r,y:h.y-h.r},{x:h.x+h.r,y:h.y+h.r});
-    else if(h.kind==='fig')h.parts.forEach(q=>{if(q.t!=='t'||q.off)return;const mb=(q.m||q.v)&&mathBox(q);
+    else if(h.kind==='fig')h.parts.forEach(q=>{if(q.t!=='t'||q.off)return;const mb=(q.m||q.v||q.fm)&&mathBox(q);
       if(mb)o.push({x:q.x-mb.w/2,y:q.y-(mb.a+mb.d)/2},{x:q.x+mb.w/2,y:q.y+(mb.a+mb.d)/2});else o.push({x:q.x-q.sz*.4,y:q.y-q.sz*.6},{x:q.x+q.sz*.4,y:q.y+q.sz*.6})});
   }
   if(!o.length)return null;const b=bbox(o);return{x0:b.x0,y0:b.y0,x1:b.x1,y1:b.y1};
@@ -5334,8 +5420,8 @@ function drawSel(p,mq){
     const done=[];for(const z of E){if(done.some(o=>Math.hypot(o.x-z.x,o.y-z.y)<1.5))continue;done.push(z);c.beginPath();c.arc(z.x,z.y,5.5,0,TAU);c.fill();c.stroke()}c.restore()}}
   const ax=selAxes(p);
   if(ax&&tool==='move'&&paintFill===null){const H=axHandles(ax.shape);c.save();c.lineWidth=2;c.strokeStyle='#3d5bd9';c.fillStyle='#fff';
-    for(const [k,q] of [['x',H.x],['y',H.y]]){c.beginPath();c.arc(q.x,q.y,8,0,TAU);c.fill();c.stroke();c.beginPath();
-      if(k==='x'){c.moveTo(q.x-4,q.y);c.lineTo(q.x+4,q.y);c.moveTo(q.x-1.5,q.y-2.5);c.lineTo(q.x-4,q.y);c.lineTo(q.x-1.5,q.y+2.5);c.moveTo(q.x+1.5,q.y-2.5);c.lineTo(q.x+4,q.y);c.lineTo(q.x+1.5,q.y+2.5)}
+    for(const [k,q] of [['x',H.x],['y',H.y],['xn',H.xn],['yn',H.yn]]){c.beginPath();c.arc(q.x,q.y,8,0,TAU);c.fill();c.stroke();c.beginPath();
+      if(k==='x'||k==='xn'){c.moveTo(q.x-4,q.y);c.lineTo(q.x+4,q.y);c.moveTo(q.x-1.5,q.y-2.5);c.lineTo(q.x-4,q.y);c.lineTo(q.x-1.5,q.y+2.5);c.moveTo(q.x+1.5,q.y-2.5);c.lineTo(q.x+4,q.y);c.lineTo(q.x+1.5,q.y+2.5)}
       else{c.moveTo(q.x,q.y-4);c.lineTo(q.x,q.y+4);c.moveTo(q.x-2.5,q.y-1.5);c.lineTo(q.x,q.y-4);c.lineTo(q.x+2.5,q.y-1.5);c.moveTo(q.x-2.5,q.y+1.5);c.lineTo(q.x,q.y+4);c.lineTo(q.x+2.5,q.y+1.5)}
       c.lineWidth=1.5;c.stroke();c.lineWidth=2}
     c.restore()}
@@ -5373,7 +5459,7 @@ function selAxes(p){
 }
 function axHandles(sh){
   const st=sh.st||Math.max(20,Math.min(32,Math.min(sh.box.w,sh.box.h)/9)),o=figOrigin(sh,st),b=sh.box;
-  return{x:{x:b.x0+b.w+17,y:o.y},y:{x:o.x,y:b.y0-17},o,st};
+  return{x:{x:b.x0+b.w+17,y:o.y},y:{x:o.x,y:b.y0-17},xn:{x:b.x0-17,y:o.y},yn:{x:o.x,y:b.y0+b.h+17},o,st};
 }
 function gridRef(L){
   const on=v=>Math.abs(v-nodeOf(v))<.6;
@@ -5396,7 +5482,7 @@ function selInit(p){
     const ph=s&&selPolyHost(p);
     const onRs=s&&q.x>=s.box.x1+3&&q.x<=s.box.x1+24&&q.y>=s.box.y1+3&&q.y<=s.box.y1+24;
     const axs=s&&!onRs&&paintFill===null?selAxes(p):null;
-    if(axs){const H=axHandles(axs.shape),k=dist(q,H.x)<=16?'x':dist(q,H.y)<=16?'y':null;if(k){e.preventDefault();begin('ax',q,e);d.ax=k;d.ai=p.sel.it.indexOf(axs);
+    if(axs){const H=axHandles(axs.shape),k=dist(q,H.x)<=16?'x':dist(q,H.y)<=16?'y':dist(q,H.xn)<=16?'xn':dist(q,H.yn)<=16?'yn':null;if(k){e.preventDefault();begin('ax',q,e);d.ax=k;d.ai=p.sel.it.indexOf(axs);
       /* графіки на цих осях: під час перетягування вони подовжуються разом з осями */
       d.gl=visItems(p).filter(g=>g!==axs&&graphFx(g)&&graphOnBox(g,axs.shape.box)).map(g=>({g,sh:g.shape}));return}}
     if(ph&&!onRs){const P=polyVerts(ph);let bi=-1,bd=11;P.forEach((v,i)=>{const dd=Math.hypot(q.x-v.x,q.y-v.y);if(dd<bd){bd=dd;bi=i}});if(bi>=0){e.preventDefault();begin('vx',q,e);d.vi=bi;d.hi=p.sel.it.indexOf(ph);return}}
@@ -5427,8 +5513,14 @@ function selInit(p){
       const c=cl2(d.orig[d.ai]),sh=c.shape,H=axHandles(sh),o=H.o,st=H.st;sh.st=st;
       /* довжина стає цілою кількістю поділок, однаковою з обох боків від нуля */
       const half=v=>{const n=Math.max(1,Math.min(Math.floor(2900/st),Math.round((v-24)/st)));return n*st+24};
-      if(d.ax==='x'){const W=2*half(q.x-17-o.x);sh.box.x0=o.x-W/2;sh.box.w=W}
-      else{const Hh=2*half(o.y-q.y-17);sh.box.y0=o.y-Hh/2;sh.box.h=Hh}
+      if(d.ax==='x'&&sh.ofx==null){const W=2*half(q.x-17-o.x);sh.box.x0=o.x-W/2;sh.box.w=W}
+      else if(d.ax==='y'&&sh.ofy==null){const Hh=2*half(o.y-q.y-17);sh.box.y0=o.y-Hh/2;sh.box.h=Hh}
+      else{
+        /* стрілочки вліво й вниз: від'ємна частина осі окремо (можна лишити тільки першу чверть); після них права й верхня стрілочки подовжують лише додатну частину */
+        const side=(v,m)=>{const n=Math.max(m,Math.min(Math.floor(2900/st),Math.round((v-24)/st)));return n*st+24},b=sh.box;
+        if(d.ax==='x'||d.ax==='xn'){const Lf=d.ax==='xn'?side(o.x-q.x-17,0):o.x-b.x0,Rt=d.ax==='x'?side(q.x-17-o.x,1):b.x0+b.w-o.x;sh.box.x0=o.x-Lf;sh.box.w=Lf+Rt;sh.ofx=Lf/(Lf+Rt)}
+        else{const Up=d.ax==='y'?side(o.y-q.y-17,1):o.y-b.y0,Dn=d.ax==='yn'?side(q.y-o.y-17,0):b.y0+b.h-o.y;sh.box.y0=o.y-Up;sh.box.h=Up+Dn;sh.ofy=Up/(Up+Dn)}
+      }
       sh.parts=figParts('axes',sh.box,sh.lab,sh);Object.assign(p.sel.it[d.ai],c);d.moved=true;
       if(d.gl)for(const z of d.gl){const P=regraphParts(z.sh,p.sel.it[d.ai]);z.g.shape=P?{...z.sh,parts:P}:z.sh}
       p.sel.box=selBox(p.sel.it)||p.sel.box;redraw(p);drawSel(p);return;
@@ -5581,7 +5673,8 @@ function fillFace(p,it,fi){
 function figOrigin(sh,st){
   const b=sh.box;let x=b.x0+b.w/2;
   if(sh.name==='nline'&&sh.zero==='left')x=b.x0+Math.min(28,st);
-  return{x,y:b.y0+b.h/2};
+  if(sh.name==='axes'&&sh.ofx!=null)x=b.x0+b.w*sh.ofx;
+  return{x,y:sh.name==='axes'&&sh.ofy!=null?b.y0+b.h*sh.ofy:b.y0+b.h/2};
 }
 /* вузол клітинки: лінія сітки лежить у першому пікселі кожної клітинки, тож центр вузла 24k+0,5 */
 const nodeOf=v=>Math.round((v-.5)/GRID)*GRID+.5;
@@ -5590,7 +5683,16 @@ const nodeOf=v=>Math.round((v-.5)/GRID)*GRID+.5;
 const GSIZES=[16,20,24,32,40,48,60,72,96];
 function gsApply(p,g){
   p.gs=g;p.el.style.backgroundSize=g===24?'':g+'px '+g+'px';
-  if(p===pages[cur]){GRID=g;gsSync()}
+  if(p===pages[cur]){GRID=g;cmSet(g);gsSync()}
+}
+/* лінійка, косинці, транспортир і циркуль разом зі зміною клітинки: стоять на тих самих місцях малюнка, а 1 см лишається 2 клітинками */
+function instXf(p,f,k){
+  if(!p||!p.inst||!p.inst.length)return;
+  for(const i of p.inst){
+    if(i.k==='comp'){const r=f(i.cx,i.cy);i.cx=r.x;i.cy=r.y;i.r*=k}
+    else{const r=f(i.x,i.y);i.x=r.x;i.y=r.y;if(i.k==='sq'){i.A*=k;i.B*=k}}
+  }
+  ri(p);
 }
 function gsSync(){
   const b=$('#gsz'),p=pages[cur];if(!b)return;
@@ -5630,7 +5732,7 @@ function gsChange(d){
   p.strokes.forEach(t=>{if(t.type!=='xf')mapGeo(t,f,k)});
   p.strokes.push({type:'xf',tool:'xf',id:++uid,ids,k,tx,ty,gs:[g0,g1],t:Date.now()});
   p.redo=[];p.rdels=[];
-  gsApply(p,g1);
+  gsApply(p,g1);instXf(p,f,k);
   if(p.sel){p.sel.box=selBox(p.sel.it)||p.sel.box}
   redraw(p);if(p.sel)drawSel(p);
 }
@@ -5733,6 +5835,7 @@ function figBar(p){
     if(id==='axes'||id==='nline')h+=(h?'<span class="sep"></span>':'')+'<button data-a="num" class="'+(sh.num?'on':'')+'">Цифри</button>';
     if(id==='axes')h+='<button data-a="lg" class="'+(sh.lg?'on':'')+'">Клітинка</button>';
     if(id==='nline')h+='<button data-a="zero">Нуль: '+(sh.zero==='left'?'зліва':'посередині')+'</button>';
+    if(id==='axes')h+='<span class="sep"></span><span class="lb">Вісь x</span><button data-a="pi2" class="'+(sh.pi===2?'on':'')+'" title="Поділки осі x: π/2, π, 3π/2… (для графіків sin, cos, tg)">π/2</button><button data-a="pi4" class="'+(sh.pi===4?'on':'')+'" title="Поділки осі x: π/4, π/2, 3π/4…">π/4</button>';
     if(id==='axes'||id==='nline')h+='<span class="sep"></span><span class="lb">Поділка</span><button class="sq" data-a="u-" aria-label="Менша поділка">−</button><span class="lb">'+fmtU(sh.unit||1)+'</span><button class="sq" data-a="u+" aria-label="Більша поділка">+</button>';
     if(id==='table')h+='<span class="sep"></span><span class="lb">Стовпці</span><button class="sq" data-a="c-">\u2212</button><button class="sq" data-a="c+">+</button><span class="lb">Рядки</span><button class="sq" data-a="r-">\u2212</button><button class="sq" data-a="r+">+</button>';
     if(figHasLab(id))h+='<span class="sep"></span><button data-a="lab" class="'+(sh.lab?'on':'')+'">Підписи A B C</button>';
@@ -5783,6 +5886,15 @@ function figOpt(p,key){
     const w=sh.box.w+2*st*d,h=sh.box.h+2*st*d;if(Math.min(w,h)<2*st+44||Math.max(w,h)>6000)return;
     sh.st=st;sh.box={x0:o.x-w/2,y0:o.y-h/2,w,h};
   }
+  else if(key==='pi2'||key==='pi4'){
+    /* вісь x у частках π: з клітинкою (фону чи осей) шкільний масштаб, без клітинки точний (див. piOn) */
+    if(sh.name!=='axes'||!sh.box)return;const n=key==='pi2'?2:4;
+    if(sh.pi===n)piOff(sh);else piOn(sh,n,!!(pages[cur]&&pages[cur].bg==='grid'));
+  }
+  else if(key==='lg'){
+    /* «Клітинка» осей: якщо вісь x у частках π, масштаб перемикається між шкільним (з клітинкою) і точним (без неї) */
+    sh.lg=!sh.lg;if(sh.name==='axes'&&sh.pi&&sh.box)piOn(sh,sh.pi,!!(pages[cur]&&pages[cur].bg==='grid'));
+  }
   else if(key==='zero')sh.zero=sh.zero==='left'?'mid':'left';
   else if(key==='u+'||key==='u-'){const i0=UNITS.indexOf(sh.unit||1),i=i0<0?UNITS.indexOf(1):i0;sh.unit=UNITS[Math.max(0,Math.min(UNITS.length-1,i+(key==='u+'?1:-1)))]}
   else if(/^[cr][+-]$/.test(key)){
@@ -5795,10 +5907,28 @@ function figOpt(p,key){
   const n={type:'shape',id:++uid,tool:'pen',color:it.color,w:it.w,shape:sh,src:[it.id],t:Date.now()};
   p.strokes.push(n);p.redo=[];p.rdels=[];redraw(p);
   const gid=++uid;n.grp=gid;
-  const rg=(key==='len+'||key==='len-'||((key==='u+'||key==='u-')&&sh.name==='axes'))?axesRegraph(p,it,n,gid):new Map();
+  const rg=(key==='len+'||key==='len-'||((key==='u+'||key==='u-'||key==='pi2'||key==='pi4'||(key==='lg'&&sh.pi))&&sh.name==='axes'))?axesRegraph(p,it,n,gid):new Map();
   if(rg.size)redraw(p);
   setSel(p,s.it.filter(t=>t.tool!=='eraser').map(t=>t===it?n:(rg.get(t)||t)));
   gridSync(p,gid,[n]);
+}
+/* замінює осі зміненою копією (f змінює shape) і перебудовує графіки на них; одна дія для «Скасувати» */
+function axesReplace(p,it,f,gid){
+  const sh=cl2(it.shape);f(sh);sh.parts=figParts(sh.name,sh.box,sh.lab,sh);
+  const n={type:'shape',id:++uid,tool:'pen',color:it.color,w:it.w,shape:sh,src:[it.id],t:Date.now(),grp:gid};
+  p.strokes.push(n);p.redo=[];p.rdels=[];
+  const rg=axesRegraph(p,it,n,gid);rg.set(it,n);
+  if(p.sel){p.sel.it=p.sel.it.map(t=>rg.get(t)||t);p.sel.box=selBox(p.sel.it)||p.sel.box}
+  return n;
+}
+/* змінився фон сторінки: осі з поділками π переходять на шкільний масштаб (є клітинка) чи точний (немає клітинки) */
+function piSyncPage(p){
+  const g=p.bg==='grid';let gid=0,ch=false;
+  for(const it of visItems(p)){
+    if(!isAxesIt(it)||!it.shape.pi||!!(g||it.shape.lg)===!!it.shape.pg)continue;
+    gid=gid||++uid;axesReplace(p,it,sh=>piOn(sh,sh.pi,g),gid);ch=true;
+  }
+  if(ch){redraw(p);if(p.sel)drawSel(p)}
 }
 /* графіки на осях перебудовуються після зміни довжини осей, щоб лінія доходила до нових країв */
 function axesRegraph(p,old,ax,gid){
@@ -6010,6 +6140,12 @@ function mLay(ctx,n,s){
       const N=txt(n.s,false),S=n.sub?mLay(ctx,n.sub,Math.max(8,s*(n.sub.t==='frac'?.78:.62))):null,sd=S?Math.max(s*.22,S.a*.6):0,A=mLay(ctx,n.a,s),sp=n.a.t==='par'?s*.02:s*.18,w0=N.w+(S?S.w+s*.03:0);
       return{w:w0+sp+A.w,a:Math.max(N.a,A.a,S?S.a-sd:0),d:Math.max(N.d,A.d,S?sd+S.d:0),dr:(c,x,y)=>{N.dr(c,x,y);if(S)S.dr(c,x+N.w+s*.02,y+sd);A.dr(c,x+w0+sp,y)}};
     }
+    case 'ss':{
+      /* нижній і верхній індекси разом: x₁², Aₙᵏ, межі інтеграла */
+      const B=mLay(ctx,n.b,s),z=Math.max(8,s*.62),E=n.sup?mLay(ctx,n.sup,z):null,S=n.sub?mLay(ctx,n.sub,z):null,gap=s*.03;
+      const sh=E?Math.max(s*.42,B.a-E.a*.5):0,sd=S?Math.max(s*.2,S.a*.55):0,w=Math.max(E?E.w:0,S?S.w:0);
+      return{w:B.w+gap+w,a:Math.max(B.a,E?sh+E.a:0,S?S.a-sd:0),d:Math.max(B.d,S?sd+S.d:0,E?E.d-sh:0),dr:(c,x,y)=>{B.dr(c,x,y);if(E)E.dr(c,x+B.w+gap,y-sh);if(S)S.dr(c,x+B.w+gap,y+sd)}};
+    }
     case 'vec':{
       const C=mLay(ctx,n.a,s),hi=C.a+s*.16,hl=s*.24;
       return{w:C.w+s*.06,a:hi+hl*.5+TH,d:C.d,dr:(c,x,y)=>{
@@ -6019,7 +6155,7 @@ function mLay(ctx,n,s){
   }
   return{w:0,a:0,d:0,dr:()=>{}};
 }
-const mathOf=q=>q.v?vecTree(q.v):q.m?mathTree(q.m):null;
+const mathOf=q=>q.fm?q.fm:q.v?vecTree(q.v):q.m?mathTree(q.m):null;
 let MCTX=null;
 function mathBox(q){
   const tr=mathOf(q);if(!tr)return null;
@@ -6039,13 +6175,14 @@ function axesFrame(it){
   const sh=it.shape;let box=sh.box,st=sh.st;
   if(!box){const b=itemBox(it);box={x0:b.x0,y0:b.y0,w:b.x1-b.x0,h:b.y1-b.y0}}
   if(!st)st=Math.max(20,Math.min(32,Math.min(box.w,box.h)/9));
-  return{box,st,unit:sh.unit||1,cx:box.x0+box.w/2,cy:box.y0+box.h/2};
+  const o=sh.name==='axes'&&sh.box?figOrigin(sh,st):{x:box.x0+box.w/2,y:box.y0+box.h/2};
+  return{box,st,unit:sh.unit||1,cx:o.x,cy:o.y,xu:sh.name==='axes'&&sh.pi?Math.PI/sh.pi*st/piStx(sh,st):(sh.unit||1),pi:sh.name==='axes'&&sh.pi?sh.pi:0};
 }
 function graphParts(fn,fr){
-  const b=fr.box,st=fr.st,un=fr.unit||1,cx=fr.cx,cy=fr.cy,x0=b.x0+6,x1=b.x0+b.w-18,yt=b.y0+14,yb=b.y0+b.h-4,N=Math.max(80,Math.round((x1-x0)/1.5));
+  const b=fr.box,st=fr.st,un=fr.unit||1,xu=fr.xu||un,cx=fr.cx,cy=fr.cy,x0=b.x0+6,x1=b.x0+b.w-18,yt=b.y0+14,yb=b.y0+b.h-4,N=Math.max(80,Math.round((x1-x0)/1.5));
   const parts=[];let cur=[],prev=null,psx=null;
   const flush=()=>{if(cur.length>1)parts.push({t:'p',v:cur,d:0});cur=[]};
-  const R=v=>Math.round(v*10)/10,SY=sx=>{const y=fn((sx-cx)/st*un);return isFinite(y)?cy-y/un*st:NaN},IN=sy=>sy>=yt&&sy<=yb;
+  const R=v=>Math.round(v*10)/10,SY=sx=>{const y=fn((sx-cx)/st*xu);return isFinite(y)?cy-y/un*st:NaN},IN=sy=>sy>=yt&&sy<=yb;
   /* край графіка: межа області визначення (√x у нулі, arcsin у ±1, півколо на осі) чи вихід за рамку (1/x, tg x, log x) —
      шукаємо його поділом навпіл, щоб лінія доходила точно до краю, а не обривалася за крок до нього */
   const edge=(xin,xout)=>{
@@ -6073,16 +6210,22 @@ function plotGraph(src){
   const p=pages[cur],fn=compileFn(src);
   const isAx=t=>t.type==='shape'&&t.shape.kind==='fig'&&t.shape.name==='axes';
   let ax=(p.sel?p.sel.it:[]).filter(isAx).pop()||visItems(p).filter(isAx).pop();
+  /* sin, cos, tg, ctg будуються на осях із поділками π/2 (якщо на осях ще немає π/2 чи π/4) */
+  const trig=TRIG_RE.test(String(src)),pgrid=p.bg==='grid';let gid=0;
+  if(ax&&trig&&!ax.shape.pi&&ax.shape.box){gid=++uid;ax=axesReplace(p,ax,sh=>piOn(sh,2,pgrid),gid)}
   if(!ax){
-    const r=srect(),S0=460,top=p.el.scrollTop;let x0=Math.max(10,(r.width-S0)/2),y0=Math.max(10,(r.height-S0)/2-10)+top;
+    const r=srect(),S0=460,top=p.el.scrollTop;
+    /* для тригонометрії осі ширші, щоб уміщалося від −2π до 2π (наскільки дозволяє екран) */
+    const W0=trig?Math.max(S0,Math.min(r.width-20,2*(4*3*(pgrid?GRID:20))+70)):S0,H0=S0;
+    let x0=Math.max(10,(r.width-W0)/2),y0=Math.max(10,(r.height-H0)/2-10)+top;
     /* осі стають на вільне місце видимої частини листка, щоб не лягти поверх записів; якщо вільного місця немає — туди, де найменше закривають */
     {const B=visItems(p).map(itemBox).filter(Boolean).concat(p.wins.filter(w=>w.offsetWidth).map(w=>({x0:w.offsetLeft,y0:w.offsetTop,x1:w.offsetLeft+w.offsetWidth,y1:w.offsetTop+w.offsetHeight})));
       if(B.length){const W=r.width,H=r.height,cx0=x0,cy0=y0;let best=null;
-        for(let y=top+10;y<=top+Math.max(10,H-S0-60);y+=20)for(let x=10;x<=Math.max(10,W-S0-10);x+=20){
-          let ov=0;for(const b of B){const w=Math.min(x+S0,b.x1+8)-Math.max(x,b.x0-8),h=Math.min(y+S0,b.y1+8)-Math.max(y,b.y0-8);if(w>0&&h>0)ov+=w*h}
+        for(let y=top+10;y<=top+Math.max(10,H-H0-60);y+=20)for(let x=10;x<=Math.max(10,W-W0-10);x+=20){
+          let ov=0;for(const b of B){const w=Math.min(x+W0,b.x1+8)-Math.max(x,b.x0-8),h=Math.min(y+H0,b.y1+8)-Math.max(y,b.y0-8);if(w>0&&h>0)ov+=w*h}
           const sc=ov*10+Math.hypot(x-cx0,y-cy0);if(!best||sc<best.sc)best={sc,x,y}}
         if(best){x0=best.x;y0=best.y}}}
-    ax=makeFig('axes',{x0,y0,w:S0,h:S0});if(p.bg==='grid'){ax.shape.st=GRID;snapGrid(ax.shape)}else{ax.shape.st=40;ax.shape.lg=true}ax.shape.parts=figParts('axes',ax.shape.box,false,ax.shape);ax.t=Date.now();
+    ax=makeFig('axes',{x0,y0,w:W0,h:H0});if(p.bg==='grid'){ax.shape.st=GRID;snapGrid(ax.shape)}else{ax.shape.st=40;ax.shape.lg=true}if(trig)piOn(ax.shape,2,pgrid);ax.shape.parts=figParts('axes',ax.shape.box,false,ax.shape);ax.t=Date.now();
     p.strokes.push(ax);
   }
   const fr=axesFrame(ax),parts=graphParts(fn,fr);
@@ -6097,11 +6240,11 @@ function plotGraph(src){
   lq.x=lx;lq.y=ly;parts.push(lq);
   const PAL=['#2f5bd8','#d92d20','#1a9a5b','#8b3fd1','#e08a00'],ng=visItems(p).filter(t=>t.type==='shape'&&t.shape.name==='graph').length;
   const col=color==='#1d2433'?PAL[ng%PAL.length]:color;
-  const g={type:'shape',id:++uid,tool:'pen',color:col,w:Math.max(2.5,SZ.pen.v),shape:{kind:'fig',name:'graph',parts,fx:String(src),axh:ax.id},t:Date.now()};
+  const g={type:'shape',id:++uid,tool:'pen',color:col,w:Math.max(2.5,SZ.pen.v),shape:{kind:'fig',name:'graph',parts,fx:String(src),axh:ax.id},t:Date.now()};if(gid)g.grp=gid;
   p.strokes.push(g);p.redo=[];p.rdels=[];redraw(p);pick('move');setSel(p,clusterOf(p,g));
 }
 const mkMenu=$('#mkmenu'),grMenu=$('#grmenu'),grIn=$('#grin'),grErr=$('#grerr');
-['figmenu','mkmenu','grmenu','cnmenu'].forEach(id=>{const m=document.getElementById(id);if(!m)return;
+['figmenu','mkmenu','grmenu','cnmenu','fmmenu'].forEach(id=>{const m=document.getElementById(id);if(!m)return;
   new MutationObserver(()=>{m.style.left='';if(m.hidden)return;const r=m.getBoundingClientRect(),o=r.right-(innerWidth-8);if(o>0)m.style.left=Math.max(-o,8-r.left)+'px'}).observe(m,{attributes:true,attributeFilter:['hidden']})});
 addEventListener('resize',()=>{try{dockLayout()}catch(e){}});
 const closeMenus=()=>{figMenu.hidden=true;mkMenu.hidden=true;grMenu.hidden=true;const cm=document.getElementById('cnmenu');if(cm)cm.hidden=true};
@@ -6159,12 +6302,13 @@ $('#grgo').onclick=()=>doPlot(grIn.value);
 grIn.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')doPlot(grIn.value);else if(e.key==='Escape')grMenu.hidden=true});
 grMenu.addEventListener('click',e=>{const b=e.target.closest('button[data-e]');if(b){grIn.value=b.dataset.e;grErr.hidden=true;grIn.focus();const n=grIn.value.length;try{grIn.setSelectionRange(n,n)}catch(_){}}});
 /* --- позначки: риски, стрілки, прямий кут, дуги --- */
-const MKI=[['tick',1,'Рівні відрізки','|'],['tick',2,'Рівні відрізки','||'],['tick',3,'Рівні відрізки','|||'],['par',1,'Паралельні прямі','›'],['par',2,'Паралельні прямі','››'],['right',1,'Прямий кут','∟'],['arc',1,'Кут, одна дуга','⌒'],['arc',2,'Кут, дві дуги','⌒⌒'],['arc',3,'Кут, три дуги','⌒⌒⌒']];
+const MKI=[['tick',1,'Рівні відрізки','|'],['tick',2,'Рівні відрізки','||'],['tick',3,'Рівні відрізки','|||'],['par',1,'Паралельні прямі','›'],['par',2,'Паралельні прямі','››'],['right',1,'Прямий кут','∟'],['arc',1,'Кут, одна дуга','⌒'],['arc',2,'Кут, дві дуги','⌒⌒'],['arc',3,'Кут, три дуги','⌒⌒⌒'],['wave',1,'Спільна сторона (хвилька)','~']];
 function mkIcon(k,n){
   let d='';const f=v=>Math.round(v*10)/10;
   if(k==='tick'){d='<path d="M5 15H39"/>';for(let i=0;i<n;i++){const x=22+(i-(n-1)/2)*5;d+='<path d="M'+x+' 8V22"/>'}}
   else if(k==='par'){d='<path d="M5 15H39"/>';for(let i=0;i<n;i++){const x=22+(i-(n-1)/2)*7;d+='<path d="M'+(x-3)+' 9L'+(x+3)+' 15L'+(x-3)+' 21"/>'}}
   else if(k==='right')d='<path d="M10 25H36M10 25V4"/><path d="M10 18H17V25"/>';
+  else if(k==='wave')d='<path d="M5 15H39"/><path d="M12 15q5-9 10 0t10 0" stroke-width="2.2"/>';
   else{d='<path d="M8 25H38M8 25L31 7"/>';for(let i=0;i<n;i++){const r=9+i*4.5;d+='<path d="M'+f(8+r)+' 25A'+r+' '+r+' 0 0 0 '+f(8+r*Math.cos(.69))+' '+f(25-r*Math.sin(.69))+'"/>'}}
   return '<svg viewBox="0 0 44 30" width="44" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+d+'</svg>';
 }
@@ -6208,6 +6352,7 @@ function markTick(s,q,n,kind){
   for(let i=0;i<n;i++){
     const o=o0+i*gap,c={x:P.x+u.x*o,y:P.y+u.y*o};
     if(kind==='tick')parts.push({t:'l',a:[c.x-nn.x*7,c.y-nn.y*7],b:[c.x+nn.x*7,c.y+nn.y*7],d:0});
+    else if(kind==='wave'){const v=[];for(let j=0;j<=32;j++){const z=-20+40*j/32,w=8*Math.sin(z/40*2*Math.PI);v.push([c.x+u.x*z+nn.x*w,c.y+u.y*z+nn.y*w])}parts.push({t:'p',v,d:0})}
     else parts.push({t:'p',v:[[c.x-u.x*4+nn.x*6,c.y-u.y*4+nn.y*6],[c.x+u.x*4,c.y+u.y*4],[c.x-u.x*4-nn.x*6,c.y-u.y*4-nn.y*6]],d:0});
   }
   return parts;
@@ -6254,7 +6399,7 @@ function markBind(p,mk,n,s,q,meta){
 }
 function markBound(b,P){
   const N=P.length;
-  if(b.mk==='tick'||b.mk==='par'){if(b.si==null||b.si>=N)return null;const a=P[b.si],c=P[(b.si+1)%N];if(dist(a,c)<8)return null;
+  if(b.mk==='tick'||b.mk==='par'||b.mk==='wave'){if(b.si==null||b.si>=N)return null;const a=P[b.si],c=P[(b.si+1)%N];if(dist(a,c)<8)return null;
     return markTick({a,b:c},{x:a.x+(c.x-a.x)*b.t,y:a.y+(c.y-a.y)*b.t},b.n,b.mk)}
   if(b.vi==null||b.vi>=N)return null;const V=P[b.vi],A=P[(b.vi+N-1)%N],C=P[(b.vi+1)%N],m=Math.min(dist(V,A),dist(V,C));if(m<12)return null;
   const u1=unit(V,A),u2=unit(V,C),d={x:u1.x+u2.x,y:u1.y+u2.y},l=Math.hypot(d.x,d.y);if(l<1e-6)return null;
@@ -6267,7 +6412,7 @@ function missFx(p,q){
 }
 function placeMark(p,q){
   const S=segsOf(p);let parts=null,bind=null;
-  if(mark.k==='tick'||mark.k==='par'){const s=nearSeg(S,q,16);if(s){parts=markTick(s,q,mark.n,mark.k);bind=markBind(p,mark.k,mark.n,s,q,null)}}
+  if(mark.k==='tick'||mark.k==='par'||mark.k==='wave'){const s=nearSeg(S,q,16);if(s){parts=markTick(s,q,mark.n,mark.k);bind=markBind(p,mark.k,mark.n,s,q,null)}}
   else{parts=markAngle(S,q,mark.n,mark.k);if(parts&&parts._m){bind=markBind(p,mark.k,mark.n,null,q,parts._m);delete parts._m}}
   /* прямий кут прямокутного трикутника (при C) і прямокутної трапеції (при A і B) уже позначений самою фігурою: другий квадратик не ставимо */
   if(parts&&bind&&mark.k==='right'){const h=(visItems(p).find(t=>t.id===bind.h)||{}).shape;if(h&&h.kind==='fig'&&((h.name==='rtri'&&bind.vi===2)||(h.name==='traprt'&&bind.vi<2)))parts=null}
@@ -6546,12 +6691,30 @@ async function drawWinTo(c,w){
   c.restore();
   c.strokeStyle='#d5dbe6';c.lineWidth=1;c.strokeRect(x+.5,by+.5,ww-1,bh-1);
 }
-async function rasterPage(p,sw,S,num,tot){
-  const L=p.ext?p.cv.height:stage.clientHeight;
-  const cv=document.createElement('canvas');cv.width=Math.round(sw*S);cv.height=Math.round(L*S);
+/* продовжений листок у PDF: де його розрізати на сторінки звичайної висоти, щоб жоден напис, малюнок чи вікно не розрізалися */
+function pdfCuts(p,Hs,L){
+  const occ=[],add=(a,b)=>{if(b>a)occ.push([a,b])};
+  for(const t of visItems(p)){const b=itemBox(t);if(!b)continue;const m=(t.w||3)/2+6;add(b.y0-m,b.y1+m)}
+  for(const w of p.wins)if(w.offsetWidth)add(w.offsetTop-4,w.offsetTop+w.offsetHeight+4);
+  try{const cr=p.cv.getBoundingClientRect();if(p.sv)for(const g of p.sv.children){const r=g.getBoundingClientRect();if(r.height)add(r.top-cr.top-4,r.bottom-cr.top+4)}}catch(e){}
+  const free=y=>!occ.some(o=>y>o[0]&&y<o[1]),bottom=occ.reduce((m,o)=>Math.max(m,o[1]),0),segs=[];
+  let y0=0;
+  for(let g=0;g<40&&y0<L-1;g++){
+    let y1=Math.min(L,y0+Hs);
+    if(y1<L){let c=null;for(let y=Math.floor(y1);y>y0+Hs*.25;y-=2)if(free(y)){c=y;break}if(c!=null)y1=c}
+    segs.push([y0,y1]);
+    if(y1>=L||y1>=bottom)break;
+    y0=y1;
+  }
+  return segs;
+}
+async function rasterPage(p,sw,S,num,tot,seg,PH){
+  const L=p.ext?p.cv.height:stage.clientHeight,y0=seg?seg[0]:0,OH=seg?PH:L;
+  const cv=document.createElement('canvas');cv.width=Math.round(sw*S);cv.height=Math.round(OH*S);
   const c=cv.getContext('2d');c.scale(S,S);
-  c.fillStyle=BGC[p.bg||'']||'#fff';c.fillRect(0,0,sw,L);
-  if(p.bg==='grid'){const G=p.gs||24;c.fillStyle='#cfd6e6';for(let x=0;x<sw;x+=G)c.fillRect(x,0,1,L);for(let y=0;y<L;y+=G)c.fillRect(0,y,sw,1)}
+  c.fillStyle=BGC[p.bg||'']||'#fff';c.fillRect(0,0,sw,OH);
+  if(p.bg==='grid'){const G=p.gs||24;c.fillStyle='#cfd6e6';for(let x=0;x<sw;x+=G)c.fillRect(x,0,1,OH);for(let y=(G-y0%G)%G;y<OH;y+=G)c.fillRect(0,y,sw,1)}
+  if(seg){c.save();c.beginPath();c.rect(0,0,sw,seg[1]-y0);c.clip();c.translate(0,-y0)}
   for(const w of p.wins)if(!isTop(w))await drawWinTo(c,w);
   c.drawImage(p.cv,0,0,Math.min(sw,p.cv.width),Math.min(L,p.cv.height),0,0,Math.min(sw,p.cv.width),Math.min(L,p.cv.height));
   for(const w of p.wins)if(isTop(w))await drawWinTo(c,w);
@@ -6565,11 +6728,13 @@ async function rasterPage(p,sw,S,num,tot){
       if(im)c.drawImage(im,0,0,sw,L);
     }catch(e){}
   }
-  if(tot>1){const t=num+' / '+tot;c.save();c.font='600 15px Onest,system-ui,sans-serif';c.textAlign='right';c.textBaseline='alphabetic';c.lineWidth=4;c.strokeStyle='rgba(255,255,255,.85)';c.fillStyle='#6b7488';c.strokeText(t,sw-14,L-12);c.fillText(t,sw-14,L-12);c.restore()}
+  if(seg)c.restore();
+  if(tot>1){const t=num+' / '+tot;c.save();c.font='600 15px Onest,system-ui,sans-serif';c.textAlign='right';c.textBaseline='alphabetic';c.lineWidth=4;c.strokeStyle='rgba(255,255,255,.85)';c.fillStyle='#6b7488';c.strokeText(t,sw-14,OH-12);c.fillText(t,sw-14,OH-12);c.restore()}
   const blob=await new Promise(r=>cv.toBlob(r,'image/jpeg',.9));
   /* посилання в PDF для учня можна натиснути */
-  const links=p.wins.filter(w=>w._d.kind==='link'&&w._d.content&&w._d.content.url&&!w._d.covered).map(w=>({x:w.offsetLeft,y:w.offsetTop+34,w:w.offsetWidth,h:w.offsetHeight-34,url:w._d.content.url}));
-  return{cw:cv.width,ch:cv.height,pw:sw,ph:L,links,bytes:new Uint8Array(await blob.arrayBuffer())};
+  let links=p.wins.filter(w=>w._d.kind==='link'&&w._d.content&&w._d.content.url&&!w._d.covered).map(w=>({x:w.offsetLeft,y:w.offsetTop+34,w:w.offsetWidth,h:w.offsetHeight-34,url:w._d.content.url}));
+  if(seg)links=links.filter(l=>l.y>=seg[0]-1&&l.y+l.h<=seg[1]+1).map(l=>({...l,y:l.y-y0}));
+  return{cw:cv.width,ch:cv.height,pw:sw,ph:OH,links,bytes:new Uint8Array(await blob.arrayBuffer())};
 }
 function buildPdf(items){
   const enc=new TextEncoder(),chunks=[],offs=[];let pos=0;
@@ -6600,12 +6765,16 @@ async function exportPdf(){
   busy.dataset.on='1';busy.hidden=false;
   const keep=cur,sc0=pages.map(p=>p.el.scrollTop);
   try{
-    const sw=stage.clientWidth,S=1.5,items=[];
+    const sw=stage.clientWidth,S=1.5,items=[],Hs=stage.clientHeight;
+    /* продовжений листок стає кількома сторінками звичайної висоти, розрізаними там, де немає написів і малюнків */
+    const SG=[];for(let i=0;i<pages.length;i++){const p=pages[i];if(p.ext){go(i);p.el.scrollTop=0;SG.push(pdfCuts(p,Hs,p.cv.height))}else SG.push(null)}
+    const tot=SG.reduce((a,g)=>a+(g?g.length:1),0);let num=0;
     for(let i=0;i<pages.length;i++){
       msg.textContent='Готую PDF: сторінка '+(i+1)+' з '+pages.length+'…';
       go(i);const p=pages[i];p.el.scrollTop=0;
       if(p.wins.some(w=>w._d.kind==='pdf')){await sleep(700);await waitPdfs(p)}else await sleep(80);
-      items.push(await rasterPage(p,sw,S,i+1,pages.length));
+      if(SG[i])for(const g of SG[i])items.push(await rasterPage(p,sw,S,++num,tot,g,Hs));
+      else items.push(await rasterPage(p,sw,S,++num,tot));
     }
     msg.textContent='Збираю файл…';
     const blob=buildPdf(items);
@@ -8439,7 +8608,7 @@ _ck();setInterval(_ck,1500);
 const LS={get(k){try{const v=JSON.parse(localStorage.getItem(k)||'null');return v==null&&k==='doshka.fb'?DEFDB:v}catch(e){return k==='doshka.fb'?DEFDB:null}},set(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const DEFDB='doshka-gonnatalka-default-rtdb.europe-west1.firebasedatabase.app';
 const CO={on:false,role:'',room:'',host:'',name:'',me:'',db:null,R:null,known:{},infl:new Map(),blobs:new Map(),bget:new Map(),last:null,pend:false,base:0,users:{},conn:true,pg:'',msg:''};
-window.__CO=CO;
+window.__CO=CO;CO.snap=()=>snapLocal();
 const rid=n=>{const a='abcdefghijkmnpqrstuvwxyz23456789',r=crypto.getRandomValues(new Uint8Array(n));let s='';for(const x of r)s+=a[x%32];return s};
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const hostOf=t=>{const m=String(t||'').match(/(?:https?:\/\/)?([a-z0-9-]+(?:\.[a-z0-9-]+)*\.(?:firebaseio\.com|firebasedatabase\.app))/i);return m?m[1].toLowerCase():''};
@@ -8476,6 +8645,12 @@ function wrec(w){
     const k=c.sid&&PDFKEY.get(c.sid);
     if(k){c.bk=k.key;c.bs=k.size;need.push({key:k.key})}else if(c.sid)need.push({sid:c.sid,pdf:w});
   }else if(c&&typeof c==='object')c={...c};
+  /* 3D-тіло: поворот, обертання й підписи передаються окремо, щоб вікно не створювалося заново */
+  let soft=null;
+  if(d.kind==='s3d'&&c&&typeof c==='object'){
+    const sp=c.spin?1:0;soft={sp,lb:c.lab?1:0,yw:sp?null:Math.round((+c.yaw||0)*1000)/1000,pt:sp?null:Math.round((+c.pitch||0)*1000)/1000};
+    delete c.yaw;delete c.pitch;delete c.spin;delete c.lab;
+  }
   let cs=JSON.stringify(c===undefined?null:c);
   if(cs.length>20000){
     if(!w._cb||w._cb.src!==cs)w._cb={src:cs,key:hsh(cs)};
@@ -8484,6 +8659,7 @@ function wrec(w){
   const r={k:d.kind,t:d.title==null?'':String(d.title),u:d.kind==='pdf'?null:(d.openUrl||null),c:cs,l:!!d.locked,cv:!!d.covered,a:!!d.all,
     x:num(w.style.left,w.offsetLeft),y:num(w.style.top,w.offsetTop),w:num(w.style.width,w.offsetWidth),h:num(w.style.height,w.offsetHeight)};
   if(d.kind==='pdf')r.pg=pg;
+  if(soft)Object.assign(r,soft);
   return{json:JSON.stringify(r),need};
 }
 const hk=r=>JSON.stringify([r.k,r.t,r.u,r.c,!!r.l,!!r.cv,!!r.a]);
@@ -8610,11 +8786,11 @@ function clampUid(){
   const b=CO.base;if(uid>=b&&uid<b+1e9)return;
   let m=b;pages.forEach(p=>p.strokes.forEach(s=>{if(s.id>=b&&s.id<b+1e9&&s.id>m)m=s.id}));uid=m;
 }
-function flush(){
+function flush(skip){
   if(!CO.on||!CO.R)return;
   clampUid();
   const L=snapLocal(),K=CO.known,up={};let n=0;
-  for(const k in L)if(L[k]!==K[k]){up['d/'+k]=L[k];n++}
+  for(const k in L)if(L[k]!==K[k]&&!(skip&&skip.has(k))){up['d/'+k]=L[k];n++}
   for(const k in K)if(!(k in L)){up['d/'+k]=null;n++}
   presence();syncFiles(L);syncSize(L);
   if(!n)return;
@@ -8657,8 +8833,11 @@ function onVal(s){
 }
 function applyRemote(v){
   if(!CO.on||!v)return;
-  flush();
-  const R=flat(v),K=CO.known,D={};
+  /* те, що інший щойно видалив, не повертаємо своїми дрібними змінами */
+  const R0=flat(v),gone=new Set();
+  for(const k in CO.known)if(!(k in R0)&&!CO.infl.has(k))gone.add(k);
+  flush(gone);
+  const R=R0,K=CO.known,D={};
   for(const k in R)D[k]=R[k];
   for(const [k,x] of CO.infl){if(x==null)delete D[k];else D[k]=x}
   const ch=new Set();
@@ -8705,7 +8884,7 @@ function applyMeta(p,m){
   if((p.ext||0)!==(m.ext||0)){if(m.step)p.step=m.step;p.setExt(m.ext||0)}
   const ni=Array.isArray(m.inst)?m.inst:[];
   if(JSON.stringify(p.inst||[])!==JSON.stringify(ni)){p.inst=ni;try{ri(p)}catch(e){}}
-  if(p===pages[cur]){$('#bg').value=p.bg||'';syncBg();GRID=p.gs||24;gsSync()}
+  if(p===pages[cur]){$('#bg').value=p.bg||'';syncBg();GRID=p.gs||24;try{if(typeof cmSet==='function')cmSet(GRID)}catch(e){}gsSync()}
 }
 function applyStrokes(p,P,D,K){
   const pre=P+'s/',prot=new Set();
@@ -8744,6 +8923,7 @@ function makeWin(p,wid,v){
     let rr=r;try{rr=JSON.parse(CO.known[key])}catch(e){}
     if(hk(rr)!==hk(r)){makeWin(p,wid,CO.known[key]);return}
     if(rr.k==='pdf'&&content&&typeof content==='object')content.page=rr.pg||1;
+    if(rr.k==='s3d'&&content&&typeof content==='object'){content.lab=rr.lb?1:0;content.spin=rr.sp?1:0;if(rr.yw!=null){content.yaw=rr.yw;content.pitch=rr.pt}}
     const was=RESTORING;RESTORING=true;
     try{
       const w=addWin(rr.k,content,rr.t,rr.u,(rr.w>=50&&rr.h>=40)?{x:rr.x,y:rr.y,w:rr.w,h:rr.h}:null,{pg:p,locked:rr.l,covered:rr.cv,all:rr.a,quiet:true});
@@ -8773,14 +8953,83 @@ function applyWins(p,P,D,K){
     let r,m;try{r=JSON.parse(v);m=JSON.parse(wrec(w).json)}catch(e){continue}
     if(hk(m)!==hk(r)){dropWin(p,w);makeWin(p,id,v);continue}
     if(m.x!==r.x||m.y!==r.y||m.w!==r.w||m.h!==r.h)Object.assign(w.style,{left:r.x+'px',top:r.y+'px',width:r.w+'px',height:r.h+'px'});
+    if(r.k==='s3d'&&w._s3&&w._d.content){
+      const st=w._d.content;
+      if(!!st.lab!==!!r.lb)try{w._s3.lab3()}catch(e){}
+      if(!!st.spin!==!!r.sp)try{w._s3.spin()}catch(e){}
+      if(r.yw!=null&&!r.sp&&(Math.abs((+st.yaw||0)-r.yw)>1e-3||Math.abs((+st.pitch||0)-r.pt)>1e-3)){st.yaw=r.yw;st.pitch=r.pt;w.style.setProperty('--s3t',String(Date.now()))}
+    }
     if(r.k==='pdf'&&r.pg&&m.pg!==r.pg&&w._d.content){w._d.content.page=r.pg;const i=w.querySelector('.pg');if(i)i.value=r.pg;if(w._go)try{w._go()}catch(e){}}
   }
   for(const w of [...p.wins])if(w._cw&&!((pre+w._cw) in D)&&((pre+w._cw) in K))dropWin(p,w);
   orderWins(p);hint(p);
 }
 
+/* ---------- керування від учителя: «за мною» і «лише перегляд» ---------- */
+const teacherHere=()=>{const t=Object.entries(CO.users).find(([id,u])=>id!==CO.me&&u&&u.r==='t');return t?t[1]:null};
+let fPend=false;
+function ctlApply(){
+  const st=CO.on&&CO.role==='s',t=st?teacherHere():null;
+  const locked=!!(t&&CO.ctl.l);
+  document.body.classList.toggle('coll-lock',locked);
+  if(locked)try{deselectText()}catch(e){}
+  if(t&&CO.ctl.f)followNow(t);
+}
+function followNow(t){
+  if(busy()){if(!fPend){fPend=true;setTimeout(()=>{fPend=false;const u=teacherHere();if(u&&CO.ctl.f)followNow(u)},400)}return}
+  const i=pages.findIndex(p=>p._sid===t.pg);
+  if(i>=0&&i!==cur)go(i);
+  const p=pages[cur];if(p&&t.st!=null&&Math.abs(p.el.scrollTop-t.st)>4)p.el.scrollTo({top:t.st,behavior:'smooth'});
+}
+/* учень у «лише перегляді» нічого не змінює: ні мишею, ні клавішами */
+['keydown','paste','drop'].forEach(n=>addEventListener(n,e=>{
+  if(!document.body.classList.contains('coll-lock'))return;
+  if(e.target&&e.target.closest&&e.target.closest('#colldlg'))return;
+  e.preventDefault();e.stopImmediatePropagation();
+},true));
+function setCtl(k){if(!CO.on||CO.role!=='t'||!CO.R)return;const v=CO.ctl[k]?0:1;CO.ctl[k]=v;bar();CO.R.child('ctl/'+k).set(v).catch(()=>{});
+  if(k==='f'&&v){const p=pages[cur];stLast=-1;if(p)CO.R.child('u/'+CO.me+'/st').set(Math.round(p.el.scrollTop)).catch(()=>{})}}
+/* «Уся дошка» на телефоні чи планшеті: сторінка розкладається на ширину дошки вчителя й зменшується */
+const VPM=document.querySelector('meta[name="viewport"]'),VP0=VPM?VPM.getAttribute('content'):'';
+let OV=false;
+function overview(on){
+  if(!VPM||on===OV)return;OV=on;
+  const W0=Math.max(800,Math.min(2400,CO.vw||1280)),sc=Math.min(1,(screen.width||innerWidth||390)/W0).toFixed(4);
+  VPM.setAttribute('content',on?'width='+W0+', initial-scale='+sc+', minimum-scale='+sc+', viewport-fit=cover':VP0);
+  document.body.classList.toggle('coll-ov',on);
+  const W=Math.max(800,Math.min(2400,CO.vw||1280));document.documentElement.style.setProperty('--ovk',on?String(Math.max(1,W/(screen.width||innerWidth||390))):'1');
+  setTimeout(()=>{dispatchEvent(new Event('resize'));bar()},60);
+}
+const canOv=()=>CO.on&&CO.role==='s'&&(OV||(CO.vw&&Math.min(innerWidth,screen.width||innerWidth)<CO.vw-40));
+
+/* ---------- «Назад» у спільній роботі скасовує лише своє ---------- */
+const undo0=undo;
+function mine(s){const b=CO.base;return s&&s.id!=null&&((s.id>=b&&s.id<b+1e9)||(CO.role==='t'&&s.id<1e9))}
+function undoMine(){
+  if(!CO.on)return undo0();
+  const p=pages[cur];if(!p)return;
+  const z=pageBin[pageBin.length-1];
+  try{if(z&&z.on===p&&pageSig(p)===z.sg)return undo0()}catch(e){}
+  const dt=p.dels&&p.dels[p.dels.length-1];
+  if(dt&&dt.stamp===p.strokes.length)return undo0();
+  let i=p.strokes.length-1;while(i>=0&&!mine(p.strokes[i]))i--;
+  if(i<0)return;
+  if(i<p.strokes.length-1){
+    const g=p.strokes[i].grp;let j=i;
+    if(g)while(j>0&&p.strokes[j-1].grp===g)j--;
+    const blk=p.strokes.splice(j,i-j+1);p.strokes.push(...blk);
+  }
+  undo0();flushSoon(60);
+}
+undo=undoMine;$('#undo').onclick=undoMine;
+
 /* ---------- хто на дошці ---------- */
 let presT=0;
+let stT=0,stLast=-1;
+addEventListener('scroll',e=>{
+  if(!CO.on||CO.role!=='t'||!CO.ctl.f||!e.target||!e.target.classList||!e.target.classList.contains('page'))return;
+  if(stT)return;stT=setTimeout(()=>{stT=0;const p=pages[cur];if(!p||!CO.R)return;const st=Math.round(p.el.scrollTop);if(st!==stLast){stLast=st;CO.R.child('u/'+CO.me+'/st').set(st).catch(()=>{})}},250);
+},true);
 function presence(){
   if(!CO.on||!CO.R)return;
   const p=pages[cur],pg=p?pid(p):'';
@@ -8795,7 +9044,7 @@ function ended(){
 /* ---------- почати, приєднатися, завершити ---------- */
 function begin(db,room,host,role,name){
   CO.db=db;CO.room=room;CO.host=host;CO.role=role;CO.name=name;CO.me=rid(8);CO.R=db.ref('rooms/'+room);
-  CO.known={};CO.infl.clear();CO.pend=false;CO.fr=new Map();CO.frOk=false;szLast=-1;szT=0;CO.last=null;CO.pg='';CO.users={};CO.msg='';
+  CO.known={};CO.infl.clear();CO.pend=false;CO.ctl={};CO.fr=new Map();CO.frOk=false;szLast=-1;szT=0;CO.last=null;CO.pg='';CO.users={};CO.msg='';
   CO.base=(1+Math.floor(Math.random()*8e6))*1e9;uid=CO.base;
   document.body.classList.toggle('coll-st',role==='s');
 }
@@ -8807,15 +9056,19 @@ function listen(){
   R.child('fr').once('value').then(s=>{if(CO.R!==R)return;const v=s.val()||{};for(const k in v)if(!CO.fr.has(k))CO.fr.set(k,v[k]);CO.frOk=true;flushSoon(50)}).catch(()=>{});
   R.child('d').on('value',onVal,e=>{say('Немає доступу до бази: перевірте правила.')});
   R.child('cur/'+CO.me).onDisconnect().remove();
-  R.child('u').on('value',s=>{CO.users=s.val()||{};bar();drawCurs()});
+  R.child('u').on('value',s=>{CO.users=s.val()||{};ctlApply();bar();drawCurs()});
   R.child('cur').on('value',s=>{CO.curs=s.val()||{};drawCurs()});
+  R.child('ctl').on('value',s=>{CO.ctl=s.val()||{};ctlApply();bar()});
+  if(CO.role==='t'){R.child('ctl').onDisconnect().remove();R.child('ctl').remove().catch(()=>{})}
+  if(CO.role==='t')R.child('meta/vw').set(Math.round(stage.clientWidth)).catch(()=>{});
+  else R.child('meta/vw').once('value').then(s=>{CO.vw=+s.val()||0;bar()}).catch(()=>{});
   CO.db.ref('.info/connected').on('value',s=>{CO.conn=!!s.val();bar()});
   CO.on=true;bar();
 }
 function stop(){
   const R=CO.R;CO.on=false;
-  if(R){try{R.child('d').off();R.child('u').off();R.child('cur').off();R.child('cur/'+CO.me).remove().catch(()=>{});CO.db.ref('.info/connected').off();R.child('u/'+CO.me).remove().catch(()=>{});R.child('u/'+CO.me).onDisconnect().cancel()}catch(e){}}
-  CO.R=null;CO.users={};CO.curs={};drawCurs();CO.blobs.clear();CO.bget.clear();CO.infl.clear();
+  if(R){try{R.child('d').off();R.child('u').off();R.child('cur').off();R.child('ctl').off();if(CO.role==='t'){R.child('ctl').remove().catch(()=>{});R.child('ctl').onDisconnect().cancel()}R.child('cur/'+CO.me).remove().catch(()=>{});CO.db.ref('.info/connected').off();R.child('u/'+CO.me).remove().catch(()=>{});R.child('u/'+CO.me).onDisconnect().cancel()}catch(e){}}
+  CO.R=null;CO.users={};CO.curs={};CO.ctl={};ctlApply();overview(false);drawCurs();CO.blobs.clear();CO.bget.clear();CO.infl.clear();
   document.body.classList.remove('coll-st');
   pages.forEach(p=>{p._cwp=null});
   bar();
@@ -8875,6 +9128,12 @@ function ava(r,cls){
   const s=SL.list[r]||{n:CO.sname},a=s.a&&AVOK.test(s.a)?s.a:'';
   return '<span class="av'+(cls?' '+cls:'')+'"'+(a?'':' style="background:hsl('+hue(s.n)+' 55% 52%)"')+'>'+(a?'<img alt="" src="'+a+'">':esc(ini(s.n)))+'</span>';
 }
+const IC={
+  follow:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/></svg>',
+  lock:'<svg viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg>',
+  unlock:'<svg viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 7.6-1.7"/></svg>',
+  zoom:'<svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5.5 5.5M8 10.5h5"/></svg>'
+};
 const isT=()=>!!LS.get('doshka.tk')&&CO.role!=='s';
 function bar(){
   btn.classList.toggle('act',CO.on);
@@ -8891,17 +9150,19 @@ function bar(){
       const on=st.length>0,u=on&&st[0][1],i=u?idx(u.pg):-1;
       h+='<button class="cbd '+(on?'on':'off')+'" data-c="menu" aria-haspopup="menu" title="'+esc(CO.sname||'Учень')+(on?' зараз на дошці':' зараз не на дошці')+'. Натисніть, щоб перейти до іншого учня">'+ava(CO.room)+'<b>'+esc(CO.sname||'…')+'</b><i>▾</i></button>';
       if(on&&i>=0&&i!==cur)h+='<button class="cpg" data-pg="'+esc(u.pg)+'" title="Перейти на сторінку учня">стор. '+(i+1)+'</button>';
+      h+='<button class="ctl'+(CO.ctl.f?' act':'')+'" data-c="follow" aria-pressed="'+(CO.ctl.f?'true':'false')+'" title="'+(CO.ctl.f?'Учень іде за вами: бачить ту саму сторінку й те саме місце. Натисніть, щоб відпустити':'Привести учня до мене: він бачитиме ту саму сторінку й те саме місце, що й ви')+'">'+IC.follow+'</button>';
+      h+='<button class="ctl'+(CO.ctl.l?' act lock':'')+'" data-c="lock" aria-pressed="'+(CO.ctl.l?'true':'false')+'" title="'+(CO.ctl.l?'Учень зараз лише дивиться. Натисніть, щоб він знову міг писати':'Лише перегляд для учня: поки ви пояснюєте, він нічого не змінює')+'">'+(CO.ctl.l?IC.lock:IC.unlock)+'</button>';
     }else{
       h+='<button class="cbd mine" data-c="menu" aria-haspopup="menu" title="Перейти на дошку учня"><b>Моя дошка</b><i>▾</i></button>';
       for(const r of Object.keys(SL.list).filter(r=>SL.on[r]))h+='<button class="cav'+(SL.pulse[r]?' pulse':'')+'" data-r="'+esc(r)+'" title="'+esc(SL.list[r].n||'Учень')+' зараз на дошці — відкрити">'+ava(r)+'</button>';
     }
   }else if(CO.on){
-    const us=Object.entries(CO.users).sort((a,b)=>(a[1].r==='t'?0:1)-(b[1].r==='t'?0:1));
-    for(const [id,u] of us){
-      const i=idx(u.pg),me=id===CO.me;
-      h+='<button class="cu'+(me?' me':'')+(u.r==='t'?' t':'')+'" data-pg="'+esc(u.pg||'')+'" title="'+(me?'Це ти':'Перейти на сторінку, де зараз '+esc(u.n))+'">'+esc(u.n||'Без імені')+(me?' (ти)':'')+(i>=0&&pages.length>1?' · стор. '+(i+1):'')+'</button>';
-    }
-    if(!us.some(([id])=>id!==CO.me))h+='<span class="cwait">вчителя зараз немає на дошці</span>';
+    const t=Object.entries(CO.users).find(([id,u])=>id!==CO.me&&u&&u.r==='t'),u=t&&t[1],i=u?idx(u.pg):-1;
+    h+='<button class="cbd '+(u?'on':'off')+'" data-c="me" title="'+(u?esc(u.n||'Учитель')+' зараз на дошці':'Учителя зараз немає на дошці')+'"><span class="sd'+(u?'':' off')+'"></span><b>'+esc(u?(u.n||'Учитель'):'Учителя немає')+'</b></button>';
+    if(u&&i>=0&&i!==cur&&!CO.ctl.f)h+='<button class="cpg" data-pg="'+esc(u.pg)+'" title="Перейти на сторінку вчителя">стор. '+(i+1)+'</button>';
+    if(u&&CO.ctl.l)h+='<span class="cst lock">'+IC.lock+'Учитель пояснює</span>';
+    else if(u&&CO.ctl.f)h+='<span class="cst">'+IC.follow+'Ти бачиш те саме, що вчитель</span>';
+    if(canOv())h+='<button class="ctl ov'+(OV?' act':'')+'" data-c="ov" title="'+(OV?'Повернути звичайний розмір':'Показати всю дошку вчителя на моєму екрані')+'">'+IC.zoom+(OV?'Звичайний розмір':'Уся дошка')+'</button>';
   }
   if(CO.msg)h+='<span class="cmsg">'+esc(CO.msg)+'</span>';
   cbar.innerHTML=h;
@@ -8932,6 +9193,10 @@ document.addEventListener('pointerdown',e=>{if(!cmenu.hidden&&!e.target.closest(
 addEventListener('resize',()=>{if(!cbar.hidden)bar()});
 cbar.addEventListener('click',e=>{
   if(e.target.closest('[data-c="menu"]')){if(cmenu.hidden)menu();else menu(true);return}
+  if(e.target.closest('[data-c="me"]')){showDlg('student');return}
+  if(e.target.closest('[data-c="follow"]')){setCtl('f');return}
+  if(e.target.closest('[data-c="lock"]')){setCtl('l');return}
+  if(e.target.closest('[data-c="ov"]')){overview(!OV);return}
   const n=e.target.closest('[data-r]');
   if(n){openStudent(n.dataset.r,(SL.list[n.dataset.r]||{}).n||'');return}
   const b=e.target.closest('.cu,.cpg');if(!b)return;
@@ -9020,7 +9285,7 @@ async function dropFile(db,k){
 function unwatch(){SL.refs.forEach(([r,f])=>{try{r.off('value',f)}catch(e){}});SL.refs=[]}
 async function showList(note){
   if(!LS.get('doshka.fb'))return showDlg('setup');
-  menu(true);showDlg('list',note);tkey();
+  menu(true);showDlg('list',note);tkey();tplNote('');loadTplInfo();
   try{
     await watchStudents();
     const db=await dbc();renderList();
@@ -9067,13 +9332,64 @@ avIn.addEventListener('change',async()=>{
     const db=await dbc();await db.ref('rooms/'+tkey()+'/list/'+r+'/a').set(d);
   }catch(e){const m=dlg.querySelector('.slist');if(m)m.insertAdjacentHTML('afterbegin','<p class="cwarn">Не вдалося відкрити це зображення.</p>')}
 });
+/* ---------- шаблон для нових учнів: копія моєї дошки ---------- */
+function unflat(F){
+  const t={po:F.po||'.',p:{}};
+  for(const k in F){if(k==='po')continue;const a=k.split('/'),id=a[1],f=a[2];const q=t.p[id]||(t.p[id]={});if(a.length===3)q[f]=F[k];else (q[f]||(q[f]={}))[a[3]]=F[k]}
+  return t;
+}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function saveTpl(){
+  if(CO.on){tplNote('Спершу поверніться до своєї дошки: шаблон робиться з неї.');return}
+  tplNote('Готую шаблон…');
+  try{
+    const db=await dbc(),tk=tkey();CO.db=db;
+    let F;
+    for(let t=0;t<240;t++){
+      F=snapLocal();
+      const all=pages.reduce((n,p)=>n+p.wins.length,0),got=Object.keys(F).filter(k=>/^p\/[^/]+\/w\//.test(k)).length;
+      const up=[...CO.blobs.values()].some(v=>v==='up');
+      if(!up&&(got>=all||t>20))break;
+      await sleep(500);
+    }
+    const files=filesOf(F),old=((await db.ref('rooms/'+tk+'/tpl/fr').once('value')).val())||{},u={};
+    u['rooms/'+tk+'/tpl']={d:unflat(F),fr:Object.fromEntries([...files].map(([k,v])=>[k,v||1])),n:pages.length,t:TS()};
+    for(const k of files.keys())u['rooms/f'+k+'/r/'+tk]=true;
+    const drop=Object.keys(old).filter(k=>!files.has(k));
+    for(const k of drop)u['rooms/f'+k+'/r/'+tk]=null;
+    await db.ref().update(u);
+    for(const k of drop)await dropFile(db,k).catch(()=>{});
+    SL.tpl={n:pages.length};tplNote('');
+  }catch(e){tplNote(errText(e))}
+}
+async function dropTpl(){
+  try{
+    const db=await dbc(),tk=tkey(),fr=((await db.ref('rooms/'+tk+'/tpl/fr').once('value')).val())||{},u={};
+    u['rooms/'+tk+'/tpl']=null;for(const k in fr)u['rooms/f'+k+'/r/'+tk]=null;
+    await db.ref().update(u);for(const k in fr)await dropFile(db,k).catch(()=>{});
+    SL.tpl=null;tplNote('');
+  }catch(e){tplNote(errText(e))}
+}
+async function loadTplInfo(){
+  try{const db=await dbc(),v=(await db.ref('rooms/'+tkey()+'/tpl/n').once('value')).val();SL.tpl=v?{n:v}:null;tplNote('')}catch(e){}
+}
+function tplNote(m){
+  const b=dlg.querySelector('.stpl');if(!b)return;
+  const t=SL.tpl;
+  b.innerHTML='<span><b>Шаблон для нових учнів:</b> '+(m?esc(m):t?'є ('+t.n+' '+(t.n===1?'сторінка':t.n<5?'сторінки':'сторінок')+')':'немає, нові учні отримують чисту дошку')+'</span>'+
+    '<span class="stb"><button data-c="tpl" title="Нові учні отримуватимуть копію того, що зараз на вашій дошці">'+(t?'Оновити з моєї дошки':'Зробити з моєї дошки')+'</button>'+(t?'<button data-c="tpldel">Прибрати</button>':'')+'</span>';
+}
 async function addStudent(){
   const i=$('#snew'),n=(i&&i.value||'').trim().replace(/\s+/g,' ').slice(0,40);
   if(!n){i&&i.focus();return}
   try{
     const db=await dbc(),room=rid(8),pg=rid(10),u={};
     u['rooms/'+room+'/meta']={n,t:TS(),v:2};
-    u['rooms/'+room+'/d']={po:'.'+pg,p:{[pg]:{m:PAGE0,so:'.',wo:'.'}}};
+    const tpl=(await db.ref('rooms/'+tkey()+'/tpl').once('value')).val();
+    if(tpl&&tpl.d&&tpl.d.p){
+      u['rooms/'+room+'/d']=tpl.d;
+      if(tpl.fr){u['rooms/'+room+'/fr']=tpl.fr;for(const k in tpl.fr)u['rooms/f'+k+'/r/'+room]=true}
+    }else u['rooms/'+room+'/d']={po:'.'+pg,p:{[pg]:{m:PAGE0,so:'.',wo:'.'}}};
     u['rooms/'+tkey()+'/list/'+room]={n,t:TS()};
     await db.ref().update(u);
     i.value='';SL.open=room;renderList();copyLink(room);
@@ -9119,6 +9435,7 @@ function showDlg(st,note){
       '<p class="csm" id="stot"></p>'+
       '<label class="clab ctn">Ваше ім’я для учнів (так підписана ваша стрілочка)<input id="ctname" type="text" autocomplete="off" maxlength="40" value="'+esc(LS.get('doshka.tname')||'Вчитель')+'"></label>'+
       '<div class="sadd"><input id="snew" type="text" autocomplete="off" maxlength="40" placeholder="Ім’я нового учня"><button class="primary" data-c="add">Додати</button></div>'+
+      '<div class="stpl"></div>'+
       '<div class="row"><button data-c="setup" class="clink">Налаштування</button><span class="sp"></span><button data-c="close">Закрити</button></div>';
   }else if(st==='student'){
     h='<h2>'+(CO.name?'Привіт, '+esc(CO.name)+'! ':'')+'Це твоя дошка</h2><p>Учитель бачить усе, що ти пишеш і малюєш, а ти бачиш його записи. Дошка зберігається: наступного разу відкрий те саме посилання.</p>'+
@@ -9162,6 +9479,8 @@ dlg.addEventListener('click',async e=>{
     showList();
   }else if(c==='add')addStudent();
   else if(c==='ava'&&r)pickAva(r);
+  else if(c==='tpl')saveTpl();
+  else if(c==='tpldel')dropTpl();
   else if(c==='open'&&r){const s=SL.list[r];dlg.close();openStudent(r,s&&s.n||'')}
   else if(c==='lnk'&&r){SL.open=SL.open===r?'':r;renderList();if(SL.open)copyLink(r)}
   else if(c==='del'&&r){
