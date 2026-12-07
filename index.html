@@ -757,6 +757,18 @@ body.zoom #colors .sw,body.zoom #mcolors .sw{width:19px;height:19px}
 #colldlg .stpl b{color:var(--ink)}
 #colldlg .stb{display:flex;gap:6px;flex-wrap:wrap}
 #colldlg .stb button{height:32px;padding:0 10px;font-size:13px}
+#collbar .cnew{height:32px;padding:0 12px;border-radius:999px;border:0;background:#e8590c;color:#fff;font:600 12px Onest,system-ui,sans-serif;cursor:pointer;animation:cpulse 1.2s ease-in-out 4}
+#tabs button.nm,.tabs button.nm{width:auto!important;min-width:36px;max-width:130px;padding:0 12px!important;border-radius:999px!important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px!important}
+#pgname{position:fixed;z-index:2000005;width:290px;max-width:calc(100vw - 16px);padding:14px;border-radius:16px;background:var(--bar,#fff);border:1px solid var(--line,#d5dbe8);box-shadow:0 14px 36px rgba(20,30,60,.22);display:flex;flex-direction:column;gap:10px;font:500 14px Onest,system-ui,sans-serif;color:var(--ink,#1d2433)}
+#pgname[hidden]{display:none}
+#pgname input#pgnin{height:40px;padding:0 10px;border:1px solid var(--line,#d5dbe8);border-radius:10px;font:500 16px Onest,system-ui,sans-serif;background:var(--bg,#fff);color:var(--ink);user-select:text;-webkit-user-select:text}
+#pgname .pgc{display:flex;flex-wrap:wrap;gap:6px}
+#pgname .pgc button{height:30px;padding:0 10px;border-radius:999px;border:1px solid #c9d6fb;background:#eef3ff;color:#2443b8;font:600 13px Onest,system-ui,sans-serif;cursor:pointer}
+#pgname .pgf{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mute,#667)}
+#pgname .pgb{display:flex;align-items:center;gap:6px}
+#pgname .pgb span{flex:1}
+#pgname .pgb button{height:34px;padding:0 12px;border-radius:10px;border:1px solid var(--line,#d5dbe8);background:var(--bar,#fff);color:var(--ink);font:600 13px Onest,system-ui,sans-serif;cursor:pointer}
+#pgname .pgb button.primary{background:#2f5bd8;border-color:#2f5bd8;color:#fff}
 #colldlg .savb{padding:0;border:0;background:none;border-radius:50%;cursor:pointer;height:auto!important}
 #colldlg .savb .av{width:36px;height:36px;font-size:13px}
 #colldlg .savb .av.on{box-shadow:0 0 0 3px #7fd1a6}
@@ -773,11 +785,11 @@ body.zoom #colors .sw,body.zoom #mcolors .sw{width:19px;height:19px}
 #collmenu .mi{width:9px;text-align:center}
 #collmenu .mall{color:var(--accent,#3d5bd9);border-top:1px solid var(--line,#d5dbe8);border-radius:0 0 10px 10px;margin-top:4px}
 #collmenu p{margin:8px 12px;color:var(--mute,#667)}
-.rcur{position:absolute;left:0;top:0;z-index:2000000;pointer-events:none;transition:transform .12s linear,opacity .5s}
+.rcur{position:absolute;left:0;top:0;z-index:2000000;pointer-events:none;transition:transform .12s linear,opacity .5s;opacity:.55}
 .rcur svg{width:24px;height:24px;display:block;fill:#3d5bd9;filter:drop-shadow(0 1px 2px rgba(0,0,0,.3))}
-.rcur span{position:absolute;left:18px;top:20px;padding:2px 9px;border-radius:999px;background:#3d5bd9;color:#fff;font:600 12px/1.5 Onest,system-ui,sans-serif;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.18)}
-.rcur.t svg{fill:#e8590c}.rcur.t span{background:#e8590c}
-.rcur.idle{opacity:.35}
+.rcur span{position:absolute;left:18px;top:20px;padding:1px 8px;border-radius:999px;background:rgba(61,91,217,.7);color:#fff;font:500 11px/1.5 Onest,system-ui,sans-serif;white-space:nowrap}
+.rcur.t svg{fill:#e8590c}.rcur.t span{background:rgba(232,89,12,.7)}
+.rcur.idle{opacity:.2}
 #colldlg .snow{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;justify-content:space-between;margin:4px 0 12px;padding:10px 12px;border-radius:12px;background:#e9f8f0;color:#14583a}
 #colldlg .slist{display:flex;flex-direction:column;gap:6px;max-height:min(46vh,420px);overflow:auto;margin:6px 0 0}
 #colldlg .sempty{margin:8px 0}
@@ -8606,6 +8618,7 @@ _ck();setInterval(_ck,1500);
    чужі зміни накладає на свою дошку, не чіпаючи того, що людина саме зараз малює чи пересуває. */
 {
 const LS={get(k){try{const v=JSON.parse(localStorage.getItem(k)||'null');return v==null&&k==='doshka.fb'?DEFDB:v}catch(e){return k==='doshka.fb'?DEFDB:null}},set(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const VER='2026-12-07c';
 const DEFDB='doshka-gonnatalka-default-rtdb.europe-west1.firebasedatabase.app';
 const CO={on:false,role:'',room:'',host:'',name:'',me:'',db:null,R:null,known:{},infl:new Map(),blobs:new Map(),bget:new Map(),last:null,pend:false,base:0,users:{},conn:true,pg:'',msg:''};
 window.__CO=CO;CO.snap=()=>snapLocal();
@@ -8667,7 +8680,7 @@ function snapLocal(){
   const F={},po=[];
   for(const p of pages){
     const id=pid(p),P='p/'+id+'/';po.push(id);
-    F[P+'m']=JSON.stringify({bg:p.bg||'',gs:p.gs||24,ext:p.ext||0,step:p.step||0,inst:p.inst||[]});
+    F[P+'m']=JSON.stringify({bg:p.bg||'',gs:p.gs||24,ext:p.ext||0,step:p.step||0,inst:p.inst||[],nm:p.name||''});
     const so=[];
     for(const s of p.strokes){
       if(s.id==null||F[P+'s/s'+s.id]!==undefined)s.id=++uid;
@@ -8862,7 +8875,7 @@ function applyChanges(D,K,ch){
       const np=[];
       for(const id of want){
         let p=loc.get(id);
-        if(!p){newPage();p=pages[pages.length-1];p._sid=id;byPage.set(id,new Set(['m','s','w']))}
+        if(!p){newPage0();p=pages[pages.length-1];p._sid=id;byPage.set(id,new Set(['m','s','w']))}
         np.push(p);
       }
       for(const p of pages)if(!np.includes(p)){if(('p/'+pid(p)+'/m') in K)p.el.remove();else np.push(p)}
@@ -8879,6 +8892,7 @@ function applyChanges(D,K,ch){
   }finally{RESTORING=was}
 }
 function applyMeta(p,m){
+  if((p.name||'')!==(m.nm||'')){p.name=String(m.nm||'').slice(0,30);tabs()}
   if((p.bg||'')!==(m.bg||'')){BGS.forEach(k=>p.el.classList.remove('bg-'+k));p.bg=BGS.includes(m.bg)?m.bg:'';if(p.bg)p.el.classList.add('bg-'+p.bg)}
   if((p.gs||24)!==(m.gs||24)&&GSIZES.includes(+m.gs))gsApply(p,+m.gs);
   if((p.ext||0)!==(m.ext||0)){if(m.step)p.step=m.step;p.setExt(m.ext||0)}
@@ -8964,6 +8978,69 @@ function applyWins(p,P,D,K){
   for(const w of [...p.wins])if(w._cw&&!((pre+w._cw) in D)&&((pre+w._cw) in K))dropWin(p,w);
   orderWins(p);hint(p);
 }
+
+/* ---------- сторінки: назви («ДЗ», дата…) і нові сторінки на початку ---------- */
+const newPage0=newPage,tabs0=tabs,lessonData0=lessonData,restore0=restore;
+const front=()=>LS.get('doshka.pgfront')!==false;
+function addPage(){
+  newPage0();
+  if(front()&&pages.length>1){const p=pages.pop();pages.unshift(p);go(0)}
+  if(CO.on)flushSoon(60);
+}
+const pgn=document.createElement('div');pgn.id='pgname';pgn.hidden=true;document.body.append(pgn);
+let pgnP=null;
+function dstr(d){return String(d.getDate()).padStart(2,'0')+'.'+String(d.getMonth()+1).padStart(2,'0')}
+function openName(i,btn){
+  const p=pages[i];if(!p||document.body.classList.contains('coll-lock'))return;pgnP=p;
+  const td=dstr(new Date());
+  const chips=['ДЗ','Класна робота','Самостійна',td,'ДЗ '+td,'Теорія'];
+  pgn.innerHTML='<b>Назва сторінки '+(i+1)+'</b><input id="pgnin" maxlength="30" autocomplete="off" placeholder="Номер '+(i+1)+'" value="'+esc(p.name||'')+'">'+
+    '<div class="pgc">'+chips.map(c=>'<button data-v="'+esc(c)+'">'+esc(c)+'</button>').join('')+'</div>'+
+    '<label class="pgf"><input type="checkbox" id="pgnfr"'+(front()?' checked':'')+'> Нові сторінки додавати на початок</label>'+
+    '<div class="pgb"><button data-a="clr" title="Прибрати назву, лишити номер">Без назви</button><span></span><button data-a="x">Скасувати</button><button data-a="ok" class="primary">Зберегти</button></div>';
+  const r=btn.getBoundingClientRect();
+  pgn.style.left=Math.max(8,Math.min(innerWidth-300,r.left))+'px';pgn.style.bottom=Math.max(8,innerHeight-r.top+10)+'px';
+  pgn.hidden=false;const inp=$('#pgnin');setTimeout(()=>{inp.focus();inp.select()},20);
+}
+function saveName(v){if(!pgnP)return;pgnP.name=String(v||'').trim().replace(/\s+/g,' ').slice(0,30);pgn.hidden=true;pgnP=null;tabs();if(CO.on)flushSoon(60)}
+pgn.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.v){$('#pgnin').value=b.dataset.v;$('#pgnin').focus();return}
+  if(b.dataset.a==='ok')saveName($('#pgnin').value);
+  else if(b.dataset.a==='clr')saveName('');
+  else{pgn.hidden=true;pgnP=null}
+});
+pgn.addEventListener('change',e=>{if(e.target.id==='pgnfr')LS.set('doshka.pgfront',e.target.checked)});
+pgn.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'){e.preventDefault();saveName($('#pgnin').value)}else if(e.key==='Escape'){pgn.hidden=true;pgnP=null}});
+document.addEventListener('pointerdown',e=>{if(!pgn.hidden&&!e.target.closest('#pgname,#tabs'))pgn.hidden=true},true);
+function tabsN(){
+  tabs0();
+  const bs=[...document.querySelectorAll('#tabs button')];
+  pages.forEach((p,i)=>{
+    const b=bs[i];if(!b)return;
+    if(p.name){b.textContent=p.name;b.classList.add('nm')}
+    b.title='Сторінка '+(i+1)+(p.name?': '+p.name:'')+'. Двічі клацніть, щоб дати назву';
+    b.dataset.pi=i;
+  });
+  const add=bs.find(b=>b.textContent==='+'&&!b.dataset.del);if(add){add.onclick=addPage;add.title=front()?'Нова сторінка (на початок)':'Нова сторінка'}
+}
+tabs=tabsN;
+/* подвійне клацання (або довге натискання на телефоні) по номеру сторінки — назва */
+let tLast={i:-1,t:0},tHold=0;
+document.addEventListener('click',e=>{
+  const b=e.target.closest&&e.target.closest('#tabs button[data-pi]');if(!b)return;
+  const i=+b.dataset.pi,n=Date.now();
+  if(tLast.i===i&&n-tLast.t<450){tLast={i:-1,t:0};setTimeout(()=>{const nb=document.querySelector('#tabs button[data-pi="'+i+'"]');openName(i,nb||b)},0)}
+  else tLast={i,t:n};
+},true);
+document.addEventListener('pointerdown',e=>{
+  const b=e.target.closest&&e.target.closest('#tabs button[data-pi]');if(!b||e.pointerType==='mouse')return;
+  const i=+b.dataset.pi;clearTimeout(tHold);tHold=setTimeout(()=>{const nb=document.querySelector('#tabs button[data-pi="'+i+'"]');openName(i,nb||b)},600);
+},true);
+['pointerup','pointercancel'].forEach(n=>document.addEventListener(n,()=>clearTimeout(tHold),true));
+lessonData=async function(){const d=await lessonData0.apply(this,arguments);try{d.pages.forEach((x,i)=>{if(pages[i]&&pages[i].name)x.name=pages[i].name})}catch(e){}return d};
+restore=function(d){restore0(d);try{d.pages.forEach((x,i)=>{if(pages[i])pages[i].name=x&&x.name?String(x.name).slice(0,30):''})}catch(e){}tabs()};
+tabs();
 
 /* ---------- керування від учителя: «за мною» і «лише перегляд» ---------- */
 const teacherHere=()=>{const t=Object.entries(CO.users).find(([id,u])=>id!==CO.me&&u&&u.r==='t');return t?t[1]:null};
@@ -9051,7 +9128,7 @@ function begin(db,room,host,role,name){
 function listen(){
   const R=CO.R,me=R.child('u/'+CO.me);
   me.onDisconnect().remove();
-  me.set({n:CO.name,r:CO.role,pg:pages[cur]?pid(pages[cur]):'',t:TS()}).catch(()=>{});
+  me.set({n:CO.name,r:CO.role,v:VER,pg:pages[cur]?pid(pages[cur]):'',t:TS()}).catch(()=>{});
   CO.pg=pages[cur]?pid(pages[cur]):'';
   R.child('fr').once('value').then(s=>{if(CO.R!==R)return;const v=s.val()||{};for(const k in v)if(!CO.fr.has(k))CO.fr.set(k,v[k]);CO.frOk=true;flushSoon(50)}).catch(()=>{});
   R.child('d').on('value',onVal,e=>{say('Немає доступу до бази: перевірте правила.')});
@@ -9164,6 +9241,7 @@ function bar(){
     else if(u&&CO.ctl.f)h+='<span class="cst">'+IC.follow+'Ти бачиш те саме, що вчитель</span>';
     if(canOv())h+='<button class="ctl ov'+(OV?' act':'')+'" data-c="ov" title="'+(OV?'Повернути звичайний розмір':'Показати всю дошку вчителя на моєму екрані')+'">'+IC.zoom+(OV?'Звичайний розмір':'Уся дошка')+'</button>';
   }
+  if(CO.on&&Object.values(CO.users).some(u=>u&&String(u.v||'')>VER))h+='<button class="cnew" data-c="reload" title="Хтось на дошці має новішу версію. Оновіть сторінку, щоб усе працювало однаково">Дошку оновлено — перезавантажити</button>';
   if(CO.msg)h+='<span class="cmsg">'+esc(CO.msg)+'</span>';
   cbar.innerHTML=h;
   if(!cmenu.hidden)menu();
@@ -9194,6 +9272,7 @@ addEventListener('resize',()=>{if(!cbar.hidden)bar()});
 cbar.addEventListener('click',e=>{
   if(e.target.closest('[data-c="menu"]')){if(cmenu.hidden)menu();else menu(true);return}
   if(e.target.closest('[data-c="me"]')){showDlg('student');return}
+  if(e.target.closest('[data-c="reload"]')){location.reload();return}
   if(e.target.closest('[data-c="follow"]')){setCtl('f');return}
   if(e.target.closest('[data-c="lock"]')){setCtl('l');return}
   if(e.target.closest('[data-c="ov"]')){overview(!OV);return}
