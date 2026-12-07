@@ -8395,7 +8395,8 @@ _ck();setInterval(_ck,1500);
    Кожна дошка порівнює свій стан з тим, що вже є в базі, і відправляє лише зміни;
    чужі зміни накладає на свою дошку, не чіпаючи того, що людина саме зараз малює чи пересуває. */
 {
-const LS={get(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}},set(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const LS={get(k){try{const v=JSON.parse(localStorage.getItem(k)||'null');return v==null&&k==='doshka.fb'?DEFDB:v}catch(e){return k==='doshka.fb'?DEFDB:null}},set(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const DEFDB='doshka-gonnatalka-default-rtdb.europe-west1.firebasedatabase.app';
 const CO={on:false,role:'',room:'',host:'',name:'',me:'',db:null,R:null,known:{},infl:new Map(),blobs:new Map(),bget:new Map(),last:null,pend:false,base:0,users:{},conn:true,pg:'',msg:''};
 window.__CO=CO;
 const rid=n=>{const a='abcdefghijkmnpqrstuvwxyz23456789',r=crypto.getRandomValues(new Uint8Array(n));let s='';for(const x of r)s+=a[x%32];return s};
@@ -8850,7 +8851,7 @@ cbar.addEventListener('click',e=>{
   if(b.classList.contains('me')){showDlg(CO.role==='t'?'list':'student');return}
   const i=pages.findIndex(p=>p._sid===b.dataset.pg);if(i>=0&&i!==cur)go(i);
 });
-const linkOf=room=>location.origin+location.pathname+'?r='+room+'&db='+encodeURIComponent(LS.get('doshka.fb')||CO.host);
+const linkOf=room=>{const h=LS.get('doshka.fb')||CO.host;return location.origin+location.pathname+'?r='+room+(h===DEFDB?'':'&db='+encodeURIComponent(h))};
 
 /* ---------- панель «Мої учні» ---------- */
 const SL={list:{},on:{},refs:[],open:'',db:null,sz:{}};
@@ -8920,7 +8921,7 @@ async function addStudent(){
   const i=$('#snew'),n=(i&&i.value||'').trim().replace(/\s+/g,' ').slice(0,40);
   if(!n){i&&i.focus();return}
   try{
-    const db=await dbc(),room=rid(14),pg=rid(10),u={};
+    const db=await dbc(),room=rid(8),pg=rid(10),u={};
     u['rooms/'+room+'/meta']={n,t:TS(),v:2};
     u['rooms/'+room+'/d']={po:'.'+pg,p:{[pg]:{m:PAGE0,so:'.',wo:'.'}}};
     u['rooms/'+tkey()+'/list/'+room]={n,t:TS()};
@@ -8983,7 +8984,7 @@ function showDlg(st,note){
   if(st==='setup'){const f=$('#cfb');setTimeout(()=>f.focus(),30)}
 }
 dlg.addEventListener('close',()=>{unwatch();SL.on={};SL.open=''});
-const Q=new URLSearchParams(location.search),QR=(Q.get('r')||'').replace(/[^a-z0-9]/gi,''),QH=hostOf(Q.get('db'));
+const Q=new URLSearchParams(location.search),QR=(Q.get('r')||'').replace(/[^a-z0-9]/gi,''),QH=hostOf(Q.get('db'))||(Q.get('r')?DEFDB:'');
 async function joinS(){
   say('Відкриваю дошку…');
   try{
