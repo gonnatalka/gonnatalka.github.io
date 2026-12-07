@@ -697,14 +697,14 @@ body.zoom #colors .sw,body.zoom #mcolors .sw{width:19px;height:19px}
 #collbtn.act{background:linear-gradient(135deg,#21a366,#2fbf7a);border-color:transparent;color:#fff}
 #collbtn.act svg *{stroke:#fff}
 .coll-st #open{display:none!important}
-#collbar{position:fixed;right:10px;top:70px;z-index:2000003;display:flex;flex-wrap:wrap;align-items:center;gap:6px;max-width:min(640px,calc(100vw - 20px));padding:5px 8px;border-radius:999px;background:color-mix(in srgb,var(--bar,#fff) 94%,transparent);border:1px solid var(--line,#d5dbe8);box-shadow:0 4px 16px rgba(20,30,60,.14);font:500 13px/1.2 Onest,system-ui,sans-serif;color:var(--ink,#1d2433)}
+#collbar{position:fixed;right:10px;top:70px;z-index:2000003;display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:6px;max-width:min(520px,calc(100vw - 20px));font:500 13px/1.2 Onest,system-ui,sans-serif;color:var(--ink,#1d2433)}
 #collbar[hidden]{display:none}
 #collbar .cdot{width:10px;height:10px;border-radius:50%;background:#e0a100;flex:none;margin:0 2px}
-#collbar .cdot.ok{background:#21a366}
-#collbar .cu{height:28px;padding:0 10px;border-radius:999px;border:1px solid #c9d6fb;background:#eef3ff;color:#2443b8;font:600 13px Onest,system-ui,sans-serif;cursor:pointer;white-space:nowrap}
-#collbar .cu.t{background:#fff6dd;border-color:#f0d48a;color:#7a5600}
-#collbar .cu.me{background:transparent;border-style:dashed}
-#collbar .cwait,#collbar .cmsg{color:var(--mute,#667);padding:0 4px}
+
+
+
+
+
 #colldlg .clab{display:flex;flex-direction:column;gap:4px;margin:12px 0 0;color:var(--mute);font-size:13px}
 #colldlg input{height:40px;box-sizing:border-box;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:500 16px Onest,system-ui,sans-serif;min-width:0;-webkit-user-select:text;user-select:text}
 #colldlg .clinkrow{display:flex;gap:8px;margin:4px 0 4px}
@@ -716,13 +716,29 @@ body.zoom #colors .sw,body.zoom #mcolors .sw{width:19px;height:19px}
 #colldlg .row{flex-wrap:wrap}
 #colldlg{width:min(620px,94vw)}
 #colldlg .csm{font-size:13px}
-#collbar .cbd{display:inline-flex;align-items:center;gap:8px;min-height:34px;padding:3px 12px 3px 14px;border-radius:999px;border:1px solid var(--line,#d5dbe8);background:var(--bar,#fff);color:var(--ink,#1d2433);font:600 14px Onest,system-ui,sans-serif;cursor:pointer;white-space:nowrap}
-#collbar .cbd.on{border:0;background:linear-gradient(135deg,#21a366,#2fbf7a);color:#fff;box-shadow:0 3px 10px rgba(33,163,102,.3)}
-#collbar .cbd small{font-weight:500;font-size:12px;opacity:.85}
-#collbar .cbd b{font-size:15px}
-#collbar .cbd i{font-style:normal;font-size:11px;opacity:.8}
-#collbar .cu.on{background:#e9f8f0;border-color:#9fdcbc;color:#14583a;display:inline-flex;align-items:center;gap:6px}
-#collbar .cwait{display:inline-flex;align-items:center;gap:6px}
+#collbar .cbd{display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 10px 0 3px;border-radius:999px;border:1px solid var(--line,#d5dbe8);background:var(--bar,#fff);color:var(--ink,#1d2433);font:600 14px Onest,system-ui,sans-serif;cursor:pointer;white-space:nowrap;box-shadow:0 2px 8px rgba(20,30,60,.1);max-width:260px}
+#collbar .cbd b{overflow:hidden;text-overflow:ellipsis}
+#collbar .cbd.mine{padding-left:12px}
+#collbar .cbd.on{border-color:#7fd1a6;background:#e9f8f0;color:#14583a}
+#collbar .cbd.off{color:var(--mute,#667)}
+#collbar .cbd.off .av{opacity:.45;filter:grayscale(.6)}
+#collbar .cbd i{font-style:normal;font-size:10px;opacity:.7}
+#collbar .cpg,#collbar .cu{height:28px;padding:0 10px;border-radius:999px;border:1px solid var(--line,#d5dbe8);background:var(--bar,#fff);color:var(--ink,#1d2433);font:600 12px Onest,system-ui,sans-serif;cursor:pointer;white-space:nowrap;box-shadow:0 2px 8px rgba(20,30,60,.08)}
+
+#collbar .cu.me{background:transparent;border-style:dashed;box-shadow:none}
+#collbar .cav{position:relative;width:32px;height:32px;padding:0;border:0;border-radius:50%;background:none;cursor:pointer}
+#collbar .cav::after{content:"";position:absolute;right:-1px;bottom:-1px;width:10px;height:10px;border-radius:50%;background:#21a366;border:2px solid var(--bar,#fff)}
+#collbar .cav.pulse .av{animation:cpulse 1.2s ease-in-out 6}
+#collbar .cav .av{width:32px;height:32px;font-size:12px}
+#collbar .cwait,#collbar .cmsg{padding:4px 10px;border-radius:999px;background:var(--bar,#fff);color:var(--mute,#667);box-shadow:0 2px 8px rgba(20,30,60,.08)}
+#collbar .cdot{width:10px;height:10px;border-radius:50%;background:#e0a100;flex:none}
+@keyframes cpulse{50%{box-shadow:0 0 0 6px rgba(33,163,102,.35)}}
+.av{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;flex:none;overflow:hidden;color:#fff;font:700 11px Onest,system-ui,sans-serif;letter-spacing:.02em}
+.av img{width:100%;height:100%;object-fit:cover;display:block}
+.av.off{opacity:.45;filter:grayscale(.6)}
+#colldlg .savb{padding:0;border:0;background:none;border-radius:50%;cursor:pointer;height:auto!important}
+#colldlg .savb .av{width:36px;height:36px;font-size:13px}
+#colldlg .savb .av.on{box-shadow:0 0 0 3px #7fd1a6}
 #collbar .cnt{height:28px;padding:0 12px;border-radius:999px;border:0;background:#fff3bf;color:#7a5600;font:600 13px Onest,system-ui,sans-serif;cursor:pointer;animation:cpulse 1.2s ease-in-out 3}
 @keyframes cpulse{50%{box-shadow:0 0 0 6px rgba(250,200,60,.35)}}
 .sd{width:9px;height:9px;border-radius:50%;background:#21a366;flex:none;display:inline-block}
@@ -8830,7 +8846,7 @@ async function joinRoom(room,host,role,name){
 }
 /* вчитель: відкрити дошку учня; своя дошка запам’ятовується, щоб до неї повернутися */
 async function openStudent(room,name){
-  if(CO.note&&CO.note.r===room)CO.note=null;
+  delete SL.pulse[room];
   if(CO.on&&CO.room===room)return;
   if(!name){try{name=(await (await dbc()).ref('rooms/'+room+'/meta/n').once('value')).val()||''}catch(e){}}
   if(!CO.on){try{CO.own=await lessonData()}catch(e){CO.own=null}}
@@ -8851,25 +8867,33 @@ function errText(e){const s=String(e&&(e.code||e.message)||e);return /permission
 /* ---------- вигляд: кнопка, смужка з учасниками ---------- */
 const btn=$('#collbtn'),cbar=$('#collbar'),dlg=$('#colldlg');
 function say(m){CO.msg=m||'';bar()}
+/* аватарка учня: фото або кружечок з першими літерами імені */
+const AVOK=/^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+\/=]+$/;
+const ini=n=>String(n||'?').trim().split(/\s+/).filter(w=>/^[\p{L}\p{N}]/u.test(w)).slice(0,2).map(w=>w[0]).join('').toUpperCase()||'?';
+const hue=n=>{let h=0;for(const c of String(n||''))h=(h*31+c.charCodeAt(0))>>>0;return h%360};
+function ava(r,cls){
+  const s=SL.list[r]||{n:CO.sname},a=s.a&&AVOK.test(s.a)?s.a:'';
+  return '<span class="av'+(cls?' '+cls:'')+'"'+(a?'':' style="background:hsl('+hue(s.n)+' 55% 52%)"')+'>'+(a?'<img alt="" src="'+a+'">':esc(ini(s.n)))+'</span>';
+}
 const isT=()=>!!LS.get('doshka.tk')&&CO.role!=='s';
 function bar(){
   btn.classList.toggle('act',CO.on);
   const T=isT();
-  if(!CO.on&&!CO.msg&&!CO.note&&!(T&&SL.ready)){cbar.hidden=true;menu(true);return}
+  if(!CO.on&&!CO.msg&&!(T&&SL.ready)){cbar.hidden=true;menu(true);return}
   cbar.hidden=false;
   try{const b=document.querySelector('.bar').getBoundingClientRect();cbar.style.top=Math.round(b.bottom+8)+'px'}catch(e){}
   const idx=id=>pages.findIndex(p=>p._sid===id);
   let h='';
-  if(CO.on)h+='<span class="cdot'+(CO.conn?' ok':'')+'" title="'+(CO.conn?'Зв’язок є':'Немає зв’язку: зміни передадуться, щойно зв’язок повернеться')+'"></span>';
+  if(CO.on&&!CO.conn)h+='<span class="cdot" title="Немає зв’язку: зміни передадуться, щойно зв’язок повернеться"></span>';
   if(T){
-    h+='<button class="cbd'+(CO.on?' on':'')+'" data-c="menu" aria-haspopup="menu" title="Перейти на дошку іншого учня">'+(CO.on?'<small>Дошка учня</small><b>'+esc(CO.sname||'…')+'</b>':'<b>Моя дошка</b>')+'<i>▾</i></button>';
     if(CO.on){
       const seenN=new Set(),st=Object.entries(CO.users).filter(([id,u])=>id!==CO.me&&u&&u.r==='s'&&!seenN.has(u.n)&&seenN.add(u.n));
-      if(st.length)for(const [id,u] of st){const i=idx(u.pg);h+='<button class="cu on" data-pg="'+esc(u.pg||'')+'" title="Перейти на сторінку, де зараз '+esc(u.n)+'"><span class="sd"></span>'+esc(u.n||'Учень')+' на дошці'+(i>=0&&pages.length>1?' · стор. '+(i+1):'')+'</button>'}
-      else h+='<span class="cwait"><span class="sd off"></span>'+esc(CO.sname||'Учень')+' зараз не на дошці</span>';
+      const on=st.length>0,u=on&&st[0][1],i=u?idx(u.pg):-1;
+      h+='<button class="cbd '+(on?'on':'off')+'" data-c="menu" aria-haspopup="menu" title="'+esc(CO.sname||'Учень')+(on?' зараз на дошці':' зараз не на дошці')+'. Натисніть, щоб перейти до іншого учня">'+ava(CO.room)+'<b>'+esc(CO.sname||'…')+'</b><i>▾</i></button>';
+      if(on&&i>=0&&i!==cur)h+='<button class="cpg" data-pg="'+esc(u.pg)+'" title="Перейти на сторінку учня">стор. '+(i+1)+'</button>';
     }else{
-      const on=Object.keys(SL.list).filter(r=>SL.on[r]);
-      for(const r of on)h+='<button class="cu on" data-r="'+esc(r)+'" title="Відкрити дошку"><span class="sd"></span>'+esc(SL.list[r].n||'Учень')+' на дошці</button>';
+      h+='<button class="cbd mine" data-c="menu" aria-haspopup="menu" title="Перейти на дошку учня"><b>Моя дошка</b><i>▾</i></button>';
+      for(const r of Object.keys(SL.list).filter(r=>SL.on[r]))h+='<button class="cav'+(SL.pulse[r]?' pulse':'')+'" data-r="'+esc(r)+'" title="'+esc(SL.list[r].n||'Учень')+' зараз на дошці — відкрити">'+ava(r)+'</button>';
     }
   }else if(CO.on){
     const us=Object.entries(CO.users).sort((a,b)=>(a[1].r==='t'?0:1)-(b[1].r==='t'?0:1));
@@ -8879,7 +8903,6 @@ function bar(){
     }
     if(!us.some(([id])=>id!==CO.me))h+='<span class="cwait">вчителя зараз немає на дошці</span>';
   }
-  if(CO.note)h+='<button class="cnt" data-r="'+esc(CO.note.r)+'">'+esc(CO.note.t)+' — відкрити</button>';
   if(CO.msg)h+='<span class="cmsg">'+esc(CO.msg)+'</span>';
   cbar.innerHTML=h;
   if(!cmenu.hidden)menu();
@@ -8891,7 +8914,7 @@ function menu(close){
   const rows=Object.entries(SL.list).sort((a,b)=>String(a[1].n).localeCompare(String(b[1].n),'uk'));
   let h='';
   if(CO.on)h+='<button data-own="1"><span class="mi">↩</span>Моя дошка</button>';
-  for(const [r,s] of rows){const here=CO.on&&CO.room===r;h+='<button data-r="'+esc(r)+'"'+(here?' class="here"':'')+'><span class="sd'+(SL.on[r]?'':' off')+'"></span>'+esc(s.n||'Без імені')+'<small>'+(here?'відкрита зараз':SL.on[r]?'на дошці':'')+'</small></button>'}
+  for(const [r,s] of rows){const here=CO.on&&CO.room===r;h+='<button data-r="'+esc(r)+'"'+(here?' class="here"':'')+'>'+ava(r,SL.on[r]?'on':'off')+esc(s.n||'Без імені')+'<small>'+(here?'відкрита':SL.on[r]?'на дошці':'')+'</small></button>'}
   if(!rows.length)h+='<p>Учнів ще немає.</p>';
   h+='<button data-c="list" class="mall">Усі учні й посилання…</button>';
   cmenu.innerHTML=h;
@@ -8910,8 +8933,8 @@ addEventListener('resize',()=>{if(!cbar.hidden)bar()});
 cbar.addEventListener('click',e=>{
   if(e.target.closest('[data-c="menu"]')){if(cmenu.hidden)menu();else menu(true);return}
   const n=e.target.closest('[data-r]');
-  if(n){if(n.classList.contains('cnt'))CO.note=null;openStudent(n.dataset.r,(SL.list[n.dataset.r]||{}).n||'');return}
-  const b=e.target.closest('.cu');if(!b)return;
+  if(n){openStudent(n.dataset.r,(SL.list[n.dataset.r]||{}).n||'');return}
+  const b=e.target.closest('.cu,.cpg');if(!b)return;
   if(b.classList.contains('me')){showDlg('student');return}
   const i=pages.findIndex(p=>p._sid===b.dataset.pg);if(i>=0&&i!==cur)go(i);
 });
@@ -8961,7 +8984,7 @@ function watchStudents(){
           SL.w[r]=1;
           db.ref('rooms/'+r+'/u').on('value',x=>{
             const u=x.val()||{},was=SL.on[r];SL.on[r]=Object.values(u).some(z=>z&&z.r==='s');
-            if(was===false&&SL.on[r]&&!(CO.on&&CO.room===r)){CO.note={r,t:(SL.list[r]&&SL.list[r].n||'Учень')+' зараз на дошці'};setTimeout(()=>{if(CO.note&&CO.note.r===r){CO.note=null;bar()}},15000)}
+            if(was===false&&SL.on[r]&&!(CO.on&&CO.room===r)){SL.pulse[r]=1;setTimeout(()=>{delete SL.pulse[r];bar()},15000)}
             renderList();bar();
           });
         }
@@ -8974,7 +8997,7 @@ function watchStudents(){
 const linkOf=room=>{const h=LS.get('doshka.fb')||CO.host;return location.origin+location.pathname+'?r='+room+(h===DEFDB?'':'&db='+encodeURIComponent(h))};
 
 /* ---------- панель «Мої учні» ---------- */
-const SL={list:{},on:{},w:{},refs:[],open:'',db:null,sz:{},ready:false};
+const SL={list:{},on:{},w:{},pulse:{},refs:[],open:'',db:null,sz:{},ready:false};
 const fmt=b=>b<1024*1024?Math.max(1,Math.round(b/1024))+' КБ':(b/1048576).toFixed(b<10*1048576?1:0).replace('.',',')+' МБ';
 const GRACE=12*3600*1000;
 /* розмір дошки учня й прибирання файлів, які давно ніде не потрібні */
@@ -9012,7 +9035,7 @@ function renderList(){
   box.innerHTML=rows.map(([r,s])=>{
     const here=CO.on&&CO.room===r,on=SL.on[r];
     return '<div class="srow'+(here?' here':'')+'" data-r="'+esc(r)+'">'+
-      '<span class="sdot'+(on?' on':'')+'" title="'+(on?'Учень зараз на дошці':'Учня зараз немає на дошці')+'"></span>'+
+      '<button class="savb" data-c="ava" title="Змінити аватарку">'+ava(r,on?'on':'off')+'</button>'+
       '<span class="snm">'+esc(s.n||'Без імені')+'<small>'+(here?'ви зараз на цій дошці':on?'зараз на дошці':'не на дошці')+(SL.sz[r]?' · '+fmt(roomSize(r)):'')+'</small></span>'+
       (here?'':'<button class="primary" data-c="open">Відкрити</button>')+
       '<button data-c="lnk">Посилання</button>'+
@@ -9028,6 +9051,22 @@ function renderList(){
     t.innerHTML='Усі дошки разом займають <b>'+fmt(tot)+'</b> з 1 ГБ безкоштовних'+(pc>=1?' ('+Math.round(pc)+'%)':'')+'. Однаковий підручник у кількох учнів рахується один раз.'+(pc>80?' <span class="cwarn">Місця майже немає: видаліть старі сторінки або учнів, з якими вже не займаєтеся.</span>':'');
   }
 }
+/* аватарка: вибрати фото, зменшити до 96×96 і зберегти в списку учнів */
+const avIn=document.createElement('input');avIn.type='file';avIn.accept='image/*';avIn.hidden=true;document.body.append(avIn);
+let avRoom='';
+function pickAva(r){avRoom=r;avIn.value='';avIn.click()}
+avIn.addEventListener('change',async()=>{
+  const f=avIn.files&&avIn.files[0],r=avRoom;if(!f||!r)return;
+  try{
+    const url=URL.createObjectURL(f),img=new Image();
+    await new Promise((ok,no)=>{img.onload=ok;img.onerror=no;img.src=url});
+    const S=96,c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d');
+    const m=Math.min(img.naturalWidth,img.naturalHeight);
+    x.drawImage(img,(img.naturalWidth-m)/2,(img.naturalHeight-m)/2,m,m,0,0,S,S);URL.revokeObjectURL(url);
+    let d=c.toDataURL('image/webp',.82);if(!/^data:image\/webp/.test(d))d=c.toDataURL('image/jpeg',.82);
+    const db=await dbc();await db.ref('rooms/'+tkey()+'/list/'+r+'/a').set(d);
+  }catch(e){const m=dlg.querySelector('.slist');if(m)m.insertAdjacentHTML('afterbegin','<p class="cwarn">Не вдалося відкрити це зображення.</p>')}
+});
 async function addStudent(){
   const i=$('#snew'),n=(i&&i.value||'').trim().replace(/\s+/g,' ').slice(0,40);
   if(!n){i&&i.focus();return}
@@ -9075,7 +9114,7 @@ function showDlg(st,note){
   }else if(st==='list'){
     h='<h2>Мої учні</h2>'+nt+
       (location.protocol==='file:'?'<p class="cwarn">Дошку відкрито з файлу на комп’ютері. Щоб посилання для учнів працювали, відкрийте дошку з її адреси в інтернеті.</p>':'')+
-      (CO.on&&CO.role==='t'?'<div class="snow"><span>Зараз відкрита дошка учня: <b>'+esc(CO.sname||'')+'</b></span><button data-c="own">Повернутися до своєї дошки</button></div>':'<p class="csm">У кожного учня своя дошка: усе на ній зберігається між уроками. Відкрийте дошку учня, щоб працювати з ним; ваша дошка почекає, поки ви повернетеся.</p>')+
+      (CO.on&&CO.role==='t'?'<div class="snow"><span>Зараз відкрита дошка учня: <b>'+esc(CO.sname||'')+'</b></span><button data-c="own">Повернутися до своєї дошки</button></div>':'<p class="csm">Натисніть на кружечок біля імені, щоб поставити учню аватарку. У кожного учня своя дошка: усе на ній зберігається між уроками. Відкрийте дошку учня, щоб працювати з ним; ваша дошка почекає, поки ви повернетеся.</p>')+
       '<div class="slist"><p class="sempty">Завантажую список…</p></div>'+
       '<p class="csm" id="stot"></p>'+
       '<label class="clab ctn">Ваше ім’я для учнів (так підписана ваша стрілочка)<input id="ctname" type="text" autocomplete="off" maxlength="40" value="'+esc(LS.get('doshka.tname')||'Вчитель')+'"></label>'+
@@ -9122,6 +9161,7 @@ dlg.addEventListener('click',async e=>{
     const k=($('#ctk').value||'').trim().replace(/[^a-z0-9]/gi,'');LS.set('doshka.tk',k.length>=8?k:null);tkey();
     showList();
   }else if(c==='add')addStudent();
+  else if(c==='ava'&&r)pickAva(r);
   else if(c==='open'&&r){const s=SL.list[r];dlg.close();openStudent(r,s&&s.n||'')}
   else if(c==='lnk'&&r){SL.open=SL.open===r?'':r;renderList();if(SL.open)copyLink(r)}
   else if(c==='del'&&r){
