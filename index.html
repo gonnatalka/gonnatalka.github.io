@@ -8747,7 +8747,7 @@ _ck();setInterval(_ck,1500);
    чужі зміни накладає на свою дошку, не чіпаючи того, що людина саме зараз малює чи пересуває. */
 {
 const LS={get(k){try{const v=JSON.parse(localStorage.getItem(k)||'null');return v==null&&k==='doshka.fb'?DEFDB:v}catch(e){return k==='doshka.fb'?DEFDB:null}},set(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const VER='2026-12-08i';
+const VER='2026-12-08j';
 /* налаштування Firebase для входу вчителя через Google (ключ не секретний) */
 const FBC={apiKey:'AIzaSyCqlsscahOHB7P-7Z1OUHpGceb_lem0HPg',authDomain:'doshka-gonnatalka.firebaseapp.com',projectId:'doshka-gonnatalka'};
 const DEFDB='doshka-gonnatalka-default-rtdb.europe-west1.firebasedatabase.app';
@@ -10441,20 +10441,26 @@ addEventListener('keydown',e=>{
   });
 })();
 
-/* ---- осі координат і числова пряма виділяються клацанням будь-де в їхніх межах ---- */
+/* ---- фігури (куб, піраміда, осі, числова пряма, многокутники, кола…) виділяються клацанням будь-де всередині ---- */
 (function(){
   if(typeof hitItem!=='function')return;
-  const h0=hitItem;
+  const h0=hitItem,SKIP=new Set(['graph','mark']);
+  const inside=(t,q)=>{const h=t.shape;
+    if(h.kind==='poly')return inPoly(q,h.v);
+    if(h.kind==='ellipse'){const rc=Math.cos(h.rot||0),rs=Math.sin(h.rot||0),ex=q.x-h.cx,ey=q.y-h.cy;return Math.hypot((ex*rc+ey*rs)/h.rx,(-ex*rs+ey*rc)/h.ry)<=1}
+    if(h.kind==='fig'&&!SKIP.has(h.name)){const b=itemBox(t);return !!b&&q.x>=b.x0-6&&q.x<=b.x1+6&&q.y>=b.y0-6&&q.y<=b.y1+6}
+    return false};
+  const area=t=>{try{const b=itemBox(t);return b?(b.x1-b.x0)*(b.y1-b.y0):1e12}catch(e){return 1e12}};
   hitItem=function(p,q){
     const r=h0.apply(this,arguments);if(r)return r;
-    try{const L=visItems(p);
-      for(let i=L.length-1;i>=0;i--){const t=L[i],h=t.shape;
-        if(t.type!=='shape'||!h||h.kind!=='fig'||(h.name!=='axes'&&h.name!=='nline'))continue;
-        const b=itemBox(t);if(b&&q.x>=b.x0-6&&q.x<=b.x1+6&&q.y>=b.y0-6&&q.y<=b.y1+6)return t}
-    }catch(e){}
-    return null;
+    try{let best=null,ba=1e15;
+      for(const t of visItems(p)){if(t.type!=='shape'||!t.shape||t.tool==='eraser')continue;if(inside(t,q)){const a=area(t);if(a<ba){ba=a;best=t}}}
+      return best}catch(e){return null}
   };
 })();
+
+/* ---- товщина: плавніший повзунок (крок 0,5) ---- */
+{const r=$('#size');if(r)r.step='0.5'}
 }
 
 </script>
