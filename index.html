@@ -3035,7 +3035,7 @@ function addWin(kind,content,title,openUrl,geo,opts){
   }else if(kind==='frame'||kind==='html'){
     const f=document.createElement('iframe');
     f.allow='fullscreen; clipboard-write; autoplay; encrypted-media';f.allowFullscreen=true;
-    if(kind==='html')f.srcdoc=content;else f.src=content;
+    if(kind==='html'){f.srcdoc=window.htmlPrep?htmlPrep(content):content}else f.src=content;
     f.title=title;body.append(f);
   }
   else if(kind==='doc'){
@@ -8772,7 +8772,7 @@ _ck();setInterval(_ck,1500);
    чужі зміни накладає на свою дошку, не чіпаючи того, що людина саме зараз малює чи пересуває. */
 {
 const LS={get(k){try{const v=JSON.parse(localStorage.getItem(k)||'null');return v==null&&k==='doshka.fb'?DEFDB:v}catch(e){return k==='doshka.fb'?DEFDB:null}},set(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const VER='2026-12-08p';
+const VER='2026-12-08q';
 /* налаштування Firebase для входу вчителя через Google (ключ не секретний) */
 const FBC={apiKey:'AIzaSyCqlsscahOHB7P-7Z1OUHpGceb_lem0HPg',authDomain:'doshka-gonnatalka.firebaseapp.com',projectId:'doshka-gonnatalka'};
 const DEFDB='doshka-gonnatalka-default-rtdb.europe-west1.firebasedatabase.app';
@@ -10612,6 +10612,78 @@ addEventListener('keydown',e=>{
     const it=visItems(p);if(!it.length){toast('На цій сторінці ще нічого не намальовано.',2200);return}
     setSel(p,it);toast('Виділено все на сторінці ('+it.length+'). Delete — видалити, або перетягніть.',3000)}catch(x){}
 },true);
+
+/* ---- вбудована HTML-сторінка (тест, тренажер): однакові «випадкові» завдання в усіх
+        і дзеркало дій — натискання, введені відповіді, вибір у списках бачать і вчитель, і учень ---- */
+(function(){
+  const SEEDRE=/<!--doshka-seed:([0-9a-z]+)-->/i;
+  const hash=str=>{let h=2166136261>>>0;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)>>>0}return h};
+  const AGENT=function(SEED){
+    var S=SEED>>>0;function rnd(){S=S+0x6D2B79F5|0;var t=Math.imul(S^S>>>15,1|S);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}
+    Math.random=rnd;
+    try{crypto.getRandomValues=function(a){var m=a.BYTES_PER_ELEMENT===1?256:a.BYTES_PER_ELEMENT===2?65536:4294967296;for(var i=0;i<a.length;i++)a[i]=Math.floor(rnd()*m);return a}}catch(e){}
+    var play=0,Q=[],busy=false;
+    function path(el){var p=[];while(el&&el.parentElement){var i=0,s=el;while((s=s.previousElementSibling))i++;p.unshift(i);el=el.parentElement}return p.join('.')}
+    function byPath(p){if(typeof p!=='string')return null;var a=p?p.split('.'):[],el=document.documentElement;for(var i=0;i<a.length&&el;i++)el=el.children[+a[i]];return el}
+    function send(o){if(play)return;o.ts=Date.now();try{parent.postMessage({__dk:'ev',ev:o},'*')}catch(e){}}
+    function tgt(e){var t=e.target;return t&&t.nodeType===1?t:t&&t.parentElement}
+    document.addEventListener('click',function(e){if(!e.isTrusted||play)return;var t=tgt(e);if(t)send({t:'c',p:path(t)})},true);
+    document.addEventListener('input',function(e){if(!e.isTrusted||play)return;var t=tgt(e);if(!t||t.type==='checkbox'||t.type==='radio')return;send({t:'i',p:path(t),v:t.isContentEditable?t.innerHTML:t.value})},true);
+    document.addEventListener('change',function(e){if(play)return;var t=tgt(e);if(t&&t.tagName==='SELECT')send({t:'s',p:path(t),v:t.value})},true);
+    document.addEventListener('keydown',function(e){if(!e.isTrusted||play)return;if(e.key==='Enter'){var t=tgt(e);if(t)send({t:'k',p:path(t),k:'Enter'})}},true);
+    function apply(o){var el=byPath(o.p);if(!el||el===document.documentElement)return;play++;try{
+      if(o.t==='c'){if(el.click)el.click();else el.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true}))}
+      else if(o.t==='i'){if(el.isContentEditable)el.innerHTML=o.v;else{var d=Object.getOwnPropertyDescriptor(Object.getPrototypeOf(el),'value');if(d&&d.set)d.set.call(el,o.v);else el.value=o.v}el.dispatchEvent(new Event('input',{bubbles:true}))}
+      else if(o.t==='s'){el.value=o.v;el.dispatchEvent(new Event('change',{bubbles:true}))}
+      else if(o.t==='k'){['keydown','keypress','keyup'].forEach(function(n){el.dispatchEvent(new KeyboardEvent(n,{key:o.k,code:o.k,keyCode:13,which:13,bubbles:true,cancelable:true}))})}
+    }catch(x){}finally{play--}}
+    function pump(){if(busy)return;var o=Q.shift();if(!o)return;busy=true;apply(o);var n=Q[0],d=n&&o.ts&&n.ts&&n.slow?Math.max(0,Math.min(1200,n.ts-o.ts)):0;setTimeout(function(){busy=false;pump()},d)}
+    addEventListener('message',function(e){var d=e.data;if(!d||d.__dk!=='play'||!d.evs)return;for(var i=0;i<d.evs.length;i++)Q.push(d.evs[i]);pump()});
+    function ready(){setTimeout(function(){try{parent.postMessage({__dk:'ready'},'*')}catch(e){}},60)}
+    if(document.readyState==='complete')ready();else addEventListener('load',ready);
+  };
+  window.htmlPrep=function(html){
+    html=String(html||'');const m=html.match(SEEDRE),seed=m?parseInt(m[1],36)>>>0:hash(html);
+    const tag='<script>('+AGENT.toString()+')('+seed+');<\/script>';
+    if(/<head[^>]*>/i.test(html))return html.replace(/<head[^>]*>/i,x=>x+tag);
+    if(/<html[^>]*>/i.test(html))return html.replace(/<html[^>]*>/i,x=>x+tag);
+    if(/^\s*<!doctype[^>]*>/i.test(html))return html.replace(/^\s*<!doctype[^>]*>/i,x=>x+tag);
+    return tag+html;
+  };
+  /* нова вставка — нове «зерно»: щоразу інші завдання, але однакові у вчителя й учня */
+  const aw0=addWin;addWin=function(kind,content){
+    if(kind==='html'&&typeof content==='string'&&!SEEDRE.test(content)){const o=arguments[5];if(!(o&&o.quiet))arguments[1]=content+'<!--doshka-seed:'+Math.floor(Math.random()*2176782335).toString(36)+'-->'}
+    return aw0.apply(this,arguments)};
+  /* передавання дій через кімнату */
+  const key=w=>w._cw?(w._cw+'_'+(hash(String(w._d.content||''))%46656).toString(36)):null;
+  const frameOf=src=>{for(const p of pages)for(const w of p.wins){if(!w._d||w._d.kind!=='html')continue;const f=w.querySelector('iframe');if(f&&f.contentWindow===src)return{w,f}}return null};
+  const send=(f,evs)=>{try{f.contentWindow.postMessage({__dk:'play',evs},'*')}catch(e){}};
+  const SUB=new Map();
+  function ensure(w){const k=key(w);if(!k||!CO.on||!CO.R)return null;
+    if(w._hxK!==k){w._hxK=k;w._hxLog=[];w._hxSeen=new Set();w._hxDone=new Set()}
+    if(!SUB.has(k)){const ref=CO.R.child('hx/'+k),cb=ref.on('value',snp=>{const v=snp.val()||{},ks=Object.keys(v).sort();
+        const ww=[...SUB.get(k).wins].find(x=>x.isConnected);if(!ww)return;
+        const fresh=[];for(const kk of ks){if(ww._hxSeen.has(kk))continue;ww._hxSeen.add(kk);const o=v[kk];if(!o)continue;o.k=kk;ww._hxLog.push(o);fresh.push(o)}
+        ww._hxLog.sort((a,b)=>a.k<b.k?-1:1);
+        const f=ww.querySelector('iframe');if(!f||!ww._hxReady)return;
+        const play=fresh.filter(o=>!ww._hxDone.has(o.k));fresh.forEach(o=>ww._hxDone.add(o.k));if(play.length)send(f,play.length>1?play.map(o=>({...o,slow:1})):play)});
+      SUB.set(k,{ref,cb,wins:new Set()})}
+    SUB.get(k).wins.add(w);return k}
+  addEventListener('message',e=>{const d=e.data;if(!d||!d.__dk)return;const x=frameOf(e.source);if(!x)return;const{w,f}=x;
+    if(d.__dk==='ready'){w._hxReady=true;const k=ensure(w);if(!k)return;w._hxDone=new Set();
+      const all=(w._hxLog||[]).map(o=>({...o,slow:1}));all.forEach(o=>w._hxDone.add(o.k));if(all.length)send(f,all);return}
+    if(d.__dk==='ev'&&d.ev&&CO.on&&CO.R){const k=ensure(w);if(!k)return;
+      const kk=Date.now().toString(36).padStart(9,'0')+Math.random().toString(36).slice(2,6);
+      w._hxDone.add(kk);const o={...d.ev,u:CO.me};
+      CO.R.child('hx/'+k+'/'+kk).set(o).catch(()=>{})}
+  });
+  /* стежимо, які вікна є: підписуємося на нові, відписуємося від прибраних; учитель прибирає зайві записи */
+  setInterval(()=>{
+    if(!CO.on||!CO.R){for(const [k,s] of SUB){try{s.ref.off('value',s.cb)}catch(e){}}SUB.clear();return}
+    const live=new Set();for(const p of pages)for(const w of p.wins)if(w._d&&w._d.kind==='html'&&w._cw){const k=ensure(w);if(k)live.add(k)}
+    for(const [k,s] of SUB)if(!live.has(k)){try{s.ref.off('value',s.cb)}catch(e){}SUB.delete(k);if(CO.role==='t')CO.R.child('hx/'+k).remove().catch(()=>{})}
+  },1500);
+})();
 }
 
 </script>
