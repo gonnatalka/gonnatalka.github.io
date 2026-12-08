@@ -8772,7 +8772,7 @@ _ck();setInterval(_ck,1500);
    чужі зміни накладає на свою дошку, не чіпаючи того, що людина саме зараз малює чи пересуває. */
 {
 const LS={get(k){try{const v=JSON.parse(localStorage.getItem(k)||'null');return v==null&&k==='doshka.fb'?DEFDB:v}catch(e){return k==='doshka.fb'?DEFDB:null}},set(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const VER='2026-12-08n';
+const VER='2026-12-08o';
 /* налаштування Firebase для входу вчителя через Google (ключ не секретний) */
 const FBC={apiKey:'AIzaSyCqlsscahOHB7P-7Z1OUHpGceb_lem0HPg',authDomain:'doshka-gonnatalka.firebaseapp.com',projectId:'doshka-gonnatalka'};
 const DEFDB='doshka-gonnatalka-default-rtdb.europe-west1.firebasedatabase.app';
@@ -10577,6 +10577,17 @@ function hnavSync(){const p=pages[cur],n=document.getElementById('hnav');if(!p||
   const go1=go;go=function(){if(OVR)closeOv();const r=go1.apply(this,arguments);try{hnavSync()}catch(e){}return r};
   hnavSync();setInterval(hnavSync,1500);
 })();
+
+/* ---- Cmd/Ctrl+A: виділити все намальоване на сторінці (потім Delete — видалити, або перетягнути) ---- */
+addEventListener('keydown',e=>{
+  if(!(e.metaKey||e.ctrlKey)||e.altKey||e.shiftKey||(e.key!=='a'&&e.key!=='A'&&e.key!=='ф'&&e.key!=='Ф'&&e.code!=='KeyA'))return;
+  const a=document.activeElement;if(a&&(/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)||a.isContentEditable))return;
+  if(document.querySelector('dialog[open]'))return;
+  const p=pages[cur];if(!p)return;e.preventDefault();e.stopImmediatePropagation();
+  try{if(tool!=='move')pick('move');const q=document.getElementById('tpop');if(q)q.hidden=true;
+    const it=visItems(p);if(!it.length){toast('На цій сторінці ще нічого не намальовано.',2200);return}
+    setSel(p,it);toast('Виділено все на сторінці ('+it.length+'). Delete — видалити, або перетягніть.',3000)}catch(x){}
+},true);
 }
 
 </script>
