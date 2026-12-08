@@ -870,7 +870,12 @@ body.zoom #colors .sw,body.zoom #mcolors .sw{width:19px;height:19px}
 #bgmenu .bgpat.on,#bgmenu .bgcol.on{outline:2.5px solid var(--accent,#3d5bd9);outline-offset:1px}
 #bgmenu .bgcol{width:28px;height:28px;min-width:0;padding:0;border-radius:50%;border:1px solid #c9d0de;position:relative;cursor:pointer;display:inline-block;box-sizing:border-box}
 #bgmenu .bgown{background:conic-gradient(#f44,#fd4,#4d6,#4cf,#66f,#d4f,#f44)}
-#bgmenu .bgown input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0;padding:0}
+#bgmenu .bgh{display:flex;align-items:center;justify-content:space-between}
+#bgmenu .bgclr{height:auto;min-width:0;padding:1px 6px;border:0;background:none;font:600 11px Onest,system-ui,sans-serif;color:var(--accent,#3d5bd9);cursor:pointer}
+#bgmenu .bgmine[hidden],#bgmenu .bgxtra[hidden]{display:none}
+#bgmenu .bgxg{display:grid;grid-template-columns:repeat(9,1fr);gap:4px}
+#bgmenu .bgxg .bgcol{width:100%;height:auto;aspect-ratio:1;border-radius:6px}
+#bgmenu.bgx{width:262px}
 #tmbtn{color:var(--ink,#223)}
 #tmpill{position:fixed;top:64px;left:50%;translate:-50% 0;z-index:60;display:flex;align-items:center;gap:6px;padding:5px 8px 5px 12px;border-radius:999px;background:#fff;border:1.5px solid #c9d0de;box-shadow:0 4px 16px rgba(20,30,60,.14);font:700 22px/1 Onest,system-ui,sans-serif;color:#1d2a4a;font-variant-numeric:tabular-nums;user-select:none}
 #tmpill[hidden],#tmpill button[hidden]{display:none}
@@ -9994,11 +9999,27 @@ window.pgLines=function(c,p,sw,OH,y0){if(!p||p.pt!=='lines'||p.bg==='grid')retur
   const PATS=[['','Без','none'],['grid','Клітинка','grid'],['lines','Лінії','lines']];
   const prev=(k,c)=>'background-color:'+c+';'+(k==='grid'?'background-image:linear-gradient(#aab6d3 1px,transparent 1px),linear-gradient(90deg,#aab6d3 1px,transparent 1px);background-size:7px 7px':k==='lines'?'background-image:linear-gradient(transparent 6px,#aab6d3 6px,#aab6d3 7px);background-size:100% 7px':'');
   menu.classList.add('bgx');
+  let built=false,more=false;
+  const hex=(h,sa,l)=>{sa/=100;l/=100;const k=n=>(n+h/30)%12,a=sa*Math.min(l,1-l),f=n=>l-a*Math.max(-1,Math.min(k(n)-3,9-k(n),1));return '#'+[f(0),f(8),f(4)].map(x=>Math.round(x*255).toString(16).padStart(2,'0')).join('')};
+  const HUES=[0,28,50,95,160,200,230,265,320],LV=[[90,96],[80,91],[70,83],[60,68],[55,45],[45,30]];
+  const XC=[];LV.forEach(([sa,l])=>HUES.forEach(h=>XC.push(hex(h,sa,l))));
+  ['#ffffff','#e6e8ec','#c4c8cf','#8a9099','#4a4f57','#2a2d33','#16181d','#000000','#0e2a22'].forEach(c=>XC.push(c));
+  const mineGet=()=>{const v=LS.get('doshka.bgmine');return Array.isArray(v)?v.filter(BGOK).slice(0,6):[]};
+  const mineAdd=c=>{c=BGOK(c);if(!c||SW.includes(c))return;const v=mineGet().filter(x=>x!==c);v.unshift(c);LS.set('doshka.bgmine',v.slice(0,6))};
   const render=()=>{
     const p=pages[cur];if(!p)return;const pat=p.bg==='grid'?'grid':p.pt==='lines'?'lines':'',col=pgCol(p);
-    menu.innerHTML='<div class="bgh">Візерунок</div><div class="bgr">'+PATS.map(([k,n])=>'<button class="bgpat'+(k===pat?' on':'')+'" data-pat="'+k+'"><i style="'+prev(k,'#fff')+'"></i><span>'+n+'</span></button>').join('')+'</div>'+
-      '<div class="bgh">Колір</div><div class="bgr bgc">'+SW.map(c=>'<button class="bgcol'+(c===col?' on':'')+'" data-col="'+c+'" title="'+c+'" style="background:'+c+'"></button>').join('')+
-      '<label class="bgcol bgown'+(SW.includes(col)?'':' on')+'" title="Свій колір"'+(SW.includes(col)?'':' style="background:'+col+'"')+'><input type="color" value="'+col+'"></label></div>';
+    if(!built){built=true;
+      menu.innerHTML='<div class="bgh">Візерунок</div><div class="bgr">'+PATS.map(([k,n])=>'<button class="bgpat" data-pat="'+k+'"><i style="'+prev(k,'#fff')+'"></i><span>'+n+'</span></button>').join('')+'</div>'+
+        '<div class="bgh">Колір</div><div class="bgr bgc">'+SW.map(c=>'<button class="bgcol" data-col="'+c+'" style="background:'+c+'"></button>').join('')+
+        '<button class="bgcol bgown" data-more title="Більше кольорів" aria-label="Більше кольорів"></button></div>'+
+        '<div class="bgmine"><div class="bgh">Мої кольори<button class="bgclr" data-clr title="Прибрати всі мої кольори">очистити</button></div><div class="bgr bgc"></div></div>'+
+        '<div class="bgxtra" hidden><div class="bgh">Більше кольорів</div><div class="bgxg">'+XC.map(c=>'<button class="bgcol" data-col="'+c+'" data-x style="background:'+c+'"></button>').join('')+'</div></div>';
+    }
+    const mv=mineGet(),mw=menu.querySelector('.bgmine');mw.hidden=!mv.length;
+    const mr=mw.querySelector('.bgr'),mh=mv.map(c=>'<button class="bgcol" data-col="'+c+'" style="background:'+c+'"></button>').join('');if(mr.innerHTML!==mh)mr.innerHTML=mh;
+    menu.querySelector('.bgxtra').hidden=!more;menu.querySelector('[data-more]').classList.toggle('on',more);
+    menu.querySelectorAll('[data-pat]').forEach(b=>b.classList.toggle('on',b.dataset.pat===pat));
+    menu.querySelectorAll('[data-col]').forEach(b=>b.classList.toggle('on',b.dataset.col===col));
   };
   const setLook=(pat,col)=>{
     const p=pages[cur];if(!p)return;col=BGOK(col)||pgCol(p);
@@ -10008,13 +10029,14 @@ window.pgLines=function(c,p,sw,OH,y0){if(!p||p.pt!=='lines'||p.bg==='grid')retur
     p.bc=(BGC[key]||'#ffffff')===col?'':col;p.pt=pat==='lines'?'lines':'';
     bgLook(p);syncBg();render();
   };
-  $('#bgbtn').onclick=()=>{render();menu.hidden=!menu.hidden};
+  $('#bgbtn').onclick=()=>{if(menu.hidden)more=false;render();menu.hidden=!menu.hidden};
   menu.addEventListener('click',e=>{
     const a=e.target.closest('[data-pat]'),b=e.target.closest('[data-col]'),p=pages[cur];if(!p)return;
     const pat=p.bg==='grid'?'grid':p.pt==='lines'?'lines':'';
-    if(a)setLook(a.dataset.pat,pgCol(p));else if(b)setLook(pat,b.dataset.col);
+    if(e.target.closest('[data-more]')){more=!more;render();return}
+    if(e.target.closest('[data-clr]')){LS.set('doshka.bgmine',[]);render();return}
+    if(a)setLook(a.dataset.pat,pgCol(p));else if(b){if(b.hasAttribute('data-x'))mineAdd(b.dataset.col);setLook(pat,b.dataset.col)}
   });
-  menu.addEventListener('input',e=>{if(e.target.type!=='color')return;const p=pages[cur];setLook(p.bg==='grid'?'grid':p.pt==='lines'?'lines':'',e.target.value)});
   $('#bgbtn').title='Фон сторінки: клітинка, лінії чи без візерунка, і колір';
   pages.forEach(bgLook);syncBg();
 })();
