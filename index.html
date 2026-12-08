@@ -2281,7 +2281,7 @@ function newPage(){
   };
   const endE=e=>{if(s&&own&&e&&e.pointerId!==own.pid)return;end()};
   cv.addEventListener('pointerup',endE);cv.addEventListener('pointercancel',endE);
-  p.bg='yellow';el.classList.add('bg-yellow');instInit(p);selInit(p);pages.push(p);go(pages.length-1);
+  p.bg='grid';el.classList.add('bg-grid');p.bc='#eef0f3';el.style.backgroundColor='#eef0f3';instInit(p);selInit(p);pages.push(p);go(pages.length-1);
   if(!RESTORING)autoPdf(p);
 }
 function go(i){deselectText();cur=i;GRID=pages[i].gs||24;cmSet(GRID);pages.forEach((p,j)=>p.el.classList.toggle('cur',j===i));tabs();$('#bg').value=pages[i].bg||'';syncBg();gsSync();if(cons){cons=null;cdrag=null;consSync()}navSync();pbarSync();kbarSync()}
@@ -8800,7 +8800,7 @@ _ck();setInterval(_ck,1500);
    чужі зміни накладає на свою дошку, не чіпаючи того, що людина саме зараз малює чи пересуває. */
 {
 const LS={get(k){try{const v=JSON.parse(localStorage.getItem(k)||'null');return v==null&&k==='doshka.fb'?DEFDB:v}catch(e){return k==='doshka.fb'?DEFDB:null}},set(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const VER='2026-12-08w';
+const VER='2026-12-08y';
 /* налаштування Firebase для входу вчителя через Google (ключ не секретний) */
 const FBC={apiKey:'AIzaSyCqlsscahOHB7P-7Z1OUHpGceb_lem0HPg',authDomain:'doshka-gonnatalka.firebaseapp.com',projectId:'doshka-gonnatalka'};
 const DEFDB='doshka-gonnatalka-default-rtdb.europe-west1.firebasedatabase.app';
@@ -9597,7 +9597,7 @@ function stop(){
   bar();
 }
 /* ---------- кімнати учнів ---------- */
-const PAGE0=JSON.stringify({bg:'yellow',gs:24,ext:0,step:0,inst:[]});
+const PAGE0=JSON.stringify({bg:'grid',gs:24,ext:0,step:0,inst:[],bc:'#eef0f3'});
 let DBC=null;
 async function dbc(){const h=LS.get('doshka.fb');if(!h)throw new Error('nohost');if(!DBC||DBC.h!==h)DBC={h,db:await connect(h)};return DBC.db}
 function tkey(){let k=LS.get('doshka.tk');if(!k){k=rid(16);LS.set('doshka.tk',k)}return k}
@@ -10649,6 +10649,9 @@ addEventListener('keydown',e=>{
   const AGENT=function(SEED){
     var S=SEED>>>0;function rnd(){S=S+0x6D2B79F5|0;var t=Math.imul(S^S>>>15,1|S);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}
     Math.random=rnd;
+    /* сховище браузера — окреме й порожнє для кожного вставленого тренажера: у вчителя й учня однаковий початок, стан відновлюється з дзеркала */
+    try{var mk=function(){var d={};return{getItem:function(k){k=String(k);return k in d?d[k]:null},setItem:function(k,v){d[String(k)]=String(v)},removeItem:function(k){delete d[String(k)]},clear:function(){d={}},key:function(i){return Object.keys(d)[i]||null},get length(){return Object.keys(d).length}}};
+      Object.defineProperty(window,'localStorage',{value:mk(),configurable:true});Object.defineProperty(window,'sessionStorage',{value:mk(),configurable:true})}catch(e){}
     try{crypto.getRandomValues=function(a){var m=a.BYTES_PER_ELEMENT===1?256:a.BYTES_PER_ELEMENT===2?65536:4294967296;for(var i=0;i<a.length;i++)a[i]=Math.floor(rnd()*m);return a}}catch(e){}
     var play=0,Q=[],busy=false;
     function path(el){var p=[];while(el&&el.parentElement){var i=0,s=el;while((s=s.previousElementSibling))i++;p.unshift(i);el=el.parentElement}return p.join('.')}
@@ -10657,7 +10660,7 @@ addEventListener('keydown',e=>{
     function tgt(e){var t=e.target;return t&&t.nodeType===1?t:t&&t.parentElement}
     /* натискання й перетягування: точне місце в сторінці (вікна однакового розміру в обох) */
     var cap=null,capP='',lastClk=0,down=null,lastMv=0,sel='input,textarea,select,[contenteditable]';
-    try{var EP=Element.prototype,spc=EP.setPointerCapture,rpc=EP.releasePointerCapture;EP.setPointerCapture=function(i){if(play){cap=this;capP=path(this)}try{return spc.call(this,i)}catch(x){}};EP.releasePointerCapture=function(i){if(play&&cap===this)cap=null;try{return rpc.call(this,i)}catch(x){}}}catch(x){}
+    try{var EP=Element.prototype,spc=EP.setPointerCapture,rpc=EP.releasePointerCapture;var hpc=EP.hasPointerCapture;EP.setPointerCapture=function(i){if(play){cap=this;capP=path(this)}try{return spc.call(this,i)}catch(x){}};EP.releasePointerCapture=function(i){if(play&&cap===this)cap=null;try{return rpc.call(this,i)}catch(x){}};EP.hasPointerCapture=function(i){if(play&&cap&&(cap===this||(!cap.isConnected&&capP===path(this))))return true;try{return hpc.call(this,i)}catch(x){return false}}}catch(x){}
     function ptr(n,e){return{t:n,x:Math.round(e.clientX*10)/10,y:Math.round(e.clientY*10)/10,b:e.buttons||0,sx:Math.round(scrollX),sy:Math.round(scrollY)}}
     document.addEventListener('pointerdown',function(e){if(!e.isTrusted||play||e.button>0)return;down=1;send(ptr('pd',e))},true);
     var pend=null,pendT=0;document.addEventListener('pointermove',function(e){if(!e.isTrusted||play)return;var n=Date.now();
