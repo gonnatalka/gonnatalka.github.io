@@ -5071,8 +5071,8 @@ function figDraw(ctx,s){
     ctx.stroke();
     if(q.ct){ctx.fillStyle=col;ctx.fill()}
     if(q.ar===2){
-      ctx.setLineDash([]);const hl=Math.max(15,w*4+9),hw=hl*.34,dx=q.b[0]-q.a[0],dy=q.b[1]-q.a[1],l=Math.hypot(dx,dy)||1,ux=dx/l,uy=dy/l;
-      ctx.beginPath();ctx.moveTo(q.b[0]+ux*hl*.35,q.b[1]+uy*hl*.35);ctx.lineTo(q.b[0]-ux*hl*.65-uy*hw,q.b[1]-uy*hl*.65+ux*hw);ctx.lineTo(q.b[0]-ux*hl*.65+uy*hw,q.b[1]-uy*hl*.65-ux*hw);ctx.closePath();ctx.fillStyle=col;ctx.fill();ctx.stroke();
+      ctx.setLineDash([]);const hl=Math.max(10,Math.min(15,w*2.2+6)),hw=hl*.36,dx=q.b[0]-q.a[0],dy=q.b[1]-q.a[1],l=Math.hypot(dx,dy)||1,ux=dx/l,uy=dy/l;
+      ctx.beginPath();ctx.moveTo(q.b[0]+ux*hl*.35,q.b[1]+uy*hl*.35);ctx.lineTo(q.b[0]-ux*hl*.65-uy*hw,q.b[1]-uy*hl*.65+ux*hw);ctx.lineTo(q.b[0]-ux*hl*.65+uy*hw,q.b[1]-uy*hl*.65-ux*hw);ctx.closePath();ctx.fillStyle=col;ctx.fill();ctx.lineWidth=Math.min(w,1.5);ctx.stroke();
     }else if(q.ar){
       ctx.setLineDash([]);const hl=Math.max(11,w*3.5+7),hw=hl*.42,dx=q.b[0]-q.a[0],dy=q.b[1]-q.a[1],l=Math.hypot(dx,dy)||1,ux=dx/l,uy=dy/l;
       ctx.beginPath();ctx.moveTo(q.b[0]-ux*hl-uy*hw,q.b[1]-uy*hl+ux*hw);ctx.lineTo(q.b[0],q.b[1]);ctx.lineTo(q.b[0]-ux*hl+uy*hw,q.b[1]-uy*hl-ux*hw);ctx.stroke();
@@ -8747,7 +8747,7 @@ _ck();setInterval(_ck,1500);
    чужі зміни накладає на свою дошку, не чіпаючи того, що людина саме зараз малює чи пересуває. */
 {
 const LS={get(k){try{const v=JSON.parse(localStorage.getItem(k)||'null');return v==null&&k==='doshka.fb'?DEFDB:v}catch(e){return k==='doshka.fb'?DEFDB:null}},set(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const VER='2026-12-08h';
+const VER='2026-12-08i';
 /* налаштування Firebase для входу вчителя через Google (ключ не секретний) */
 const FBC={apiKey:'AIzaSyCqlsscahOHB7P-7Z1OUHpGceb_lem0HPg',authDomain:'doshka-gonnatalka.firebaseapp.com',projectId:'doshka-gonnatalka'};
 const DEFDB='doshka-gonnatalka-default-rtdb.europe-west1.firebasedatabase.app';
@@ -9251,7 +9251,10 @@ function lineExt(p,o,k){
 }
 /* відрізок — з крапками на кінцях, промінь — з крапкою на початку, пряма — без крапок */
 {const render0=render;render=function(ctx,s){render0.apply(this,arguments);
-  try{const h=s&&s.type==='shape'&&s.shape;if(!h||h.kind!=='line'||!h.ep||s.tool==='eraser')return;
+  try{const h=s&&s.type==='shape'&&s.shape;if(h&&h.kind==='line'&&h.arrow&&h.dash&&s.tool!=='eraser'){ctx.save();ctx.setLineDash([]);ctx.strokeStyle=s.color;ctx.lineWidth=s.w;ctx.lineCap=ctx.lineJoin='round';ctx.beginPath();
+    for(const en of h.arrow){const T=en==='a'?h.a:h.b,F=en==='a'?h.b:h.a,dx=T.x-F.x,dy=T.y-F.y,l=Math.hypot(dx,dy)||1,ux=dx/l,uy=dy/l,hl=Math.max(12,s.w*4+8),hw=hl*.45;ctx.moveTo(T.x-ux*hl-uy*hw,T.y-uy*hl+ux*hw);ctx.lineTo(T.x,T.y);ctx.lineTo(T.x-ux*hl+uy*hw,T.y-uy*hl-ux*hw)}
+    ctx.stroke();ctx.restore()}
+    if(!h||h.kind!=='line'||!h.ep||s.tool==='eraser')return;
     const r=Math.max(4,(s.w||3)+2.5);ctx.save();ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.fillStyle=s.color;
     for(const k of String(h.ep)){const P=h[k];if(P){ctx.beginPath();ctx.arc(P.x,P.y,r,0,Math.PI*2);ctx.fill()}}ctx.restore()}catch(e){}}}
 if(typeof dashShape==='function'){
@@ -9259,7 +9262,7 @@ if(typeof dashShape==='function'){
   dashShape=function(p){
     let o=ds0.apply(this,arguments);
     try{
-      if(tool==='sline'&&o){o=Object.assign({},o);if(LT.st==='dash')o.dash=true;else delete o.dash;if(o.kind==='line'){if(LT.k!=='seg')o.lk=LT.k;else delete o.lk;if(LT.k==='seg')o.ep='ab';else if(LT.k==='ray')o.ep='a';else delete o.ep}}
+      if(tool==='sline'&&o){o=Object.assign({},o);if(LT.st==='dash')o.dash=true;else delete o.dash;if(o.kind==='line'){if(LT.k!=='seg')o.lk=LT.k;else delete o.lk;if(LT.k==='seg')o.ep='ab';else if(LT.k==='ray')o.ep='a';else delete o.ep;if(LT.k==='arr')o.arrow='b';else delete o.arrow}}
     }catch(e){}
     return o;
   };
@@ -9272,7 +9275,7 @@ if(typeof dashShape==='function'){
   const ttl=document.createElement('div');ttl.className='tph';
   /* лінія: відрізок, промінь чи пряма; суцільна чи пунктирна (окрема кнопка пунктиру більше не потрібна) */
   const lrow=document.createElement('div');lrow.className='tpl';lrow.hidden=true;
-  const LK=[['seg','Відрізок','<svg viewBox="0 0 34 14"><path d="M4 7h26"/><circle cx="4" cy="7" r="2.6"/><circle cx="30" cy="7" r="2.6"/></svg>'],['ray','Промінь','<svg viewBox="0 0 34 14"><path d="M4 7h30"/><circle cx="4" cy="7" r="2.6"/></svg>'],['line','Пряма','<svg viewBox="0 0 34 14"><path d="M0 7h34"/></svg>']];
+  const LK=[['seg','Відрізок','<svg viewBox="0 0 34 14"><path d="M4 7h26"/><circle cx="4" cy="7" r="2.6"/><circle cx="30" cy="7" r="2.6"/></svg>'],['ray','Промінь','<svg viewBox="0 0 34 14"><path d="M4 7h30"/><circle cx="4" cy="7" r="2.6"/></svg>'],['line','Пряма','<svg viewBox="0 0 34 14"><path d="M0 7h34"/></svg>'],['arr','Стрілка','<svg viewBox="0 0 34 14"><path d="M3 7h27"/><path d="M24 2.6L30.5 7 24 11.4" fill="none"/></svg>']];
   const LS2=[['solid','Суцільна','<svg viewBox="0 0 34 14"><path d="M2 7h30"/></svg>'],['dash','Пунктир','<svg viewBox="0 0 34 14"><path d="M2 7h30" stroke-dasharray="6 4"/></svg>']];
   lrow.innerHTML='<div class="tpr">'+LK.map(([k,n,ic])=>'<button data-lk="'+k+'" title="'+n+'">'+ic+'<span>'+n+'</span></button>').join('')+'</div>'+
     '<div class="tpr">'+LS2.map(([k,n,ic])=>'<button data-ls="'+k+'" title="'+n+'">'+ic+'<span>'+n+'</span></button>').join('')+'</div>';
@@ -9300,7 +9303,7 @@ if(typeof dashShape==='function'){
   /* кнопка лінії показує вибраний вид */
   const lbtn=tools.querySelector('[data-tool="sline"]'),lic0=lbtn?lbtn.innerHTML:'';
   function tlIcon(){if(!lbtn)return;const k=LK.find(x=>x[0]===LT.k);lbtn.title=(k?k[1]:'Лінія')+(LT.st==='dash'?', пунктир':'');
-    lbtn.innerHTML=LT.k==='seg'&&LT.st==='solid'?lic0:'<svg viewBox="0 0 24 24"><path d="'+(LT.k==='seg'?'M4.5 19.5L19.5 4.5':LT.k==='ray'?'M4.5 19.5L22 2':'M1 23L23 1')+'"'+(LT.st==='dash'?' stroke-dasharray="3.2 2.6"':'')+' stroke-width="2.2"/>'+(LT.k!=='line'?'<circle cx="4.5" cy="19.5" r="2" fill="currentColor"/>':'')+(LT.k==='seg'?'<circle cx="19.5" cy="4.5" r="2" fill="currentColor"/>':'')+'</svg>'}
+    lbtn.innerHTML=LT.k==='seg'&&LT.st==='solid'?lic0:'<svg viewBox="0 0 24 24"><path d="'+(LT.k==='seg'||LT.k==='arr'?'M4.5 19.5L19.5 4.5':LT.k==='ray'?'M4.5 19.5L22 2':'M1 23L23 1')+'"'+(LT.st==='dash'?' stroke-dasharray="3.2 2.6"':'')+' stroke-width="2.2"/>'+(LT.k==='arr'?'<path d="M12.5 4.5h7v7" fill="none" stroke-width="2.2"/>':'')+(LT.k!=='line'&&LT.k!=='arr'?'<circle cx="4.5" cy="19.5" r="2" fill="currentColor"/>':'')+(LT.k==='seg'?'<circle cx="19.5" cy="4.5" r="2" fill="currentColor"/>':'')+'</svg>'}
   tlIcon();lmark();
   let mode='',anchor=null;
   const NOPOP=new Set(['move','hand','hw']);
@@ -9342,16 +9345,36 @@ if(typeof dashShape==='function'){
   const selItems=()=>{const p=pages[cur];if(!p)return[];const a=p.sel&&p.sel.it?p.sel.it.slice():[];if(p.selT&&!a.includes(p.selT))a.push(p.selT);return a.filter(t=>t&&p.strokes.includes(t))};
   function showSelPop(x,y){
     const it=selItems();if(!it.length){if(mode==='sel')hide();return}
+    if(it.every(t=>t.type==='shape'&&t.shape&&t.shape.kind==='fig'&&(t.shape.name==='axes'||t.shape.name==='nline'))){if(mode==='sel')hide();return}
     mode='sel';anchor=null;tp.classList.remove('nocol');lrow.hidden=true;grow.hidden=true;
     {const hw=it.some(t=>t.type!=='text'&&t.w!=null),nm=hw?'Колір і товщина виділеного':'Колір виділеного';ttl.textContent=it.length>1?nm+' ('+it.length+')':nm}
     $('#colors').hidden=false;$('#mcolors').hidden=true;
     const f=it.find(t=>t.type!=='text')||it[0];
     const c0=hex(f.color||'');document.querySelectorAll('#colors .sw').forEach(s=>s.classList.toggle('on',hex(s.style.backgroundColor)===c0));
-    const lw=it.filter(t=>t.type!=='text'&&t.w!=null);
+    const AX=t=>t.type==='shape'&&t.shape&&t.shape.kind==='fig'&&(t.shape.name==='axes'||t.shape.name==='nline');
+    if(it.every(AX)){if(mode==='sel')hide();return}
+    const lw=it.filter(t=>t.type!=='text'&&t.w!=null&&!AX(t));
     const box=$('#sizebox');box.style.visibility=lw.length?'visible':'hidden';tp.classList.toggle('nosz',!lw.length);
     if(lw.length){const r=$('#size');r.min=1;r.max=24;r.value=Math.round(lw[0].w);$('#szn').textContent=Math.round(lw[0].w)+' px';const d=$('#szdot'),k=Math.min(+r.value,22);d.style.width=d.style.height=k+'px';d.style.background=f.color||color;d.style.opacity=1;d.style.outline='none'}
+    {const ln=selLines();if(ln.length){lrow.hidden=false;selMark(ln)}}
     place({left:x-20,right:x+20,top:y-30,bottom:y+18,width:40});
   }
+  /* виділені лінії: відрізок / промінь / пряма, суцільна / пунктир */
+  const selLines=()=>selItems().filter(t=>t.type==='shape'&&t.shape&&t.shape.kind==='line'&&t.tool!=='eraser');
+  const lkOf=h=>h.arrow?'arr':h.ep==='ab'?'seg':h.ep==='a'?'ray':h.lk==='line'?'line':h.lk==='ray'?'ray':'';
+  function selMark(ln){const h=ln[0].shape,k=lkOf(h),st=h.dash?'dash':'solid';
+    lrow.querySelectorAll('[data-lk]').forEach(b=>b.classList.toggle('on',b.dataset.lk===k));
+    lrow.querySelectorAll('[data-ls]').forEach(b=>b.classList.toggle('on',b.dataset.ls===st))}
+  lrow.addEventListener('click',e=>{
+    if(mode!=='sel')return;
+    const k=e.target.closest('[data-lk]'),st=e.target.closest('[data-ls]');if(!k&&!st)return;
+    e.preventDefault();e.stopImmediatePropagation();
+    const ln=selLines();if(!ln.length)return;
+    ln.forEach(t=>{const h=t.shape;
+      if(k){const v=k.dataset.lk;if(v!=='arr')delete h.arrow;if(v==='seg'){h.ep='ab';delete h.lk}else if(v==='ray'){h.ep='a';h.lk='ray'}else if(v==='arr'){delete h.ep;h.lk='arr';h.arrow='b'}else{delete h.ep;h.lk='line'}}
+      if(st){if(st.dataset.ls==='dash')h.dash=true;else delete h.dash}});
+    selMark(ln);redo();
+  },true);
   const redo=()=>{const p=pages[cur];redraw(p);try{if(p.selT)showSel(p)}catch(e){}try{if(p.sel)drawSel(p)}catch(e){}if(CO.on)flushSoon(60)};
   tp.addEventListener('click',e=>{
     if(mode!=='sel')return;
@@ -9364,7 +9387,7 @@ if(typeof dashShape==='function'){
   tp.addEventListener('input',e=>{
     if(mode!=='sel'||e.target.id!=='size')return;
     e.stopImmediatePropagation();
-    const v=+e.target.value;selItems().forEach(t=>{if(t.type!=='text'&&t.w!=null)t.w=v});
+    const v=+e.target.value;selItems().forEach(t=>{if(t.type!=='text'&&t.w!=null&&!(t.type==='shape'&&t.shape&&t.shape.kind==='fig'&&(t.shape.name==='axes'||t.shape.name==='nline')))t.w=v});
     $('#szn').textContent=v+' px';const d=$('#szdot'),k=Math.min(v,22);d.style.width=d.style.height=k+'px';redo();
   },true);
   /* після кольору в режимі інструмента — оновити крапку на кнопці */
@@ -9373,7 +9396,7 @@ if(typeof dashShape==='function'){
   stage.addEventListener('pointerdown',()=>hide(),true);
   addEventListener('pointerup',e=>{
     if(typeof tool!=='string'||tool!=='move')return;
-    if(e.target.closest&&e.target.closest('#tpop,.bar,#collbar,#colldlg,#pgdock,.win'))return;
+    if(e.target.closest&&e.target.closest('#tpop,.bar,#collbar,#colldlg,#pgdock,.win,#fbar,#tbar,.menu,dialog,#savemenu,#ggbmenu,#nmtmenu,#tmpop,#tmpill,#pgname'))return;
     const x=e.clientX,y=e.clientY;setTimeout(()=>showSelPop(x,y),90);
   },true);
   document.addEventListener('pointerdown',e=>{if(!tp.hidden&&!e.target.closest('#tpop,#tools'))hide()},true);
@@ -10416,6 +10439,21 @@ addEventListener('keydown',e=>{
     }
     if(CO.on)flushSoon(80);
   });
+})();
+
+/* ---- осі координат і числова пряма виділяються клацанням будь-де в їхніх межах ---- */
+(function(){
+  if(typeof hitItem!=='function')return;
+  const h0=hitItem;
+  hitItem=function(p,q){
+    const r=h0.apply(this,arguments);if(r)return r;
+    try{const L=visItems(p);
+      for(let i=L.length-1;i>=0;i--){const t=L[i],h=t.shape;
+        if(t.type!=='shape'||!h||h.kind!=='fig'||(h.name!=='axes'&&h.name!=='nline'))continue;
+        const b=itemBox(t);if(b&&q.x>=b.x0-6&&q.x<=b.x1+6&&q.y>=b.y0-6&&q.y<=b.y1+6)return t}
+    }catch(e){}
+    return null;
+  };
 })();
 }
 
