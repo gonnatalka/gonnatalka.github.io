@@ -933,6 +933,20 @@ body.zoom #colors .sw,body.zoom #mcolors .sw{width:19px;height:19px}
 #tmbtn .tmb{position:absolute;left:50%;bottom:-7px;translate:-50% 0;font:700 9px/1 Onest,system-ui,sans-serif;font-style:normal;background:var(--accent,#3d5bd9);color:#fff;padding:2px 4px;border-radius:6px;white-space:nowrap;pointer-events:none}
 #tmbtn .tmb[hidden]{display:none}
 body.tmstu #tmbtn{display:none}
+.cscrb{height:30px;padding:0 10px;border-radius:999px;font:600 12px Onest,system-ui,sans-serif;white-space:nowrap}
+.cscrb.go{background:#1f9d6b;color:#fff;border-color:transparent}
+.cscrb.stop{background:#d93a2f;color:#fff;border-color:transparent}
+.cscrb.view{background:var(--accent,#3d5bd9);color:#fff;border-color:transparent}
+.cscr{display:inline-flex;align-items:center;gap:6px;font:600 12px Onest,system-ui,sans-serif;color:#1d2a4a;white-space:nowrap}
+.cscr.on i{width:9px;height:9px;border-radius:50%;background:#d93a2f;animation:tmblink 1.2s infinite}
+.cscr.ask{color:#167a4c}
+#scrpanel{position:fixed;right:16px;top:120px;z-index:2000012;width:min(640px,60vw);height:min(420px,55vh);min-width:240px;min-height:160px;resize:both;overflow:hidden;background:#111;border-radius:12px;box-shadow:0 12px 36px rgba(10,20,40,.35);display:flex;flex-direction:column}
+#scrpanel[hidden]{display:none}
+#scrpanel header{display:flex;align-items:center;gap:6px;padding:6px 8px 6px 12px;background:#1d2a4a;color:#fff;cursor:grab;touch-action:none;font:600 13px Onest,system-ui,sans-serif}
+#scrpanel header .sp{flex:1}
+#scrpanel header button{width:30px;height:26px;min-width:0;padding:0;border-radius:7px;background:rgba(255,255,255,.12);color:#fff;border:0;font-size:14px}
+#scrpanel video{flex:1;width:100%;min-height:0;object-fit:contain;background:#111}
+#scrpanel .wait{position:absolute;inset:40px 0 0;display:grid;place-items:center;color:#cfd6e6;font:500 13px Onest,system-ui,sans-serif;text-align:center;padding:20px}
 #dropov{position:fixed;inset:0;z-index:2000020;background:rgba(61,91,217,.08);border:3px dashed rgba(61,91,217,.65);border-radius:14px;margin:8px;display:grid;place-items:center;pointer-events:none}
 #dropov[hidden]{display:none}
 #dropov div{display:flex;flex-direction:column;align-items:center;gap:6px;padding:20px 28px;border-radius:16px;background:#fff;box-shadow:0 10px 30px rgba(20,30,60,.18);color:#1d2a4a}
@@ -8772,7 +8786,7 @@ _ck();setInterval(_ck,1500);
    чужі зміни накладає на свою дошку, не чіпаючи того, що людина саме зараз малює чи пересуває. */
 {
 const LS={get(k){try{const v=JSON.parse(localStorage.getItem(k)||'null');return v==null&&k==='doshka.fb'?DEFDB:v}catch(e){return k==='doshka.fb'?DEFDB:null}},set(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const VER='2026-12-08s';
+const VER='2026-12-08t';
 /* налаштування Firebase для входу вчителя через Google (ключ не секретний) */
 const FBC={apiKey:'AIzaSyCqlsscahOHB7P-7Z1OUHpGceb_lem0HPg',authDomain:'doshka-gonnatalka.firebaseapp.com',projectId:'doshka-gonnatalka'};
 const DEFDB='doshka-gonnatalka-default-rtdb.europe-west1.firebasedatabase.app';
@@ -9695,6 +9709,7 @@ function bar(){
     if(canOv())h+='<button class="ctl ov'+(OV?' act':'')+'" data-c="ov" title="'+(OV?'Повернути звичайний розмір':'Показати всю дошку вчителя на моєму екрані')+'">'+IC.zoom+(OV?'Звичайний розмір':'Уся дошка')+'</button>';
   }
   if(CO.on&&Object.values(CO.users).some(u=>u&&String(u.v||'')>VER))h+='<button class="cnew" data-c="reload" title="Хтось на дошці має новішу версію. Оновіть сторінку, щоб усе працювало однаково">Дошку оновлено — перезавантажити</button>';
+  try{if(window.scrBar)h+=scrBar()}catch(e){}
   if(CO.msg)h+='<span class="cmsg">'+esc(CO.msg)+'</span>';
   cbar.innerHTML=h;
   if(!cmenu.hidden)menu();
@@ -9723,6 +9738,7 @@ cmenu.addEventListener('click',e=>{
 document.addEventListener('pointerdown',e=>{if(!cmenu.hidden&&!e.target.closest('#collmenu,#collbar .cbd'))menu(true)},true);
 addEventListener('resize',()=>{if(!cbar.hidden)bar()});
 cbar.addEventListener('click',e=>{
+  {const sb=e.target.closest('[data-c^="scr"]');if(sb&&window.scrClick){scrClick(sb.dataset.c);return}}
   if(e.target.closest('[data-c="menu"]')){if(cmenu.hidden)menu();else menu(true);return}
   if(e.target.closest('[data-c="me"]')){showDlg('student');return}
   if(e.target.closest('[data-c="reload"]')){location.reload();return}
@@ -10709,6 +10725,80 @@ addEventListener('keydown',e=>{
     const live=new Set();for(const p of pages)for(const w of p.wins)if(w._d&&w._d.kind==='html'&&w._cw){const k=ensure(w);if(k)live.add(k)}
     for(const [k,s] of SUB)if(!live.has(k)){try{s.ref.off('value',s.cb)}catch(e){}SUB.delete(k);if(CO.role==='t')CO.R.child('hx/'+k).remove().catch(()=>{})}
   },1500);
+})();
+
+/* ---- показ екрана: учень (чи вчитель) показує свій екран живим відео; працює на комп’ютерах ---- */
+(function(){
+  const CAN=!!(navigator.mediaDevices&&navigator.mediaDevices.getDisplayMedia)&&!/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)&&!(navigator.maxTouchPoints>1&&/Macintosh/.test(navigator.userAgent));
+  const ICE={iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302','stun:stun.cloudflare.com:3478']}]};
+  let R0=null,RTC={},share=null,view=null,handled=0,panel=null,hidden=false;
+  const gather=pc=>new Promise(ok=>{if(pc.iceGatheringState==='complete')return ok();const t=setTimeout(ok,3500);pc.addEventListener('icegatheringstatechange',()=>{if(pc.iceGatheringState==='complete'){clearTimeout(t);ok()}})});
+  const other=()=>Object.entries(CO.users||{}).find(([id,u])=>id!==CO.me&&u);
+  window.scrBar=function(){
+    if(!CO.on)return '';
+    const sharing=!!share,inc=RTC.offer&&RTC.offer.from!==CO.me,req=RTC.req&&RTC.req.from!==CO.me&&!sharing;
+    let h='';
+    if(sharing)h+='<span class="cscr on"><i></i>Ви показуєте свій екран</span><button class="cscrb stop" data-c="scrstop">Зупинити</button>';
+    else if(inc)h+='<button class="cscrb view" data-c="scrview" title="Показати чи сховати віконце з екраном">'+(panel&&!hidden?'Сховати екран':'Екран: '+esc(RTC.offer.n||'')+'')+'</button>';
+    else if(req&&CAN)h+='<span class="cscr ask">'+esc((other()||[0,{}])[1].n||'Учитель')+' просить показати екран</span><button class="cscrb go" data-c="scrgo">Показати екран</button><button class="cscrb" data-c="scrno">Ні</button>';
+    else if(isT()&&other())h+='<button class="cscrb" data-c="scrreq" title="Попросити учня показати свій екран (працює, коли учень за комп’ютером)">Попросити екран учня</button>'+(CAN?'<button class="cscrb" data-c="scrgo" title="Показати учню свій екран">Показати мій</button>':'');
+    else if(CAN&&other())h+='<button class="cscrb" data-c="scrgo" title="Показати вчителю свій екран: він бачитиме все, що ви робите">Показати мій екран</button>';
+    return h};
+  window.scrClick=async function(c){
+    if(c==='scrgo')return start();
+    if(c==='scrstop')return stop(true);
+    if(c==='scrreq'){if(CO.R)CO.R.child('rtc/req').set({from:CO.me,t:Date.now()}).catch(()=>{});toast('Учень побачить прохання показати екран.',2500);return}
+    if(c==='scrno'){if(CO.R)CO.R.child('rtc/req').remove().catch(()=>{});return}
+    if(c==='scrview'){if(panel){hidden=!hidden;panel.hidden=hidden}bar();return}
+  };
+  async function start(){
+    if(share||!CO.R)return;let st;
+    try{st=await navigator.mediaDevices.getDisplayMedia({video:{frameRate:{ideal:12,max:15},width:{max:1920},height:{max:1200}},audio:false,preferCurrentTab:true,selfBrowserSurface:'include',surfaceSwitching:'include'})}
+    catch(e){toast('Показ екрана скасовано.',2500);return}
+    const pc=new RTCPeerConnection(ICE);st.getTracks().forEach(t=>pc.addTrack(t,st));
+    const t0=Date.now();share={pc,st,t:t0};
+    st.getVideoTracks()[0].addEventListener('ended',()=>stop(true));
+    try{const of=await pc.createOffer();await pc.setLocalDescription(of);await gather(pc);
+      const R=CO.R;R.child('rtc').onDisconnect().remove();
+      await R.child('rtc').set({offer:{sdp:pc.localDescription.sdp,from:CO.me,n:CO.name||'',t:t0}})}
+    catch(e){stop(true);toast('Не вдалося почати показ екрана.',3000)}
+    bar()}
+  function stop(clear){
+    if(share){try{share.st.getTracks().forEach(t=>t.stop())}catch(e){}try{share.pc.close()}catch(e){}share=null;
+      if(clear&&CO.R){CO.R.child('rtc').remove().catch(()=>{});try{CO.R.child('rtc').onDisconnect().cancel()}catch(e){}}}
+    bar()}
+  function closeView(){if(view){try{view.close()}catch(e){}view=null}if(panel){panel.remove();panel=null}hidden=false}
+  function mkPanel(n){
+    closeView();
+    const d=document.createElement('div');d.id='scrpanel';
+    d.innerHTML='<header><b>Екран: '+esc(n||'')+'</b><span class="sp"></span><button data-x="fs" title="На весь екран">⛶</button><button data-x="hide" title="Сховати (показ триває; відкрити знову — кнопкою вгорі)">–</button></header><video autoplay playsinline muted></video><div class="wait">Під’єднуюся…</div>';
+    document.body.append(d);panel=d;
+    const v=d.querySelector('video');
+    d.querySelector('[data-x="fs"]').onclick=()=>{try{(v.requestFullscreen||v.webkitRequestFullscreen).call(v)}catch(e){}};
+    d.querySelector('[data-x="hide"]').onclick=()=>{hidden=true;d.hidden=true;bar()};
+    let dg=null;const hd=d.querySelector('header');
+    hd.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;const r=d.getBoundingClientRect();dg={dx:e.clientX-r.left,dy:e.clientY-r.top};hd.setPointerCapture(e.pointerId)});
+    hd.addEventListener('pointermove',e=>{if(!dg)return;d.style.left=Math.max(0,Math.min(innerWidth-120,e.clientX-dg.dx))+'px';d.style.top=Math.max(0,Math.min(innerHeight-60,e.clientY-dg.dy))+'px';d.style.right='auto'});
+    hd.addEventListener('pointerup',()=>{dg=null});
+    return v}
+  async function watch(of){
+    handled=of.t;const v=mkPanel(of.n);
+    const pc=new RTCPeerConnection(ICE);view=pc;
+    pc.ontrack=e=>{v.srcObject=e.streams[0]||new MediaStream([e.track]);const w=panel&&panel.querySelector('.wait');if(w)w.remove();v.play().catch(()=>{})};
+    pc.onconnectionstatechange=()=>{if(pc.connectionState==='failed'&&panel){const w=panel.querySelector('.wait')||panel.appendChild(Object.assign(document.createElement('div'),{className:'wait'}));w.textContent='Не вдалося з’єднатися напряму (мережа не пускає). Спробуйте демонстрацію в Zoom чи Meet.'}};
+    try{await pc.setRemoteDescription({type:'offer',sdp:of.sdp});const an=await pc.createAnswer();await pc.setLocalDescription(an);await gather(pc);
+      if(CO.R)await CO.R.child('rtc/answer').set({sdp:pc.localDescription.sdp,from:CO.me,for:of.t})}catch(e){}
+    bar()}
+  setInterval(()=>{
+    if(!CO.on||!CO.R){if(R0){try{R0.child('rtc').off()}catch(e){}R0=null}RTC={};stop(false);closeView();return}
+    if(R0!==CO.R){if(R0)try{R0.child('rtc').off()}catch(e){}stop(false);closeView();R0=CO.R;
+      R0.child('rtc').on('value',s=>{RTC=s.val()||{};const of=RTC.offer;
+        if(share&&RTC.answer&&RTC.answer.for===share.t&&!share.ans){share.ans=1;share.pc.setRemoteDescription({type:'answer',sdp:RTC.answer.sdp}).catch(()=>{})}
+        if(share&&(!of||of.from!==CO.me))stop(false);
+        if(of&&of.from!==CO.me&&of.t!==handled)watch(of);
+        if(!of&&(view||panel))closeView();
+        bar()})}
+  },700);
 })();
 }
 
