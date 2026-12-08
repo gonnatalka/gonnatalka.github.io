@@ -6798,7 +6798,7 @@ function pdfMount(w,hd,body,url){
   w._zoom=f=>{c.zoom=Math.max(.5,Math.min(4,Math.round((c.zoom||1)*f*100)/100));if(mode==='pdfjs'&&doc)build()};
   w._go=()=>{
     const n=Math.max(1,parseInt(inp.value,10)||1);c.page=n;inp.value=n;
-    if(mode==='pdfjs'&&sc&&holders.length){w._mute=Date.now()+700;const h=holders[Math.min(n,holders.length)-1];sc.scrollTop=h.offsetTop-8}
+    if(mode==='pdfjs'&&sc&&holders.length){w._mute=Date.now()+700;const h=holders[Math.min(n,holders.length)-1];sc.scrollTop=h.offsetTop-8;if(window.pdfGoHook)pdfGoHook(w)}
     else draw();
   };
   new ResizeObserver(()=>{
@@ -8772,7 +8772,7 @@ _ck();setInterval(_ck,1500);
    чужі зміни накладає на свою дошку, не чіпаючи того, що людина саме зараз малює чи пересуває. */
 {
 const LS={get(k){try{const v=JSON.parse(localStorage.getItem(k)||'null');return v==null&&k==='doshka.fb'?DEFDB:v}catch(e){return k==='doshka.fb'?DEFDB:null}},set(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const VER='2026-12-08m';
+const VER='2026-12-08n';
 /* налаштування Firebase для входу вчителя через Google (ключ не секретний) */
 const FBC={apiKey:'AIzaSyCqlsscahOHB7P-7Z1OUHpGceb_lem0HPg',authDomain:'doshka-gonnatalka.firebaseapp.com',projectId:'doshka-gonnatalka'};
 const DEFDB='doshka-gonnatalka-default-rtdb.europe-west1.firebasedatabase.app';
@@ -10502,17 +10502,18 @@ addEventListener('keydown',e=>{
 
 /* ---- підручник (PDF): прокрутка передається точно, щоб позначки на сторінці збігалися ---- */
 (function(){
-  let uT=0;
-  const user=e=>{if(e.target.closest&&e.target.closest('.pdfscroll'))uT=Date.now()};
-  ['wheel','pointerdown','touchstart','keydown'].forEach(ev=>document.addEventListener(ev,user,{capture:true,passive:true}));
+  /* будь-яка прокрутка підручника (пальцями, коліщатком поверх дошки з олівцем, кнопками сторінок),
+     крім тієї, яку щойно зробила сама синхронізація чи перше відкриття підручника, — це рух учителя/учня */
   document.addEventListener('scroll',e=>{const t=e.target;if(!(t&&t.classList&&t.classList.contains('pdfscroll')))return;
-    const w=t.closest('.win');if(!w)return;
-    if(Date.now()-uT<1500){w._psWant=null;const q=pdfPos(w);if(q)w._psLast=q;if(CO.on)flushSoon(150)}},true);
+    const w=t.closest('.win');if(!w)return;const now=Date.now();
+    if(now-(w._psSet||0)<600||now<(w._mute||0))return;
+    w._psWant=null;w._psLoc=now;const q=pdfPos(w);if(q)w._psLast=q;if(CO.on)flushSoon(150)},true);
+  window.pdfGoHook=w=>setTimeout(()=>{const q=pdfPos(w);if(q){w._psLast=q;w._psWant=null;w._psLoc=Date.now();if(CO.on)flushSoon(60)}},40);
   /* підручник щойно відкрився чи перемалювався — ставимо туди, де він у вчителя */
   setInterval(()=>{const p=pages[cur];if(!p)return;
     for(const w of p.wins){const W=w._psWant;if(!W)continue;
       if(Date.now()-W.t>20000){w._psWant=null;continue}
-      if(Date.now()-uT<1200)continue;
+      if(Date.now()-(w._psLoc||0)<1200)continue;
       const q=pdfPos(w);if(q&&(Math.abs(q.ps-W.ps)>.002||Math.abs(q.px-W.px)>.01))pdfSet(w,W.ps,W.px)}},300);
 })();
 
