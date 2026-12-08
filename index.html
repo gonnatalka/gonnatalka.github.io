@@ -769,6 +769,8 @@ body.zoom #colors .sw,body.zoom #mcolors .sw{width:19px;height:19px}
 #pgname .pgb span{flex:1}
 #pgname .pgb button{height:34px;padding:0 12px;border-radius:10px;border:1px solid var(--line,#d5dbe8);background:var(--bar,#fff);color:var(--ink);font:600 13px Onest,system-ui,sans-serif;cursor:pointer}
 #pgname .pgb button.primary{background:#2f5bd8;border-color:#2f5bd8;color:#fff}
+.coll-st .win.ctw{pointer-events:none!important}
+.coll-st .win.ctw header [data-a="cover"],.coll-st .win.ctw header [data-a="del"]{visibility:hidden}
 #colldlg .savb{padding:0;border:0;background:none;border-radius:50%;cursor:pointer;height:auto!important}
 #colldlg .savb .av{width:36px;height:36px;font-size:13px}
 #colldlg .savb .av.on{box-shadow:0 0 0 3px #7fd1a6}
@@ -8618,7 +8620,7 @@ _ck();setInterval(_ck,1500);
    чужі зміни накладає на свою дошку, не чіпаючи того, що людина саме зараз малює чи пересуває. */
 {
 const LS={get(k){try{const v=JSON.parse(localStorage.getItem(k)||'null');return v==null&&k==='doshka.fb'?DEFDB:v}catch(e){return k==='doshka.fb'?DEFDB:null}},set(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const VER='2026-12-07c';
+const VER='2026-12-07g';
 const DEFDB='doshka-gonnatalka-default-rtdb.europe-west1.firebasedatabase.app';
 const CO={on:false,role:'',room:'',host:'',name:'',me:'',db:null,R:null,known:{},infl:new Map(),blobs:new Map(),bget:new Map(),last:null,pend:false,base:0,users:{},conn:true,pg:'',msg:''};
 window.__CO=CO;CO.snap=()=>snapLocal();
@@ -8669,7 +8671,8 @@ function wrec(w){
     if(!w._cb||w._cb.src!==cs)w._cb={src:cs,key:hsh(cs)};
     need.push({key:w._cb.key,str:cs});cs=JSON.stringify({__b:w._cb.key,bs:cs.length});
   }
-  const r={k:d.kind,t:d.title==null?'':String(d.title),u:d.kind==='pdf'?null:(d.openUrl||null),c:cs,l:!!d.locked,cv:!!d.covered,a:!!d.all,
+  if(CO.role==='t'&&d.ct===undefined)d.ct=d.kind==='shade'||!!d.covered;
+  const r={ct:!!d.ct,k:d.kind,t:d.title==null?'':String(d.title),u:d.kind==='pdf'?null:(d.openUrl||null),c:cs,l:!!d.locked,cv:!!d.covered,a:!!d.all,
     x:num(w.style.left,w.offsetLeft),y:num(w.style.top,w.offsetTop),w:num(w.style.width,w.offsetWidth),h:num(w.style.height,w.offsetHeight)};
   if(d.kind==='pdf')r.pg=pg;
   if(soft)Object.assign(r,soft);
@@ -8804,7 +8807,12 @@ function flush(skip){
   clampUid();
   const L=snapLocal(),K=CO.known,up={};let n=0;
   for(const k in L)if(L[k]!==K[k]&&!(skip&&skip.has(k))){up['d/'+k]=L[k];n++}
-  for(const k in K)if(!(k in L)){up['d/'+k]=null;n++}
+  let keep=false;
+  for(const k in K)if(!(k in L)){
+    if(CO.role==='s'&&/^p\/[^/]+\/w\//.test(k)&&K[k].indexOf('"ct":true')===1&&('p/'+k.split('/')[1]+'/m') in L){keep=true;delete CO.known[k];continue}
+    up['d/'+k]=null;n++;
+  }
+  if(keep){CO.pend=true;flushSoon(300)}
   presence();syncFiles(L);syncSize(L);
   if(!n)return;
   CO.known=L;
@@ -8941,7 +8949,7 @@ function makeWin(p,wid,v){
     const was=RESTORING;RESTORING=true;
     try{
       const w=addWin(rr.k,content,rr.t,rr.u,(rr.w>=50&&rr.h>=40)?{x:rr.x,y:rr.y,w:rr.w,h:rr.h}:null,{pg:p,locked:rr.l,covered:rr.cv,all:rr.a,quiet:true});
-      if(w){w._cw=wid;orderWins(p)}
+      if(w){w._cw=wid;w._d.ct=!!rr.ct;orderWins(p);markCt()}
     }catch(e){console.error(e)}finally{RESTORING=was}
   };
   if(c&&c.__b){p._cwp.add(wid);getBlob(c.__b).then(s=>mk(JSON.parse(s))).catch(()=>p._cwp.delete(wid));return}
@@ -8967,6 +8975,7 @@ function applyWins(p,P,D,K){
     let r,m;try{r=JSON.parse(v);m=JSON.parse(wrec(w).json)}catch(e){continue}
     if(hk(m)!==hk(r)){dropWin(p,w);makeWin(p,id,v);continue}
     if(m.x!==r.x||m.y!==r.y||m.w!==r.w||m.h!==r.h)Object.assign(w.style,{left:r.x+'px',top:r.y+'px',width:r.w+'px',height:r.h+'px'});
+    if(!!w._d.ct!==!!r.ct)w._d.ct=!!r.ct;
     if(r.k==='s3d'&&w._s3&&w._d.content){
       const st=w._d.content;
       if(!!st.lab!==!!r.lb)try{w._s3.lab3()}catch(e){}
@@ -8976,12 +8985,14 @@ function applyWins(p,P,D,K){
     if(r.k==='pdf'&&r.pg&&m.pg!==r.pg&&w._d.content){w._d.content.page=r.pg;const i=w.querySelector('.pg');if(i)i.value=r.pg;if(w._go)try{w._go()}catch(e){}}
   }
   for(const w of [...p.wins])if(w._cw&&!((pre+w._cw) in D)&&((pre+w._cw) in K))dropWin(p,w);
-  orderWins(p);hint(p);
+  orderWins(p);hint(p);markCt();
 }
 
 /* ---------- сторінки: назви («ДЗ», дата…) і нові сторінки на початку ---------- */
 const newPage0=newPage,tabs0=tabs,lessonData0=lessonData,restore0=restore;
 const front=()=>LS.get('doshka.pgfront')!==false;
+/* номер сторінки: коли нові йдуть на початок, найновіша має найбільший номер (3, 2, 1) */
+const pnum=i=>front()?pages.length-i:i+1;
 function addPage(){
   newPage0();
   if(front()&&pages.length>1){const p=pages.pop();pages.unshift(p);go(0)}
@@ -8994,7 +9005,7 @@ function openName(i,btn){
   const p=pages[i];if(!p||document.body.classList.contains('coll-lock'))return;pgnP=p;
   const td=dstr(new Date());
   const chips=['ДЗ','Класна робота','Самостійна',td,'ДЗ '+td,'Теорія'];
-  pgn.innerHTML='<b>Назва сторінки '+(i+1)+'</b><input id="pgnin" maxlength="30" autocomplete="off" placeholder="Номер '+(i+1)+'" value="'+esc(p.name||'')+'">'+
+  pgn.innerHTML='<b>Назва сторінки '+pnum(i)+'</b><input id="pgnin" maxlength="30" autocomplete="off" placeholder="Номер '+pnum(i)+'" value="'+esc(p.name||'')+'">'+
     '<div class="pgc">'+chips.map(c=>'<button data-v="'+esc(c)+'">'+esc(c)+'</button>').join('')+'</div>'+
     '<label class="pgf"><input type="checkbox" id="pgnfr"'+(front()?' checked':'')+'> Нові сторінки додавати на початок</label>'+
     '<div class="pgb"><button data-a="clr" title="Прибрати назву, лишити номер">Без назви</button><span></span><button data-a="x">Скасувати</button><button data-a="ok" class="primary">Зберегти</button></div>';
@@ -9010,7 +9021,7 @@ pgn.addEventListener('click',e=>{
   else if(b.dataset.a==='clr')saveName('');
   else{pgn.hidden=true;pgnP=null}
 });
-pgn.addEventListener('change',e=>{if(e.target.id==='pgnfr')LS.set('doshka.pgfront',e.target.checked)});
+pgn.addEventListener('change',e=>{if(e.target.id==='pgnfr'){LS.set('doshka.pgfront',e.target.checked);tabs()}});
 pgn.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'){e.preventDefault();saveName($('#pgnin').value)}else if(e.key==='Escape'){pgn.hidden=true;pgnP=null}});
 document.addEventListener('pointerdown',e=>{if(!pgn.hidden&&!e.target.closest('#pgname,#tabs'))pgn.hidden=true},true);
 function tabsN(){
@@ -9018,8 +9029,9 @@ function tabsN(){
   const bs=[...document.querySelectorAll('#tabs button')];
   pages.forEach((p,i)=>{
     const b=bs[i];if(!b)return;
-    if(p.name){b.textContent=p.name;b.classList.add('nm')}
-    b.title='Сторінка '+(i+1)+(p.name?': '+p.name:'')+'. Двічі клацніть, щоб дати назву';
+    if(p.name){b.textContent=p.name;b.classList.add('nm')}else b.textContent=pnum(i);
+    b.setAttribute('aria-label','Сторінка '+pnum(i)+(p.name?': '+p.name:''));
+    b.title='Сторінка '+pnum(i)+(p.name?': '+p.name:'')+'. Двічі клацніть, щоб дати назву';
     b.dataset.pi=i;
   });
   const add=bs.find(b=>b.textContent==='+'&&!b.dataset.del);if(add){add.onclick=addPage;add.title=front()?'Нова сторінка (на початок)':'Нова сторінка'}
@@ -9078,6 +9090,19 @@ function overview(on){
   setTimeout(()=>{dispatchEvent(new Event('resize'));bar()},60);
 }
 const canOv=()=>CO.on&&CO.role==='s'&&(OV||(CO.vw&&Math.min(innerWidth,screen.width||innerWidth)<CO.vw-40));
+
+/* ---------- шторка вчителя: учень не може її прибрати ---------- */
+function markCt(){pages.forEach(p=>p.wins.forEach(w=>{const d=w._d;w.classList.toggle('ctw',!!(CO.on&&d&&d.ct&&(d.kind==='shade'||d.covered)))}))}
+document.addEventListener('click',e=>{
+  if(!CO.on||CO.role!=='t')return;
+  const b=e.target.closest&&e.target.closest('.win header [data-a="cover"], .win .shade');if(!b)return;
+  const w=b.closest('.win');
+  setTimeout(()=>{if(w&&w._d&&w._d.kind!=='shade')w._d.ct=!!w._d.covered;markCt();flushSoon(60)},0);
+},true);
+document.addEventListener('click',e=>{
+  if(!CO.on||CO.role!=='s')return;
+  const w=e.target.closest&&e.target.closest('.win.ctw');if(w){e.preventDefault();e.stopImmediatePropagation()}
+},true);
 
 /* ---------- «Назад» у спільній роботі скасовує лише своє ---------- */
 const undo0=undo;
@@ -9226,7 +9251,7 @@ function bar(){
       const seenN=new Set(),st=Object.entries(CO.users).filter(([id,u])=>id!==CO.me&&u&&u.r==='s'&&!seenN.has(u.n)&&seenN.add(u.n));
       const on=st.length>0,u=on&&st[0][1],i=u?idx(u.pg):-1;
       h+='<button class="cbd '+(on?'on':'off')+'" data-c="menu" aria-haspopup="menu" title="'+esc(CO.sname||'Учень')+(on?' зараз на дошці':' зараз не на дошці')+'. Натисніть, щоб перейти до іншого учня">'+ava(CO.room)+'<b>'+esc(CO.sname||'…')+'</b><i>▾</i></button>';
-      if(on&&i>=0&&i!==cur)h+='<button class="cpg" data-pg="'+esc(u.pg)+'" title="Перейти на сторінку учня">стор. '+(i+1)+'</button>';
+      if(on&&i>=0&&i!==cur)h+='<button class="cpg" data-pg="'+esc(u.pg)+'" title="Перейти на сторінку учня">'+esc(pages[i].name||('стор. '+pnum(i)))+'</button>';
       h+='<button class="ctl'+(CO.ctl.f?' act':'')+'" data-c="follow" aria-pressed="'+(CO.ctl.f?'true':'false')+'" title="'+(CO.ctl.f?'Учень іде за вами: бачить ту саму сторінку й те саме місце. Натисніть, щоб відпустити':'Привести учня до мене: він бачитиме ту саму сторінку й те саме місце, що й ви')+'">'+IC.follow+'</button>';
       h+='<button class="ctl'+(CO.ctl.l?' act lock':'')+'" data-c="lock" aria-pressed="'+(CO.ctl.l?'true':'false')+'" title="'+(CO.ctl.l?'Учень зараз лише дивиться. Натисніть, щоб він знову міг писати':'Лише перегляд для учня: поки ви пояснюєте, він нічого не змінює')+'">'+(CO.ctl.l?IC.lock:IC.unlock)+'</button>';
     }else{
@@ -9236,7 +9261,7 @@ function bar(){
   }else if(CO.on){
     const t=Object.entries(CO.users).find(([id,u])=>id!==CO.me&&u&&u.r==='t'),u=t&&t[1],i=u?idx(u.pg):-1;
     h+='<button class="cbd '+(u?'on':'off')+'" data-c="me" title="'+(u?esc(u.n||'Учитель')+' зараз на дошці':'Учителя зараз немає на дошці')+'"><span class="sd'+(u?'':' off')+'"></span><b>'+esc(u?(u.n||'Учитель'):'Учителя немає')+'</b></button>';
-    if(u&&i>=0&&i!==cur&&!CO.ctl.f)h+='<button class="cpg" data-pg="'+esc(u.pg)+'" title="Перейти на сторінку вчителя">стор. '+(i+1)+'</button>';
+    if(u&&i>=0&&i!==cur&&!CO.ctl.f)h+='<button class="cpg" data-pg="'+esc(u.pg)+'" title="Перейти на сторінку вчителя">'+esc(pages[i].name||('стор. '+pnum(i)))+'</button>';
     if(u&&CO.ctl.l)h+='<span class="cst lock">'+IC.lock+'Учитель пояснює</span>';
     else if(u&&CO.ctl.f)h+='<span class="cst">'+IC.follow+'Ти бачиш те саме, що вчитель</span>';
     if(canOv())h+='<button class="ctl ov'+(OV?' act':'')+'" data-c="ov" title="'+(OV?'Повернути звичайний розмір':'Показати всю дошку вчителя на моєму екрані')+'">'+IC.zoom+(OV?'Звичайний розмір':'Уся дошка')+'</button>';
