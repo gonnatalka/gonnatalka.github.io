@@ -770,6 +770,7 @@ body.zoom #colors .sw,body.zoom #mcolors .sw{width:19px;height:19px}
 #pgname .pgb button{height:34px;padding:0 12px;border-radius:10px;border:1px solid var(--line,#d5dbe8);background:var(--bar,#fff);color:var(--ink);font:600 13px Onest,system-ui,sans-serif;cursor:pointer}
 #pgname .pgb button.primary{background:#2f5bd8;border-color:#2f5bd8;color:#fff}
 .coll-st .win.ctw{pointer-events:none!important}
+.coll-st .win.tww header :is([data-a="del"],[data-a="dup"],[data-a="edit"],[data-a="lock"],[data-a="cover"],[data-a="up"],[data-a="down"],[data-a="all"],[data-a="board"],[data-a="open"]){display:none!important}
 .coll-st .win.ctw header [data-a="cover"],.coll-st .win.ctw header [data-a="del"]{visibility:hidden}
 #colldlg .cacc{display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font-size:12px;color:var(--mute)}
 #colldlg .cacc .clink{font-size:12px;height:auto;padding:2px 4px}
@@ -913,6 +914,11 @@ body.zoom #colors .sw,body.zoom #mcolors .sw{width:19px;height:19px}
 #tmbtn .tmb{position:absolute;left:50%;bottom:-7px;translate:-50% 0;font:700 9px/1 Onest,system-ui,sans-serif;font-style:normal;background:var(--accent,#3d5bd9);color:#fff;padding:2px 4px;border-radius:6px;white-space:nowrap;pointer-events:none}
 #tmbtn .tmb[hidden]{display:none}
 body.tmstu #tmbtn{display:none}
+#dropov{position:fixed;inset:0;z-index:2000020;background:rgba(61,91,217,.08);border:3px dashed rgba(61,91,217,.65);border-radius:14px;margin:8px;display:grid;place-items:center;pointer-events:none}
+#dropov[hidden]{display:none}
+#dropov div{display:flex;flex-direction:column;align-items:center;gap:6px;padding:20px 28px;border-radius:16px;background:#fff;box-shadow:0 10px 30px rgba(20,30,60,.18);color:#1d2a4a}
+#dropov svg{width:40px;height:40px;fill:none;stroke:#c2386f;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#dropov b{font:700 16px Onest,system-ui,sans-serif}#dropov small{font:500 12px Onest,system-ui,sans-serif;color:#667}
 #imgbtn::before{content:none!important;display:none!important}
 #imgbtn{color:#c2386f;display:inline-grid;place-items:center}
 #imgbtn svg{display:block}
@@ -8741,7 +8747,7 @@ _ck();setInterval(_ck,1500);
    чужі зміни накладає на свою дошку, не чіпаючи того, що людина саме зараз малює чи пересуває. */
 {
 const LS={get(k){try{const v=JSON.parse(localStorage.getItem(k)||'null');return v==null&&k==='doshka.fb'?DEFDB:v}catch(e){return k==='doshka.fb'?DEFDB:null}},set(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const VER='2026-12-08g';
+const VER='2026-12-08h';
 /* налаштування Firebase для входу вчителя через Google (ключ не секретний) */
 const FBC={apiKey:'AIzaSyCqlsscahOHB7P-7Z1OUHpGceb_lem0HPg',authDomain:'doshka-gonnatalka.firebaseapp.com',projectId:'doshka-gonnatalka'};
 const DEFDB='doshka-gonnatalka-default-rtdb.europe-west1.firebasedatabase.app';
@@ -8799,7 +8805,8 @@ function wrec(w){
     need.push({key:w._cb.key,str:cs});cs=JSON.stringify({__b:w._cb.key,bs:cs.length});
   }
   if(CO.role==='t'&&d.ct===undefined)d.ct=d.kind==='shade'||!!d.covered;
-  const r={ct:!!d.ct,k:d.kind,t:d.title==null?'':String(d.title),u:d.kind==='pdf'?null:(d.openUrl||null),c:cs,l:!!d.locked,cv:!!d.covered,a:!!d.all,
+  if(CO.role==='t'&&d.tw===undefined)d.tw=1;
+  const r={ct:!!d.ct,tw:d.tw?1:0,k:d.kind,t:d.title==null?'':String(d.title),u:d.kind==='pdf'?null:(d.openUrl||null),c:cs,l:!!d.locked,cv:!!d.covered,a:!!d.all,
     x:num(w.style.left,w.offsetLeft),y:num(w.style.top,w.offsetTop),w:num(w.style.width,w.offsetWidth),h:num(w.style.height,w.offsetHeight)};
   if(d.kind==='pdf')r.pg=pg;
   if(soft)Object.assign(r,soft);
@@ -9078,7 +9085,7 @@ function makeWin(p,wid,v){
     const was=RESTORING;RESTORING=true;
     try{
       const w=addWin(rr.k,content,rr.t,rr.u,(rr.w>=50&&rr.h>=40)?{x:rr.x,y:rr.y,w:rr.w,h:rr.h}:null,{pg:p,locked:rr.l,covered:rr.cv,all:rr.a,quiet:true});
-      if(w){w._cw=wid;w._d.ct=!!rr.ct;orderWins(p);markCt()}
+      if(w){w._cw=wid;w._d.ct=!!rr.ct;if(rr.tw!==undefined)w._d.tw=rr.tw?1:0;else if(CO.role!=='t')w._d.tw=0;orderWins(p);markCt()}
     }catch(e){console.error(e)}finally{RESTORING=was}
   };
   if(c&&c.__b){p._cwp.add(wid);getBlob(c.__b).then(s=>mk(JSON.parse(s))).catch(()=>p._cwp.delete(wid));return}
@@ -9105,6 +9112,7 @@ function applyWins(p,P,D,K){
     if(hk(m)!==hk(r)){dropWin(p,w);makeWin(p,id,v);continue}
     if(m.x!==r.x||m.y!==r.y||m.w!==r.w||m.h!==r.h)Object.assign(w.style,{left:r.x+'px',top:r.y+'px',width:r.w+'px',height:r.h+'px'});
     if(!!w._d.ct!==!!r.ct)w._d.ct=!!r.ct;
+    if(r.tw!==undefined&&!!w._d.tw!==!!r.tw){w._d.tw=r.tw?1:0;markCt()}
     if(r.k==='s3d'&&w._s3&&w._d.content){
       const st=w._d.content;
       if(!!st.lab!==!!r.lb)try{w._s3.lab3()}catch(e){}
@@ -9413,7 +9421,10 @@ function overview(on){
 const canOv=()=>CO.on&&CO.role==='s'&&(OV||(CO.vw&&Math.min(innerWidth,screen.width||innerWidth)<CO.vw-40));
 
 /* ---------- шторка вчителя: учень не може її прибрати ---------- */
-function markCt(){pages.forEach(p=>p.wins.forEach(w=>{const d=w._d;w.classList.toggle('ctw',!!(CO.on&&d&&d.ct&&(d.kind==='shade'||d.covered)))}))}
+function markCt(){pages.forEach(p=>p.wins.forEach(w=>{const d=w._d;w.classList.toggle('ctw',!!(CO.on&&d&&d.ct&&(d.kind==='shade'||d.covered)));w.classList.toggle('tww',!!(CO.on&&CO.role==='s'&&d&&d.tw))}))}
+/* вікна, які вставив учитель: учень користується й пересуває, але не видаляє, не копіює й не змінює */
+{const rw0=removeWins;removeWins=function(p,list){if(CO.on&&CO.role==='s'&&Array.isArray(list)){const keep=list.filter(w=>w&&w._d&&w._d.tw);if(keep.length){list=list.filter(w=>!keep.includes(w));arguments[1]=list;if(!list.length){try{toast('Це вікно вставив учитель — прибрати його може тільки він.',3000)}catch(e){}return Promise.resolve()}}}return rw0.apply(this,arguments)}}
+document.addEventListener('click',e=>{if(!CO.on||CO.role!=='s')return;const b=e.target.closest&&e.target.closest('.win.tww header [data-a]');if(b&&/^(del|dup|edit|lock|cover|up|down|all|board|open)$/.test(b.dataset.a)){e.preventDefault();e.stopImmediatePropagation()}},true);
 document.addEventListener('click',e=>{
   if(!CO.on||CO.role!=='t')return;
   const b=e.target.closest&&e.target.closest('.win header [data-a="cover"], .win .shade');if(!b)return;
@@ -10355,6 +10366,56 @@ window.pgLines=function(c,p,sw,OH,y0){if(!p||p.pt!=='lines'||p.bg==='grid')retur
   let lp=0;b.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'){clearTimeout(lp);lp=setTimeout(()=>{lp=-1;showMenu()},700)}});
   b.addEventListener('pointerup',()=>{clearTimeout(lp)});
   setInterval(()=>{const on=!!winOf(pages[cur]);b.classList.toggle('on',on)},700);
+})();
+
+/* ---- Esc: будь-який інструмент → стрілочка (вибір) ---- */
+addEventListener('keydown',e=>{
+  if(e.key!=='Escape'||e.repeat)return;
+  const a=document.activeElement;if(a&&(/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)||a.isContentEditable))return;
+  setTimeout(()=>{try{if(tool!=='move'){pick('move');const q=document.getElementById('tpop');if(q)q.hidden=true}}catch(x){}},0);
+});
+
+/* ---- перетягнути зображення (скріншот) чи PDF просто на дошку; великі знімки зменшуються ---- */
+(function(){
+  const MAXS=1800;
+  const shrink=f=>new Promise(ok=>{
+    const rd=new FileReader();rd.onload=()=>{const url=rd.result,im=new Image();
+      im.onload=()=>{const k=Math.min(1,MAXS/Math.max(im.naturalWidth,im.naturalHeight));
+        if(k>=1||/gif|svg/i.test(f.type)){ok({url,w:im.naturalWidth,h:im.naturalHeight});return}
+        const c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);
+        const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(im,0,0,c.width,c.height);
+        const jp=/jpe?g/i.test(f.type);ok({url:c.toDataURL(jp?'image/jpeg':'image/png',.9),w:c.width,h:c.height})};
+      im.onerror=()=>ok({url,w:0,h:0});im.src=url};
+    rd.readAsDataURL(f)});
+  /* вставка з буфера (Cmd+V) і кнопка — теж зі зменшенням */
+  readImg=function(f){if(!f)return;shrink(f).then(o=>addWin('img',o.url,'Зображення'))};
+  const ov=document.createElement('div');ov.id='dropov';ov.hidden=true;ov.innerHTML='<div><svg viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="15" rx="3"/><circle cx="8.6" cy="9.6" r="1.7"/><path d="M3.6 17.2l5-4.6 3.4 3 3.2-3.4 5.3 5.6"/></svg><b>Відпустіть, щоб додати на дошку</b><small>зображення або PDF</small></div>';
+  document.body.append(ov);
+  let dc=0;
+  const hasFiles=e=>{const t=e.dataTransfer&&e.dataTransfer.types;return !!t&&[...t].includes('Files')};
+  addEventListener('dragenter',e=>{if(!hasFiles(e))return;dc++;ov.hidden=false});
+  addEventListener('dragleave',e=>{if(!hasFiles(e))return;dc=Math.max(0,dc-1);if(!dc)ov.hidden=true});
+  addEventListener('dragover',e=>{if(!hasFiles(e))return;e.preventDefault();e.dataTransfer.dropEffect='copy'});
+  addEventListener('drop',async e=>{
+    if(!hasFiles(e))return;e.preventDefault();dc=0;ov.hidden=true;
+    if(document.body.classList.contains('coll-lock'))return;
+    const p=pages[cur];if(!p)return;
+    const files=[...e.dataTransfer.files];let k=0;
+    for(const f of files){
+      const r=p.el.getBoundingClientRect(),px=e.clientX-r.left+p.el.scrollLeft+k*28,py=e.clientY-r.top+p.el.scrollTop+k*28;k++;
+      if(/^image\//.test(f.type)){
+        const o=await shrink(f);
+        const sw=stage.clientWidth,sh=stage.clientHeight,rat=o.w&&o.h?o.h/o.w:.75;
+        let ww=Math.min(o.w||520,sw*.7);if(ww*rat>sh*.75)ww=sh*.75/rat;ww=Math.max(200,Math.round(ww));
+        const hh=Math.max(140,Math.round(ww*rat+34));
+        const x=Math.round(Math.max(p.el.scrollLeft+4,Math.min(px-ww/2,p.el.scrollLeft+sw-ww-4))),y=Math.round(Math.max(p.el.scrollTop+4,py-hh/2));
+        addWin('img',o.url,'Зображення',null,{x,y,w:ww,h:hh});
+      }else if(/pdf$/i.test(f.type)||/\.pdf$/i.test(f.name)){
+        const name=f.name.replace(/\.pdf$/i,'');addWin('pdf',{name,page:1},name,null,null,{url:URL.createObjectURL(f)});
+      }else{try{toast('Перетягувати можна зображення або PDF.',2500)}catch(x){}}
+    }
+    if(CO.on)flushSoon(80);
+  });
 })();
 }
 
