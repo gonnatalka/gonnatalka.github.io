@@ -771,6 +771,9 @@ body.zoom #colors .sw,body.zoom #mcolors .sw{width:19px;height:19px}
 #pgname .pgb button.primary{background:#2f5bd8;border-color:#2f5bd8;color:#fff}
 .coll-st .win.ctw{pointer-events:none!important}
 .coll-st .win.ctw header [data-a="cover"],.coll-st .win.ctw header [data-a="del"]{visibility:hidden}
+#colldlg .cacc{display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font-size:12px;color:var(--mute)}
+#colldlg .cacc .clink{font-size:12px;height:auto;padding:2px 4px}
+#colldlg #crules{width:100%;min-height:210px;box-sizing:border-box;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:12px/1.45 ui-monospace,Menlo,monospace;resize:vertical;-webkit-user-select:text;user-select:text}
 #colldlg .savb{padding:0;border:0;background:none;border-radius:50%;cursor:pointer;height:auto!important}
 #colldlg .savb .av{width:36px;height:36px;font-size:13px}
 #colldlg .savb .av.on{box-shadow:0 0 0 3px #7fd1a6}
@@ -8621,6 +8624,8 @@ _ck();setInterval(_ck,1500);
 {
 const LS={get(k){try{const v=JSON.parse(localStorage.getItem(k)||'null');return v==null&&k==='doshka.fb'?DEFDB:v}catch(e){return k==='doshka.fb'?DEFDB:null}},set(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const VER='2026-12-07g';
+/* налаштування Firebase для входу вчителя через Google (ключ не секретний) */
+const FBC={apiKey:'AIzaSyCqlsscahOHB7P-7Z1OUHpGceb_lem0HPg',authDomain:'doshka-gonnatalka.firebaseapp.com',projectId:'doshka-gonnatalka'};
 const DEFDB='doshka-gonnatalka-default-rtdb.europe-west1.firebasedatabase.app';
 const CO={on:false,role:'',room:'',host:'',name:'',me:'',db:null,R:null,known:{},infl:new Map(),blobs:new Map(),bget:new Map(),last:null,pend:false,base:0,users:{},conn:true,pg:'',msg:''};
 window.__CO=CO;CO.snap=()=>snapLocal();
@@ -8632,17 +8637,21 @@ const CH=512*1024,MAXB=30*1024*1024;
 
 /* ---------- Firebase ---------- */
 let FBP=null;
+/* учневі вхід не потрібен: модуль входу вантажиться лише на пристрої вчителя */
+const PURE_ST=(()=>{try{return !!new URLSearchParams(location.search).get('r')&&!localStorage.getItem('doshka.tk')}catch(e){return false}})();
+const AUTH=!!FBC.apiKey&&!PURE_ST;
 function loadFb(){
-  if(window.firebase&&window.firebase.database)return Promise.resolve(window.firebase);
+  if(window.firebase&&window.firebase.database&&(!AUTH||window.firebase.auth))return Promise.resolve(window.firebase);
   return FBP||(FBP=new Promise((ok,no)=>{
     const b='https://www.gstatic.com/firebasejs/10.14.1/';
-    const add=(f,next)=>{const s=document.createElement('script');s.src=b+f;s.onload=next;s.onerror=()=>{FBP=null;no(new Error('net'))};document.head.append(s)};
-    add('firebase-app-compat.js',()=>add('firebase-database-compat.js',()=>ok(window.firebase)));
+    const add=(f,next)=>{if(f==='firebase-app-compat.js'&&window.firebase){next();return}const s=document.createElement('script');s.src=b+f;s.onload=next;s.onerror=()=>{FBP=null;no(new Error('net'))};document.head.append(s)};
+    add('firebase-app-compat.js',()=>add('firebase-database-compat.js',()=>AUTH?add('firebase-auth-compat.js',()=>ok(window.firebase)):ok(window.firebase)));
   }));
 }
 async function connect(host){
   const fb=await loadFb(),nm='doshka-'+host;
-  const app=fb.apps.find(a=>a.name===nm)||fb.initializeApp({databaseURL:'https://'+host},nm);
+  const cfg=host===DEFDB&&FBC.apiKey?{...FBC,databaseURL:'https://'+host}:{databaseURL:'https://'+host};
+  const app=fb.apps.find(a=>a.name===nm)||fb.initializeApp(cfg,nm);
   return app.database();
 }
 const TS=()=>window.firebase.database.ServerValue.TIMESTAMP;
@@ -9180,6 +9189,41 @@ const PAGE0=JSON.stringify({bg:'yellow',gs:24,ext:0,step:0,inst:[]});
 let DBC=null;
 async function dbc(){const h=LS.get('doshka.fb');if(!h)throw new Error('nohost');if(!DBC||DBC.h!==h)DBC={h,db:await connect(h)};return DBC.db}
 function tkey(){let k=LS.get('doshka.tk');if(!k){k=rid(16);LS.set('doshka.tk',k)}return k}
+/* ---------- вхід учителя через Google ---------- */
+const authOn=()=>AUTH&&LS.get('doshka.fb')===DEFDB;
+async function auth(){const db=await dbc();return db.app&&db.app.auth?db.app.auth():null}
+async function whoami(){
+  const a=await auth();if(!a)return null;
+  if(a.currentUser)return a.currentUser;
+  return new Promise(ok=>{const un=a.onAuthStateChanged(u=>{un();ok(u)})});
+}
+async function signIn(){
+  const a=await auth(),pr=new window.firebase.auth.GoogleAuthProvider();
+  try{pr.setCustomParameters({prompt:'select_account'})}catch(e){}
+  try{await a.signInWithPopup(pr)}
+  catch(e){if(/popup-blocked|operation-not-supported|popup-closed-by-browser/.test(String(e&&e.code)))await a.signInWithRedirect(pr);else throw e}
+  await syncTk();
+}
+/* код учителя зберігається в базі під вашим акаунтом: на будь-якому пристрої після входу той самий список учнів */
+async function syncTk(){
+  try{
+    const u=await whoami();if(!u)return;
+    const db=await dbc(),r=db.ref('teachers/'+u.uid+'/tk'),v=(await r.once('value')).val();
+    if(v&&v!==LS.get('doshka.tk')){LS.set('doshka.tk',v);resetWatch()}
+    else if(!v)await r.set(tkey());
+  }catch(e){}
+}
+function resetWatch(){
+  try{if(SL.db){SL.db.ref('rooms/'+(SW_TK||'')+'/list').off();for(const r of Object.keys(SL.w))SL.db.ref('rooms/'+r+'/u').off()}}catch(e){}
+  SW=null;SL.list={};SL.on={};SL.w={};SL.sz={};SL.ready=false;
+}
+function rulesText(email){
+  const e=String(email||'').replace(/['"\\]/g,'');
+  return JSON.stringify({rules:{
+    teachers:{'$uid':{'.read':'auth != null && auth.uid === $uid','.write':'auth != null && auth.uid === $uid'}},
+    rooms:{'$room':{'.read':true,'.write':"(auth != null && auth.token.email === '"+e+"' && auth.token.email_verified === true) || ($room.beginsWith('f') ? newData.exists() : (data.exists() && newData.exists()))"}}
+  }},null,2);
+}
 async function joinRoom(room,host,role,name){
   say('Під’єднуюся…');
   try{
@@ -9339,14 +9383,15 @@ stage.addEventListener('pointermove',e=>{
 stage.addEventListener('pointerleave',()=>{curLast=null;if(CO.on&&CO.R)CO.R.child('cur/'+CO.me).remove().catch(()=>{})});
 
 /* ---------- учні вчителя: хто зараз на дошці (вчитель бачить завжди) ---------- */
-let SW=null;
+let SW=null,SW_TK='';
 function watchStudents(){
   if(SW)return SW;
   if(!LS.get('doshka.tk'))return Promise.resolve();
   SW=(async()=>{
     const db=await dbc();SL.db=db;
     await new Promise(ok=>{
-      db.ref('rooms/'+tkey()+'/list').on('value',s=>{
+      SW_TK=tkey();
+      db.ref('rooms/'+SW_TK+'/list').on('value',s=>{
         SL.list=s.val()||{};
         for(const r of Object.keys(SL.w))if(!SL.list[r]){db.ref('rooms/'+r+'/u').off();delete SL.w[r];delete SL.on[r]}
         for(const r of Object.keys(SL.list))if(!SL.w[r]){
@@ -9389,6 +9434,11 @@ async function dropFile(db,k){
 function unwatch(){SL.refs.forEach(([r,f])=>{try{r.off('value',f)}catch(e){}});SL.refs=[]}
 async function showList(note){
   if(!LS.get('doshka.fb'))return showDlg('setup');
+  if(authOn()){
+    let u=null;try{u=await whoami()}catch(e){}
+    if(!u)return showDlg('signin',note);
+    if(!SL.tkSynced){SL.tkSynced=true;await syncTk()}
+  }
   menu(true);showDlg('list',note);tkey();tplNote('');loadTplInfo();
   try{
     await watchStudents();
@@ -9540,7 +9590,18 @@ function showDlg(st,note){
       '<label class="clab ctn">Ваше ім’я для учнів (так підписана ваша стрілочка)<input id="ctname" type="text" autocomplete="off" maxlength="40" value="'+esc(LS.get('doshka.tname')||'Вчитель')+'"></label>'+
       '<div class="sadd"><input id="snew" type="text" autocomplete="off" maxlength="40" placeholder="Ім’я нового учня"><button class="primary" data-c="add">Додати</button></div>'+
       '<div class="stpl"></div>'+
-      '<div class="row"><button data-c="setup" class="clink">Налаштування</button><span class="sp"></span><button data-c="close">Закрити</button></div>';
+      '<div class="row"><button data-c="setup" class="clink">Налаштування</button>'+(authOn()?'<span class="cacc" id="cacc"></span>':'')+'<span class="sp"></span><button data-c="close">Закрити</button></div>';
+  }else if(st==='signin'){
+    h='<h2>Увійдіть як учитель</h2>'+nt+
+      '<p>Список учнів і їхні дошки відкриваються лише після входу через ваш Google-акаунт. На цьому пристрої це потрібно зробити один раз.</p>'+
+      '<div class="row"><span class="sp"></span><button data-c="close">Скасувати</button><button class="primary" data-c="signin">Увійти через Google</button></div>';
+  }else if(st==='rules'){
+    h='<h2>Правила захисту бази</h2>'+
+      '<p>З ними створювати дошки й учнів зможете лише ви. Учні, як і раніше, заходять за своїми посиланнями без реєстрації.</p>'+
+      '<p class="csm">Firebase → «База даних реального часу» → вкладка «Правила» → видаліть увесь текст → вставте цей → «Опублікувати».</p>'+
+      '<textarea id="crules" readonly spellcheck="false">'+esc(rulesText(note))+'</textarea>'+
+      '<p class="cnote" id="crcop" hidden>Скопійовано.</p>'+
+      '<div class="row"><span class="sp"></span><button data-c="close">Закрити</button><button class="primary" data-c="copyrules">Копіювати правила</button></div>';
   }else if(st==='student'){
     h='<h2>'+(CO.name?'Привіт, '+esc(CO.name)+'! ':'')+'Це твоя дошка</h2><p>Учитель бачить усе, що ти пишеш і малюєш, а ти бачиш його записи. Дошка зберігається: наступного разу відкрий те саме посилання.</p>'+
       '<div class="row"><span class="sp"></span><button class="primary" data-c="close">Добре</button></div>';
@@ -9554,6 +9615,7 @@ function showDlg(st,note){
   dlg.innerHTML=h;dlg.dataset.st=st;
   if(!dlg.open)try{dlg.showModal()}catch(e){dlg.setAttribute('open','')}
   if(st==='setup'){const f=$('#cfb');setTimeout(()=>f.focus(),30)}
+  if(st==='list'&&authOn())whoami().then(u=>{const c=$('#cacc');if(c&&u)c.innerHTML='<span>'+esc(u.email||'')+'</span><button data-c="rules" class="clink">Правила захисту</button><button data-c="signout" class="clink">Вийти</button>'}).catch(()=>{});
 }
 dlg.addEventListener('close',()=>{SL.open=''});
 dlg.addEventListener('change',e=>{
@@ -9584,6 +9646,10 @@ dlg.addEventListener('click',async e=>{
   }else if(c==='add')addStudent();
   else if(c==='ava'&&r)pickAva(r);
   else if(c==='tpl')saveTpl();
+  else if(c==='signin'){b.disabled=true;try{await signIn();showList()}catch(x){b.disabled=false;showDlg('signin',/unauthorized-domain/.test(String(x&&x.code))?'Сайт ще не доданий у «Авторизовані домени» Firebase.':/api-key|invalid-api/.test(String(x&&x.code))?'Firebase не приймає ключ дошки. Напишіть про це Claude.':/popup-closed|cancelled-popup/.test(String(x&&x.code))?'Віконце входу закрилося. Спробуйте ще раз.':'Не вдалося увійти ('+String(x&&x.code||'помилка')+'). Спробуйте ще раз.')}}
+  else if(c==='signout'){try{if(CO.on&&CO.role==='t')backToOwn();await (await auth()).signOut()}catch(x){}SL.tkSynced=false;dlg.close()}
+  else if(c==='rules'){const u=await whoami();showDlg('rules',u&&u.email)}
+  else if(c==='copyrules'){const t=$('#crules');let ok=false;try{await navigator.clipboard.writeText(t.value);ok=true}catch(x){t.select();try{ok=document.execCommand('copy')}catch(y){}}const m=$('#crcop');m.hidden=false;m.textContent=ok?'Скопійовано. Тепер вставте у Firebase.':'Виділено: натисніть Cmd+C.'}
   else if(c==='tpldel')dropTpl();
   else if(c==='open'&&r){const s=SL.list[r];dlg.close();openStudent(r,s&&s.n||'')}
   else if(c==='lnk'&&r){SL.open=SL.open===r?'':r;renderList();if(SL.open)copyLink(r)}
@@ -9602,7 +9668,7 @@ btn.onclick=()=>{
   if(CO.on&&CO.role==='s'){showDlg('student');return}
   if(!LS.get('doshka.fb'))showDlg('setup');else showList();
 };
-watchStudents();
+if(!authOn())watchStudents();else if(LS.get('doshka.tk'))whoami().then(u=>{if(u)watchStudents()}).catch(()=>{});
 /* відкрили посилання учня */
 if(QR&&QH){
   const s=LS.get('doshka.coll');
