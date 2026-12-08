@@ -933,6 +933,20 @@ body.zoom #colors .sw,body.zoom #mcolors .sw{width:19px;height:19px}
 #tmbtn .tmb{position:absolute;left:50%;bottom:-7px;translate:-50% 0;font:700 9px/1 Onest,system-ui,sans-serif;font-style:normal;background:var(--accent,#3d5bd9);color:#fff;padding:2px 4px;border-radius:6px;white-space:nowrap;pointer-events:none}
 #tmbtn .tmb[hidden]{display:none}
 body.tmstu #tmbtn{display:none}
+#trnbtn{color:#7a4fd6;background:rgba(122,79,214,.12);border-color:transparent}
+.coll-st #trnbtn{display:none!important}
+#trnmenu{position:fixed;z-index:2000010;width:320px;max-height:min(70vh,560px);display:flex;flex-direction:column;padding:10px;border-radius:14px;background:#fff;border:1px solid #d6dbe6;box-shadow:0 10px 30px rgba(20,30,60,.18);font-family:Onest,system-ui,sans-serif;color:#1d2a4a}
+#trnmenu[hidden]{display:none}
+#trnmenu .trh{display:flex;align-items:baseline;gap:8px;margin:0 2px 8px}#trnmenu .trh b{font-size:14px}
+#trnmenu .trd{font-size:12px;color:#667;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#trnmenu .trp{font-size:13px;color:#4a5468;margin:4px 2px 10px;line-height:1.4}
+#trnmenu .trbig{width:100%;height:38px;background:#7a4fd6;color:#fff;border-color:transparent;font-weight:700;border-radius:10px}
+#trnmenu .trq{height:34px;margin-bottom:8px;padding:0 10px;border:1px solid #d6dbe6;border-radius:9px;font-size:14px}
+#trnmenu .trl{overflow:auto;display:flex;flex-direction:column;gap:2px;min-height:0}
+#trnmenu .tri{display:block;width:100%;height:auto;min-height:34px;padding:7px 10px;border:0;background:none;border-radius:8px;text-align:left;font-size:13.5px;line-height:1.3;color:#1d2a4a;cursor:pointer}
+#trnmenu .tri:hover{background:#f1edfb}
+#trnmenu .trf{display:flex;justify-content:space-between;margin-top:8px;padding-top:8px;border-top:1px solid #eef0f4}
+#trnmenu .trlink{height:auto;padding:4px 6px;border:0;background:none;color:#7a4fd6;font-size:12.5px;font-weight:600;cursor:pointer}
 .cscrb{height:30px;padding:0 10px;border-radius:999px;font:600 12px Onest,system-ui,sans-serif;white-space:nowrap}
 .cscrb.go{background:#1f9d6b;color:#fff;border-color:transparent}
 .cscrb.stop{background:#d93a2f;color:#fff;border-color:transparent}
@@ -8786,7 +8800,7 @@ _ck();setInterval(_ck,1500);
    чужі зміни накладає на свою дошку, не чіпаючи того, що людина саме зараз малює чи пересуває. */
 {
 const LS={get(k){try{const v=JSON.parse(localStorage.getItem(k)||'null');return v==null&&k==='doshka.fb'?DEFDB:v}catch(e){return k==='doshka.fb'?DEFDB:null}},set(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const VER='2026-12-08v';
+const VER='2026-12-08w';
 /* налаштування Firebase для входу вчителя через Google (ключ не секретний) */
 const FBC={apiKey:'AIzaSyCqlsscahOHB7P-7Z1OUHpGceb_lem0HPg',authDomain:'doshka-gonnatalka.firebaseapp.com',projectId:'doshka-gonnatalka'};
 const DEFDB='doshka-gonnatalka-default-rtdb.europe-west1.firebasedatabase.app';
@@ -10414,7 +10428,7 @@ window.pgLines=function(c,p,sw,OH,y0){if(!p||p.pt!=='lines'||p.bg==='grid')retur
 
 /* ---- випадні меню самі ховаються, якщо ними не користуються (як віконця інструментів) ---- */
 (function(){
-  const IDS=['instgrp','figmenu','mkmenu','grmenu','cnmenu','bgmenu','savemenu','ggbmenu','tmpop','nmtmenu'];
+  const IDS=['instgrp','figmenu','mkmenu','grmenu','cnmenu','bgmenu','savemenu','ggbmenu','tmpop','nmtmenu','trnmenu'];
   const arm=el=>{
     if(!el||el._ah)return;el._ah=1;let T=0,inside=false;
     const later=ms=>{clearTimeout(T);T=setTimeout(function f(){if(el.hidden)return;
@@ -10728,6 +10742,52 @@ addEventListener('keydown',e=>{
 })();
 
 
+
+/* ---- папка з тренажерами: учитель вставляє найсвіжішу версію файлу одним клацанням ---- */
+(function(){
+  if(!window.showDirectoryPicker)return;
+  const eb=$('#embed');if(!eb)return;
+  let DIR=null,files=[],q='';
+  const b=document.createElement('button');b.id='trnbtn';b.className='wide';b.setAttribute('aria-label','Тренажери');
+  b.title='Тренажери з вашої папки: вставити найсвіжішу версію одним клацанням';
+  b.innerHTML='<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 7.5a2 2 0 0 1 2-2h4l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/><path d="M10.5 11.2v4.6l3.9-2.3z" fill="currentColor"/></svg>';
+  eb.after(b);
+  const m=document.createElement('div');m.id='trnmenu';m.hidden=true;document.body.append(m);
+  const perm=async(ask)=>{if(!DIR)return false;try{const o={mode:'read'};if(await DIR.queryPermission(o)==='granted')return true;if(ask)return (await DIR.requestPermission(o))==='granted'}catch(e){}return false};
+  async function scan(){files=[];if(!DIR)return;
+    const walk=async(d,pre,depth)=>{for await(const [n,h] of d.entries()){if(n.startsWith('.'))continue;
+      if(h.kind==='file'&&/\.html?$/i.test(n))files.push({n:n.replace(/\.html?$/i,''),path:pre+n,h});
+      else if(h.kind==='directory'&&depth<2)await walk(h,pre+n+' / ',depth+1)}};
+    try{await walk(DIR,'',0)}catch(e){}
+    files.sort((a,c)=>a.path.localeCompare(c.path,'uk',{numeric:true}))}
+  const esc2=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  async function render(){
+    let h='<div class="trh"><b>Тренажери</b>'+(DIR?'<span class="trd">'+esc2(DIR.name)+'</span>':'')+'</div>';
+    if(!DIR){h+='<p class="trp">Покажіть дошці папку на комп’ютері, де лежать ваші тренажери (HTML-файли). Учні її не бачать.</p><button class="trbig" data-t="pick">Обрати папку з тренажерами</button>'}
+    else if(!(await perm(false))){h+='<p class="trp">Браузер просить підтвердити доступ до папки «'+esc2(DIR.name)+'».</p><button class="trbig" data-t="grant">Дозволити доступ</button><button class="trlink" data-t="pick">Обрати іншу папку</button>'}
+    else{
+      if(files.length>8)h+='<input class="trq" placeholder="Пошук…" value="'+esc2(q)+'">';
+      const L=files.filter(f=>!q||f.path.toLowerCase().includes(q.toLowerCase()));
+      h+='<div class="trl">'+(L.length?L.map(f=>'<button class="tri" data-i="'+files.indexOf(f)+'" title="Вставити на дошку: '+esc2(f.path)+'">'+esc2(f.path.replace(/\.html?$/i,''))+'</button>').join(''):'<p class="trp">'+(files.length?'Нічого не знайдено.':'У цій папці немає HTML-файлів.')+'</p>')+'</div>';
+      h+='<div class="trf"><button class="trlink" data-t="rescan">Оновити список</button><button class="trlink" data-t="pick">Інша папка</button></div>'}
+    m.innerHTML=h;
+    const qi=m.querySelector('.trq');if(qi){qi.oninput=()=>{q=qi.value;const p=qi.selectionStart;render().then(()=>{const n=m.querySelector('.trq');if(n){n.focus();n.setSelectionRange(p,p)}})}}
+  }
+  async function open(){const r=b.getBoundingClientRect();m.style.top=Math.round(r.bottom+8)+'px';m.style.left=Math.max(8,Math.min(innerWidth-330,Math.round(r.left)))+'px';
+    if(DIR&&await perm(false))await scan();await render();m.hidden=false}
+  b.onclick=async()=>{if(!m.hidden){m.hidden=true;return}await open()};
+  m.addEventListener('click',async e=>{const x=e.target.closest('[data-t],[data-i]');if(!x)return;
+    if(x.dataset.t==='pick'){try{const d=await showDirectoryPicker({id:'doshka-trainers',mode:'read'});DIR=d;await IDB.put('trn-dir',d);q='';await scan();await render()}catch(err){}return}
+    if(x.dataset.t==='grant'){if(await perm(true)){await scan()}await render();return}
+    if(x.dataset.t==='rescan'){await scan();await render();return}
+    if(x.dataset.i!=null){const f=files[+x.dataset.i];if(!f)return;
+      try{const file=await f.h.getFile(),txt=await file.text();m.hidden=true;addWin('html',txt,f.n);toast('Вставлено «'+f.n+'» (версія з папки, змінена '+new Date(file.lastModified).toLocaleString('uk-UA',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+').',3200)}
+      catch(err){toast('Не вдалося прочитати файл. Натисніть «Оновити список» і спробуйте ще раз.',3500)}}
+  });
+  document.addEventListener('pointerdown',e=>{if(!m.hidden&&!e.target.closest('#trnmenu,#trnbtn'))m.hidden=true},true);
+  addEventListener('keydown',e=>{if(e.key==='Escape')m.hidden=true});
+  IDB.get('trn-dir').then(d=>{if(d&&d.kind==='directory')DIR=d});
+})();
 }
 
 </script>
