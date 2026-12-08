@@ -812,6 +812,7 @@ body.zoom #colors .sw,body.zoom #mcolors .sw{width:19px;height:19px}
 #tpop #dngrp:not([hidden]){flex-basis:100%;display:flex;align-items:center;gap:8px;padding-top:2px}
 #tpop #dngrp::after{content:"Прив’язка до сітки";font:600 12px Onest,system-ui,sans-serif;color:var(--mute,#667)}
 #tpop #dotnode{width:30px;height:24px}
+#tpop.nosz #sizebox{display:none}
 #snapbtn svg{color:var(--accent,#3d5bd9)}
 #snapbtn.snoff svg{opacity:.35;color:inherit}
 #snapbtn.snoff span{text-decoration:line-through;opacity:.6}
@@ -9280,8 +9281,8 @@ if(typeof dashShape==='function'){
     mode='tool';anchor=b;
     const t=tool;tp.classList.toggle('nocol',t==='eraser');lrow.hidden=t!=='sline';if(t==='sline')lmark();gRender(t);
     const gg=gOf(t);
-    ttl.textContent=gg?gg.name:t==='sline'?'Лінія':t==='eraser'?'Розмір гумки':t==='marker'?'Колір і товщина маркера':t==='text'?'Колір тексту':'Колір і товщина';
-    $('#sizebox').style.visibility=SZ[t]?'visible':'hidden';
+    ttl.textContent=gg?gg.name:t==='sline'?'Лінія':t==='eraser'?'Розмір гумки':t==='marker'?'Колір і товщина маркера':t==='text'?'Колір і розмір тексту':t==='fill'?'Колір заливки':(t==='dot'||t==='hdot')?'Колір і розмір точки':SZ[t]?'Колір і товщина':'Колір';
+    $('#sizebox').style.visibility=SZ[t]?'visible':'hidden';tp.classList.toggle('nosz',!SZ[t]);
     place(b.getBoundingClientRect());
   }
   /* вибрали інструмент — біля нього віконце з кольором і товщиною; повторне натискання ховає його */
@@ -9295,12 +9296,12 @@ if(typeof dashShape==='function'){
   function showSelPop(x,y){
     const it=selItems();if(!it.length){if(mode==='sel')hide();return}
     mode='sel';anchor=null;tp.classList.remove('nocol');lrow.hidden=true;grow.hidden=true;
-    ttl.textContent=it.length>1?'Колір і товщина виділеного ('+it.length+')':'Колір і товщина виділеного';
+    {const hw=it.some(t=>t.type!=='text'&&t.w!=null),nm=hw?'Колір і товщина виділеного':'Колір виділеного';ttl.textContent=it.length>1?nm+' ('+it.length+')':nm}
     $('#colors').hidden=false;$('#mcolors').hidden=true;
     const f=it.find(t=>t.type!=='text')||it[0];
     const c0=hex(f.color||'');document.querySelectorAll('#colors .sw').forEach(s=>s.classList.toggle('on',hex(s.style.backgroundColor)===c0));
     const lw=it.filter(t=>t.type!=='text'&&t.w!=null);
-    const box=$('#sizebox');box.style.visibility=lw.length?'visible':'hidden';
+    const box=$('#sizebox');box.style.visibility=lw.length?'visible':'hidden';tp.classList.toggle('nosz',!lw.length);
     if(lw.length){const r=$('#size');r.min=1;r.max=24;r.value=Math.round(lw[0].w);$('#szn').textContent=Math.round(lw[0].w)+' px';const d=$('#szdot'),k=Math.min(+r.value,22);d.style.width=d.style.height=k+'px';d.style.background=f.color||color;d.style.opacity=1;d.style.outline='none'}
     place({left:x-20,right:x+20,top:y-30,bottom:y+18,width:40});
   }
