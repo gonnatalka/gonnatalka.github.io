@@ -8800,7 +8800,7 @@ _ck();setInterval(_ck,1500);
    чужі зміни накладає на свою дошку, не чіпаючи того, що людина саме зараз малює чи пересуває. */
 {
 const LS={get(k){try{const v=JSON.parse(localStorage.getItem(k)||'null');return v==null&&k==='doshka.fb'?DEFDB:v}catch(e){return k==='doshka.fb'?DEFDB:null}},set(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const VER='2026-12-08y';
+const VER='2026-12-10a';
 /* налаштування Firebase для входу вчителя через Google (ключ не секретний) */
 const FBC={apiKey:'AIzaSyCqlsscahOHB7P-7Z1OUHpGceb_lem0HPg',authDomain:'doshka-gonnatalka.firebaseapp.com',projectId:'doshka-gonnatalka'};
 const DEFDB='doshka-gonnatalka-default-rtdb.europe-west1.firebasedatabase.app';
@@ -9119,7 +9119,7 @@ function applyStrokes(p,P,D,K){
   const put=k=>{
     if(seen.has(k))return;const v=D[pre+k];if(v==null)return;seen.add(k);
     const l=loc.get(k);
-    if(l&&(prot.has(l)||sj(l)===v))out.push(l);else try{out.push(JSON.parse(v))}catch(e){}
+    if(l&&(prot.has(l)||sj(l)===v))out.push(l);else try{const o=JSON.parse(v);try{window.__REMS&&__REMS.add(o)}catch(x){}out.push(o)}catch(e){}
   };
   ordOf(D[P+'so']).forEach(put);
   for(const k in D)if(k.startsWith(pre))put(k.slice(pre.length));
@@ -10790,6 +10790,54 @@ addEventListener('keydown',e=>{
   document.addEventListener('pointerdown',e=>{if(!m.hidden&&!e.target.closest('#trnmenu,#trnbtn'))m.hidden=true},true);
   addEventListener('keydown',e=>{if(e.key==='Escape')m.hidden=true});
   IDB.get('trn-dir').then(d=>{if(d&&d.kind==='directory')DIR=d});
+})();
+
+/* ---- позначки на підручнику (PDF) їздять разом зі сторінкою: прокрутка, переміщення вікна, масштаб ---- */
+(function(){
+  const REMS=window.__REMS=new WeakSet(),SEEN=new WeakSet();
+  const markAll=()=>pages.forEach(p=>p.strokes.forEach(s=>SEEN.add(s)));
+  markAll();
+  const rs0=restore;restore=function(){const r=rs0.apply(this,arguments);try{markAll()}catch(e){}return r};
+  /* стабільний ідентифікатор вікна підручника */
+  const aw0=addWin;addWin=function(kind,content){if(kind==='pdf'&&content&&typeof content==='object'&&!content.aid)content.aid=Math.random().toString(36).slice(2,10);return aw0.apply(this,arguments)};
+  let F=0;const C=new Map();
+  const winByAid=aid=>{for(const p of pages)for(const w of p.wins)if(w._d&&w._d.kind==='pdf'&&w._d.content&&w._d.content.aid===aid)return w;return null};
+  function anc(w){if(!w)return null;const c=C.get(w);if(c&&c.f===F)return c.v;let v=null;
+    try{const o=pdfSc(w);const p=o&&pages.find(pg=>pg.el.contains(w));
+      if(o&&p&&w.offsetParent!==null){const cr=p.cv.getBoundingClientRect(),h=o.hs[0].getBoundingClientRect(),r=o.sc.getBoundingClientRect();
+        v={ox:h.left-cr.left,oy:h.top-cr.top,W:h.width,x:r.left-cr.left,y:r.top-cr.top,w:o.sc.clientWidth,h:o.sc.clientHeight}}}catch(e){}
+    C.set(w,{f:F,v});return v}
+  const A=s=>{const a=s&&s.an;if(!a)return null;const v=anc(winByAid(a.w));return v&&v.W>0?{a,v,k:v.W/a.W}:null};
+  const ib0=itemBox,sh0=strokeHit,rn0=render;
+  /* нова позначка поверх підручника — прив’язуємо до нього */
+  function tryAnchor(s){
+    if(SEEN.has(s))return;SEEN.add(s);if(s.an||REMS.has(s)||s.tool==='eraser'&&false)return;
+    let b;try{b=ib0(s)}catch(e){}if(!b)return;const cx=(b.x0+b.x1)/2,cy=(b.y0+b.y1)/2,p=pages[cur];if(!p)return;
+    for(let i=p.wins.length-1;i>=0;i--){const w=p.wins[i];
+      if(!w._d||w._d.kind!=='pdf'||!w._d.content)continue;const v=anc(w);if(!v)continue;
+      if(cx>=v.x&&cx<=v.x+v.w&&cy>=v.y&&cy<=v.y+v.h){
+        if(!w._d.content.aid){w._d.content.aid=Math.random().toString(36).slice(2,10);if(CO.on)flushSoon(60)}
+        s.an={w:w._d.content.aid,ox:Math.round(v.ox*10)/10,oy:Math.round(v.oy*10)/10,W:Math.round(v.W*10)/10};return}}
+  }
+  render=function(ctx,s){
+    if(s&&!s.an&&!SEEN.has(s))tryAnchor(s);
+    if(!s||!s.an)return rn0.apply(this,arguments);
+    const t=A(s);if(!t)return;const{a,v,k}=t;
+    ctx.save();ctx.beginPath();ctx.rect(v.x,v.y,v.w,v.h);ctx.clip();
+    ctx.translate(v.ox,v.oy);ctx.scale(k,k);ctx.translate(-a.ox,-a.oy);
+    try{rn0.apply(this,arguments)}finally{ctx.restore()}};
+  strokeHit=function(s,q,r){if(!s||!s.an)return sh0.apply(this,arguments);const t=A(s);if(!t)return false;const{a,v,k}=t;
+    if(q.x<v.x||q.x>v.x+v.w||q.y<v.y||q.y>v.y+v.h)return false;
+    return sh0.call(this,s,{x:a.ox+(q.x-v.ox)/k,y:a.oy+(q.y-v.oy)/k},r/k)};
+  itemBox=function(s){const b=ib0.apply(this,arguments);if(!b||!s||!s.an)return b;const t=A(s);if(!t)return null;const{a,v,k}=t;
+    const f=(x,y)=>({x:v.ox+(x-a.ox)*k,y:v.oy+(y-a.oy)*k}),p0=f(b.x0,b.y0),p1=f(b.x1,b.y1);return{x0:p0.x,y0:p0.y,x1:p1.x,y1:p1.y}};
+  /* підручник прокрутили, пересунули чи збільшили — перемальовуємо позначки */
+  let sig='';
+  (function loop(){F++;try{const p=pages[cur];
+    if(p&&p.strokes.some(s=>s.an)){const ws=new Set();p.strokes.forEach(s=>{if(s.an)ws.add(s.an.w)});
+      let g='';ws.forEach(id=>{const v=anc(winByAid(id));g+=id+':'+(v?[v.ox,v.oy,v.W,v.x,v.y,v.w,v.h].map(x=>Math.round(x)).join(','):'-')+';'});
+      g=cur+'|'+g;if(g!==sig){sig=g;redraw(p);if(p.sel)try{drawSel(p)}catch(e){}}}}catch(e){}
+    requestAnimationFrame(loop)})();
 })();
 }
 
