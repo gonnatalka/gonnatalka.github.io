@@ -844,23 +844,26 @@ body.zoom #colors .sw,body.zoom #mcolors .sw{width:19px;height:19px}
 #insmenu span{display:flex;flex-direction:column;gap:1px}
 #insmenu b{font:700 14px Onest,system-ui,sans-serif}
 #insmenu small{font:400 12px Onest,system-ui,sans-serif;color:var(--mute,#667)}
-#startscr{position:fixed;inset:0;z-index:2147483100;display:grid;place-items:center;background:rgba(238,240,243,.82);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);font-family:Onest,system-ui,sans-serif}
-#startscr .sbox{background:#fff;border-radius:20px;box-shadow:0 20px 60px rgba(20,30,60,.22);padding:32px 36px 26px;width:min(760px,92vw);max-height:86vh;display:flex;flex-direction:column}
-#startscr h1{margin:0;font:800 26px Onest,system-ui,sans-serif;color:var(--ink)}
-#startscr .ssub{margin:6px 0 20px;color:#5b6478;font-size:14px}
-#startscr .sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;overflow:auto;padding:2px}
-#startscr .scard{display:flex;flex-direction:column;align-items:center;gap:8px;padding:18px 10px 14px;border:1.5px solid var(--line);border-radius:16px;background:#fff;cursor:pointer;font:inherit;color:var(--ink)}
-#startscr .scard:hover{border-color:var(--accent);box-shadow:0 4px 16px rgba(40,60,160,.14)}
-#startscr .scard .av{width:56px;height:56px;font-size:20px}
-#startscr .scard b{font-size:15px;font-weight:700;text-align:center}
-#startscr .scard small{min-height:15px;font-size:12px;color:#1f9d6b;font-weight:600}
-#startscr .scard.on{border-color:#1f9d6b;background:#f1fbf6}
+#startscr{position:fixed;inset:0;z-index:2147483100;display:grid;place-items:center;background:#f4f6fb url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%201600%201000%22%20preserveAspectRatio%3D%22xMidYMid%20slice%22%3E%3Cdefs%3E%3Cpattern%20id%3D%22g%22%20width%3D%2224%22%20height%3D%2224%22%20patternUnits%3D%22userSpaceOnUse%22%3E%3Cpath%20d%3D%22M24%200H0V24%22%20fill%3D%22none%22%20stroke%3D%22%23c9d3ec%22%20stroke-width%3D%221%22/%3E%3C/pattern%3E%3C/defs%3E%3Crect%20width%3D%221600%22%20height%3D%221000%22%20fill%3D%22%23f4f6fb%22/%3E%3Crect%20width%3D%221600%22%20height%3D%221000%22%20fill%3D%22url%28%23g%29%22/%3E%3Cline%20x1%3D%2296%22%20y1%3D%220%22%20x2%3D%2296%22%20y2%3D%221000%22%20stroke%3D%22%23f0a6a6%22%20stroke-width%3D%221.6%22/%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%233550b8%22%20stroke-width%3D%222.4%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20opacity%3D%22.22%22%3E%3Cpath%20d%3D%22M170%20300%20L170%20140%20L380%20300%20Z%22/%3E%3Cpath%20d%3D%22M170%20280h20v20%22/%3E%3Ccircle%20cx%3D%221390%22%20cy%3D%22210%22%20r%3D%2295%22/%3E%3Cpath%20d%3D%22M1390%20210%20L1460%20146%22/%3E%3Ccircle%20cx%3D%221390%22%20cy%3D%22210%22%20r%3D%224%22%20fill%3D%22%233550b8%22/%3E%3Cpath%20d%3D%22M1180%20900%20H1500%20M1340%20990%20V640%20M1494%20894l8%206-8%206%20M1334%20648l6-8%206%208%22/%3E%3Cpath%20d%3D%22M1240%20690%20Q1340%201050%201440%20690%22/%3E%3Cpath%20d%3D%22M180%20880%20L420%20880%20M180%20880%20L370%20720%22/%3E%3Cpath%20d%3D%22M250%20880%20A70%2070%200%200%200%20233%20836%22/%3E%3Cpath%20d%3D%22M640%20120h120v120h-120z%20M680%2080h120v120%20M640%20120l40-40%20M760%20120l40-40%20M760%20240l40-40%22/%3E%3Cpath%20d%3D%22M680%2080v120h120%22%20stroke-dasharray%3D%226%206%22/%3E%3Cpath%20d%3D%22M560%20930%20C600%20850%20640%20850%20680%20930%20S760%201010%20800%20930%20S880%20850%20920%20930%22/%3E%3C/g%3E%3Cg%20fill%3D%22%233550b8%22%20opacity%3D%22.26%22%20font-family%3D%22Georgia%2C%20Times%20New%20Roman%2C%20serif%22%20font-style%3D%22italic%22%3E%3Ctext%20x%3D%22140%22%20y%3D%22520%22%20font-size%3D%2240%22%3Ea%C2%B2%20%2B%20b%C2%B2%20%3D%20c%C2%B2%3C/text%3E%3Ctext%20x%3D%22980%22%20y%3D%22140%22%20font-size%3D%2236%22%3E%CF%80%20%E2%89%88%203%2C14%3C/text%3E%3Ctext%20x%3D%221100%22%20y%3D%22440%22%20font-size%3D%2234%22%3ED%20%3D%20b%C2%B2%20%E2%88%92%204ac%3C/text%3E%3Ctext%20x%3D%22330%22%20y%3D%22640%22%20font-size%3D%2238%22%3Ey%20%3D%20kx%20%2B%20b%3C/text%3E%3Ctext%20x%3D%22900%22%20y%3D%22700%22%20font-size%3D%2234%22%3Esin%C2%B2%CE%B1%20%2B%20cos%C2%B2%CE%B1%20%3D%201%3C/text%3E%3Ctext%20x%3D%221300%22%20y%3D%22560%22%20font-size%3D%2246%22%3E%E2%88%9Ax%3C/text%3E%3Ctext%20x%3D%22560%22%20y%3D%22480%22%20font-size%3D%2254%22%3E%E2%88%91%3C/text%3E%3Ctext%20x%3D%221480%22%20y%3D%22800%22%20font-size%3D%2250%22%3E%E2%88%9E%3C/text%3E%3Ctext%20x%3D%22860%22%20y%3D%22330%22%20font-size%3D%2240%22%3Ex%E2%82%81%2C%E2%82%82%3C/text%3E%3Ctext%20x%3D%22420%22%20y%3D%22420%22%20font-size%3D%2230%22%3ES%20%3D%20%C2%BDah%3C/text%3E%3Ctext%20x%3D%221000%22%20y%3D%22930%22%20font-size%3D%2230%22%3Elog%E2%82%828%20%3D%203%3C/text%3E%3Ctext%20x%3D%22240%22%20y%3D%22740%22%20font-size%3D%2234%22%3E%E2%88%A0%CE%B1%20%3D%2060%C2%B0%3C/text%3E%3C/g%3E%3C/svg%3E") center/cover no-repeat;font-family:Onest,system-ui,sans-serif}
+#startscr .sbox{background:rgba(255,255,255,.93);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);border-radius:22px;border:1px solid #dde3f3;box-shadow:0 24px 70px rgba(30,45,110,.22);padding:30px 34px 24px;width:min(780px,92vw);max-height:86vh;display:flex;flex-direction:column}
+#startscr .shead{display:flex;gap:16px;align-items:center;margin-bottom:20px}
+#startscr .slogo{width:54px;height:54px;flex:none}
+#startscr h1{margin:0;font:800 28px Onest,system-ui,sans-serif;color:#1d2a5c;letter-spacing:-.01em}
+#startscr .ssub{margin:4px 0 0;color:#5b6478;font-size:14px}
+#startscr .sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;overflow:auto;padding:4px 2px}
+#startscr .scard{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;padding:18px 10px 14px;border:1.5px solid #dfe4f2;border-radius:16px;cursor:pointer;font:inherit;color:#1d2a5c;
+  background:#fff linear-gradient(#eef2fb 1px,transparent 1px) 0 0/100% 16px;background-image:linear-gradient(#eef2fb 1px,transparent 1px),linear-gradient(90deg,#eef2fb 1px,transparent 1px);background-size:16px 16px;transition:transform .12s,box-shadow .12s}
+#startscr .scard:hover{border-color:#3550b8;box-shadow:0 8px 22px rgba(40,60,160,.16);transform:translateY(-2px)}
+#startscr .scard .av{width:58px;height:58px;font-size:20px;box-shadow:0 0 0 4px #fff,0 2px 8px rgba(20,30,60,.18)}
+#startscr .scard b{font-size:15px;font-weight:700;text-align:center;background:#fff;padding:0 6px;border-radius:6px}
+#startscr .scard small{min-height:15px;font-size:12px;color:#1f9d6b;font-weight:700;background:#fff;padding:0 6px;border-radius:6px}
+#startscr .scard.on{border-color:#1f9d6b;box-shadow:0 0 0 3px rgba(31,157,107,.18)}
 #startscr .sload{grid-column:1/-1;color:#5b6478;margin:10px 0}
 #startscr .sin{grid-column:1/-1;text-align:center;padding:10px}
 #startscr .sfoot{display:flex;gap:10px;justify-content:space-between;margin-top:20px;flex-wrap:wrap}
-#startscr .sfoot button,#startscr .sprim{font:600 14px Onest,system-ui,sans-serif;padding:11px 18px;border-radius:12px;border:1.5px solid var(--line);background:#fff;cursor:pointer;color:var(--ink)}
-#startscr .sfoot button:hover{border-color:var(--accent)}
-#startscr .sprim{background:var(--accent);border-color:var(--accent);color:#fff}
+#startscr .sfoot button,#startscr .sprim{font:600 14px Onest,system-ui,sans-serif;padding:11px 18px;border-radius:12px;border:1.5px solid #dfe4f2;background:#fff;cursor:pointer;color:#1d2a5c}
+#startscr .sfoot button:hover{border-color:#3550b8}
+#startscr .sprim{background:#3550b8;border-color:#3550b8;color:#fff}
 #ownwarn{position:fixed;left:50%;top:76px;transform:translateX(-50%);z-index:2147483000;display:flex;align-items:center;gap:8px;padding:10px 12px 10px 16px;border-radius:14px;background:#fff4e5;border:1.5px solid #f5a524;box-shadow:0 8px 28px rgba(20,30,60,.2);font:500 14px Onest,system-ui,sans-serif;color:#5a3a00}
 #ownwarn[hidden]{display:none}
 #ownwarn button{font:600 13px Onest,system-ui,sans-serif;padding:7px 12px;border-radius:10px;border:0;background:#1f9d6b;color:#fff;cursor:pointer}
@@ -8867,7 +8870,7 @@ _ck();setInterval(_ck,1500);
    чужі зміни накладає на свою дошку, не чіпаючи того, що людина саме зараз малює чи пересуває. */
 {
 const LS={get(k){try{const v=JSON.parse(localStorage.getItem(k)||'null');return v==null&&k==='doshka.fb'?DEFDB:v}catch(e){return k==='doshka.fb'?DEFDB:null}},set(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const VER='2026-12-10l';
+const VER='2026-12-10m';
 /* налаштування Firebase для входу вчителя через Google (ключ не секретний) */
 const FBC={apiKey:'AIzaSyCqlsscahOHB7P-7Z1OUHpGceb_lem0HPg',authDomain:'doshka-gonnatalka.firebaseapp.com',projectId:'doshka-gonnatalka'};
 const DEFDB='doshka-gonnatalka-default-rtdb.europe-west1.firebasedatabase.app';
@@ -10109,7 +10112,7 @@ function showDlg(st,note){
   dlg.innerHTML=h;dlg.dataset.st=st;
   if(!dlg.open)try{dlg.showModal()}catch(e){dlg.setAttribute('open','')}
   if(st==='setup'){const f=$('#cfb');setTimeout(()=>f.focus(),30)}
-  if(st==='list'&&authOn())whoami().then(u=>{const c=$('#cacc');if(c&&u)c.innerHTML='<span>'+esc(u.email||'')+'</span><button data-c="rules" class="clink">Правила захисту</button><button data-c="signout" class="clink">Вийти</button>'}).catch(()=>{});
+  if(st==='list'&&authOn())whoami().then(u=>{const c=$('#cacc');if(c&&u)c.innerHTML='<span>'+esc(u.email||'')+'</span><button data-c="signout" class="clink">Вийти</button>'}).catch(()=>{});
 }
 dlg.addEventListener('close',()=>{SL.open=''});
 dlg.addEventListener('change',e=>{
@@ -10174,7 +10177,7 @@ if(QR&&QH){
 (function(){
   if(QR||PURE_ST||!LS.get('doshka.fb'))return;
   const el=document.createElement('div');el.id='startscr';
-  el.innerHTML='<div class="sbox"><h1>З ким працюємо?</h1><p class="ssub">Оберіть учня — відкриється його дошка, і він бачитиме все, що ви пишете.</p><div class="sgrid"><p class="sload">Завантажую учнів…</p></div>'+
+  el.innerHTML='<div class="sbox"><div class="shead"><svg viewBox="0 0 48 48" class="slogo"><path d="M8 40 L8 10 L38 40 Z" fill="#e8edfb" stroke="#3550b8" stroke-width="2.6" stroke-linejoin="round"/><path d="M8 34h6v6" fill="none" stroke="#3550b8" stroke-width="2.2"/><circle cx="33" cy="15" r="8" fill="none" stroke="#1f9d6b" stroke-width="2.6"/><path d="M33 15l5.5-5.5" stroke="#1f9d6b" stroke-width="2.2" stroke-linecap="round"/></svg><div><h1>З ким працюємо?</h1><p class="ssub">Оберіть учня — відкриється його дошка, і він бачитиме все, що ви пишете.</p></div></div><div class="sgrid"><p class="sload">Завантажую учнів…</p></div>'+
     '<div class="sfoot"><button data-s="own">Моя дошка — без учня</button><button data-s="list">Додати учня, посилання…</button></div></div>';
   document.body.append(el);
   let tm=0;
@@ -10186,7 +10189,7 @@ if(QR&&QH){
     const rows=Object.entries(SL.list).sort((a,b)=>(SL.on[b[0]]?1:0)-(SL.on[a[0]]?1:0)||String(a[1].n).localeCompare(String(b[1].n),'uk'));
     if(!SL.ready)return;
     if(!rows.length){g.innerHTML='<p class="sload">Учнів ще немає. Натисніть «Додати учня» внизу.</p>';return}
-    const h=rows.map(([r,x])=>'<button class="scard'+(SL.on[r]?' on':'')+'" data-r="'+esc(r)+'">'+ava(r)+'<b>'+esc(x.n||'Без імені')+'</b><small>'+(SL.on[r]?'● зараз на дошці — чекає':'')+'</small></button>').join('');
+    const h=rows.map(([r,x])=>'<button class="scard'+(SL.on[r]?' on':'')+'" data-r="'+esc(r)+'">'+ava(r)+'<b>'+esc(x.n||'Без імені')+'</b><small>'+(SL.on[r]?'● чекає на дошці':'')+'</small></button>').join('');
     if(g._h!==h){g._h=h;g.innerHTML=h}
   };
   el.addEventListener('click',async e=>{
