@@ -933,6 +933,8 @@ body.zoom #colors .sw,body.zoom #mcolors .sw{width:19px;height:19px}
 #tmbtn .tmb{position:absolute;left:50%;bottom:-7px;translate:-50% 0;font:700 9px/1 Onest,system-ui,sans-serif;font-style:normal;background:var(--accent,#3d5bd9);color:#fff;padding:2px 4px;border-radius:6px;white-space:nowrap;pointer-events:none}
 #tmbtn .tmb[hidden]{display:none}
 body.tmstu #tmbtn{display:none}
+button.anclr{position:relative}button.anclr.ask{background:#d93a2f!important;color:#fff!important;width:auto!important;padding:0 8px!important;font:700 11px Onest,system-ui,sans-serif}
+.coll-st button.anclr{display:none!important}
 #trnbtn{color:#7a4fd6;background:rgba(122,79,214,.12);border-color:transparent}
 .coll-st #trnbtn{display:none!important}
 #trnmenu{position:fixed;z-index:2000010;width:320px;max-height:min(70vh,560px);display:flex;flex-direction:column;padding:10px;border-radius:14px;background:#fff;border:1px solid #d6dbe6;box-shadow:0 10px 30px rgba(20,30,60,.18);font-family:Onest,system-ui,sans-serif;color:#1d2a4a}
@@ -1781,9 +1783,11 @@ function redraw(p){p._rv=(p._rv||0)+1;p._ger=new Set();p.strokes.forEach(t=>{if(
       if(host){if(!under.has(host))under.set(host,[]);under.get(host).push(c)}else own.add(c);
     }
   }
+  const AK=[];
   for(const s of p.strokes){
-    if(s.tool==='clear'){p.ctx.clearRect(0,0,p.cv.width,p.cv.height);continue}
+    if(s.tool==='clear'){p.ctx.clearRect(0,0,p.cv.width,p.cv.height);AK.forEach(x=>render(p.ctx,x));continue}
     if(!live(s))continue;
+    if(s.an)AK.push(s);
     if(isConsIt(s)){if(own.has(s))render(p.ctx,s);continue}
     if(under.has(s)){
       FIGPHASE='f';render(p.ctx,s);FIGPHASE=0;
@@ -3857,7 +3861,7 @@ addEventListener('keydown',e=>{
   else if(m&&(ky||(kz&&e.shiftKey))){e.preventDefault();redo()}
 });
 function doClear(all){
-  const p=pages[cur],list=all?p.wins.filter(w=>!w._d.locked):[];
+  const p=pages[cur],list=all?p.wins.filter(w=>!w._d.locked&&w._d.kind!=='pdf'):[];
   if(!p.strokes.length&&!list.length)return;
   p.sel=null;
   p.strokes.push({tool:'clear',id:++uid});p.redo=[];p.rdels=[];
@@ -4469,8 +4473,9 @@ function strokeHit(s,q,r){
 }
 function objHit(d,q){
   const p=d.p,hidO=hiddenIds(d.p),r=Math.max(4,SZ.eraser.v/2),ci=p.strokes.map(x=>x.tool).lastIndexOf('clear'),er=p._ger||new Set();let hit=false;
-  for(let i=ci+1;i<p.strokes.length;i++){
+  for(let i=0;i<p.strokes.length;i++){
     const t=p.strokes[i];
+    if(i<=ci&&!t.an)continue;
     if(t.tool==='eraser'||t.type==='objerase'||t.gone||er.has(t.id)||d.ids.has(t.id)||hidO.has(t.id))continue;
     if(strokeHit(t,q,r)){
       d.ids.add(t.id);
@@ -5512,7 +5517,7 @@ function selBox(list){
 }
 function visItems(p){
   const ci=p.strokes.map(x=>x.tool).lastIndexOf('clear'),hid=hiddenIds(p),er=p._ger||new Set();
-  return p.strokes.slice(ci+1).filter(t=>t.tool!=='eraser'&&t.tool!=='clear'&&t.type!=='objerase'&&t.type!=='xf'&&!t.gone&&!t._orph&&!er.has(t.id)&&!hid.has(t.id)&&(t.type==='text'||t.type==='shape'||(t.pts&&t.pts.length)));
+  return p.strokes.filter((t,i)=>i>ci||t.an).filter(t=>t.tool!=='eraser'&&t.tool!=='clear'&&t.type!=='objerase'&&t.type!=='xf'&&!t.gone&&!t._orph&&!er.has(t.id)&&!hid.has(t.id)&&(t.type==='text'||t.type==='shape'||(t.pts&&t.pts.length)));
 }
 function hitItem(p,q){
   const L=visItems(p);
@@ -8800,7 +8805,7 @@ _ck();setInterval(_ck,1500);
    чужі зміни накладає на свою дошку, не чіпаючи того, що людина саме зараз малює чи пересуває. */
 {
 const LS={get(k){try{const v=JSON.parse(localStorage.getItem(k)||'null');return v==null&&k==='doshka.fb'?DEFDB:v}catch(e){return k==='doshka.fb'?DEFDB:null}},set(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const VER='2026-12-10a';
+const VER='2026-12-10c';
 /* налаштування Firebase для входу вчителя через Google (ключ не секретний) */
 const FBC={apiKey:'AIzaSyCqlsscahOHB7P-7Z1OUHpGceb_lem0HPg',authDomain:'doshka-gonnatalka.firebaseapp.com',projectId:'doshka-gonnatalka'};
 const DEFDB='doshka-gonnatalka-default-rtdb.europe-west1.firebasedatabase.app';
@@ -10637,7 +10642,7 @@ addEventListener('keydown',e=>{
   if(document.querySelector('dialog[open]'))return;
   const p=pages[cur];if(!p)return;e.preventDefault();e.stopImmediatePropagation();
   try{if(tool!=='move')pick('move');const q=document.getElementById('tpop');if(q)q.hidden=true;
-    const it=visItems(p);if(!it.length){toast('На цій сторінці ще нічого не намальовано.',2200);return}
+    const it=visItems(p).filter(t=>!t.an);if(!it.length){toast('На цій сторінці ще нічого не намальовано.',2200);return}
     setSel(p,it);toast('Виділено все на сторінці ('+it.length+'). Delete — видалити, або перетягніть.',3000)}catch(x){}
 },true);
 
@@ -10838,6 +10843,27 @@ addEventListener('keydown',e=>{
       let g='';ws.forEach(id=>{const v=anc(winByAid(id));g+=id+':'+(v?[v.ox,v.oy,v.W,v.x,v.y,v.w,v.h].map(x=>Math.round(x)).join(','):'-')+';'});
       g=cur+'|'+g;if(g!==sig){sig=g;redraw(p);if(p.sel)try{drawSel(p)}catch(e){}}}}catch(e){}
     requestAnimationFrame(loop)})();
+})();
+
+/* ---- позначки на підручнику: «Очистити все» й Cmd+A їх не чіпають; стерти — окремою кнопкою у вікні підручника ---- */
+(function(){
+  const IC='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M16.5 4.5l3 3-9.5 9.5H6l-1.5-1.5a1.4 1.4 0 0 1 0-2z"/><path d="M11 8.5l4.5 4.5M10 19.5h9.5"/></svg>';
+  function add(w){
+    const h=w.querySelector('header');if(!h||h.querySelector('.anclr'))return;
+    const b=document.createElement('button');b.className='anclr';b.type='button';b.title='Стерти всі позначки на цьому підручнику';b.setAttribute('aria-label','Стерти позначки на підручнику');b.innerHTML=IC;
+    const t=h.querySelector('.t');if(t&&t.nextSibling)h.insertBefore(b,t.nextSibling);else h.append(b);
+    let tm=0;
+    const stop=e=>{e.stopPropagation()};b.addEventListener('pointerdown',stop);
+    b.addEventListener('click',e=>{e.stopPropagation();e.preventDefault();
+      const p=pages.find(pg=>pg.wins.includes(w));const aid=w._d&&w._d.content&&w._d.content.aid;
+      const list=p&&aid?visItems(p).filter(s=>s.an&&s.an.w===aid):[];
+      if(!list.length){toast('На цьому підручнику немає позначок.',2200);return}
+      if(!b.classList.contains('ask')){b.classList.add('ask');b.textContent='Стерти '+list.length+'?';clearTimeout(tm);tm=setTimeout(()=>{b.classList.remove('ask');b.innerHTML=IC},3500);return}
+      clearTimeout(tm);b.classList.remove('ask');b.innerHTML=IC;
+      p.strokes.push({type:'objerase',id:++uid,ids:list.map(s=>s.id),t:Date.now()});p.redo=[];p.rdels=[];p.sel=null;redraw(p);try{drawSel(p)}catch(x){}
+      if(CO.on)flushSoon(60);toast('Позначки на підручнику стерто. Cmd+Z — повернути.',3000)});
+  }
+  setInterval(()=>{for(const p of pages)for(const w of p.wins)if(w._d&&w._d.kind==='pdf')add(w)},800);
 })();
 }
 
