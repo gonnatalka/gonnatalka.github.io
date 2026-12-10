@@ -8867,7 +8867,7 @@ _ck();setInterval(_ck,1500);
    чужі зміни накладає на свою дошку, не чіпаючи того, що людина саме зараз малює чи пересуває. */
 {
 const LS={get(k){try{const v=JSON.parse(localStorage.getItem(k)||'null');return v==null&&k==='doshka.fb'?DEFDB:v}catch(e){return k==='doshka.fb'?DEFDB:null}},set(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const VER='2026-12-10k';
+const VER='2026-12-10l';
 /* налаштування Firebase для входу вчителя через Google (ключ не секретний) */
 const FBC={apiKey:'AIzaSyCqlsscahOHB7P-7Z1OUHpGceb_lem0HPg',authDomain:'doshka-gonnatalka.firebaseapp.com',projectId:'doshka-gonnatalka'};
 const DEFDB='doshka-gonnatalka-default-rtdb.europe-west1.firebasedatabase.app';
@@ -10608,9 +10608,9 @@ window.pgLines=function(c,p,sw,OH,y0){if(!p||p.pt!=='lines'||p.bg==='grid')retur
     const bw0=body.clientWidth,bh0=body.clientHeight;if(bw0<20||bh0<20)return;
     if(!d.zb){d.zb=bw0+'x'+bh0;try{flushSoon(80)}catch(e){}}
     const m=String(d.zb).split('x'),bw=+m[0]||bw0,bh=+m[1]||bh0;
-    const k=Math.max(.25,Math.min(4,Math.min(bw0/bw,bh0/bh)));
-    Object.assign(f.style,{width:bw+'px',height:bh+'px',transform:Math.abs(k-1)<.004?'':'scale('+k+')',transformOrigin:'0 0',
-      marginLeft:Math.max(0,Math.round((bw0-bw*k)/2))+'px'});
+    /* ширина вікна задає масштаб; висота — скільки вмісту видно (вищим вікном видно більше, а не порожнечу) */
+    const k=Math.max(.25,Math.min(4,bw0/bw));
+    Object.assign(f.style,{width:bw+'px',height:Math.max(40,Math.round(bh0/k))+'px',transform:Math.abs(k-1)<.004?'':'scale('+k+')',transformOrigin:'0 0',marginLeft:'0px'});
     body.style.overflow='hidden';
   };
   const aw=addWin;addWin=function(kind){
