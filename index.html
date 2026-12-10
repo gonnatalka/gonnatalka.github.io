@@ -818,14 +818,29 @@ body.zoom #colors .sw,body.zoom #mcolors .sw{width:19px;height:19px}
 .page.extx:not(.ext){overflow-y:hidden}
 .page.extx,.page.extx.ext{touch-action:pan-x pan-y}
 #stage[data-mode="draw"] .page.extx{touch-action:none}
+@supports (touch-action:pinch-zoom){
+.page,.page>canvas,#stage[data-mode="draw"] .page.ext,#stage[data-mode="draw"] .page.extx{touch-action:pinch-zoom}
+.page.ext{touch-action:pan-y pinch-zoom}
+.page.extx,.page.extx.ext{touch-action:pan-x pan-y pinch-zoom}
+}
 .page.extx.bg-grid,.page.extx.pat-lines{background-attachment:local}
-#hnav{position:absolute;right:70px;bottom:58px;z-index:2000010;display:flex;gap:6px;align-items:flex-end}
+#hnav{position:absolute;right:70px;bottom:50px;z-index:2000010;display:flex;gap:6px;align-items:flex-end}
 #hnav button{position:static!important;height:40px;min-width:40px;padding:0 10px;font-size:17px;background:var(--bar);box-shadow:0 2px 10px rgba(20,30,60,.22);display:grid;place-items:center}
 #hnav button:hover{border-color:var(--accent)}
 #hnav .hs{display:none}#hnav.sc .hs{display:grid}
 #hnav button[hidden]{display:none!important}
 #hnav #hless.ask{font-size:12px;font-weight:600}
 #hnav button:disabled{opacity:.45}
+#vnav{align-items:flex-end}
+#vnav button{height:40px;min-width:40px;width:auto;padding:0 10px;display:grid;place-items:center;border-radius:12px;font-size:17px}
+#vnav .vs{width:auto;height:40px;padding:0 10px;font-size:17px}
+#vnav.sc .vs{display:grid}
+#vnav #vext,#vnav #vless{position:static;color:var(--ink);background:var(--bar);border:1px solid var(--line);font:600 12px Onest,system-ui,sans-serif}
+#vnav #vless[hidden]{display:none!important}
+#vnav #vless.ask{background:#d92d20;color:#fff;border-color:#d92d20}
+#vnav #vext:disabled{opacity:.45}
+#vnav button:hover{border-color:var(--accent)}
+#hnav button svg,#vnav button svg{display:block}
 #ovw{position:absolute;inset:0;z-index:2000015;background:rgba(232,236,245,.96);display:flex;flex-direction:column;align-items:center}
 #ovw .ovh{margin:12px 0 10px;padding:6px 14px;border-radius:999px;background:#fff;box-shadow:0 2px 10px rgba(20,30,60,.12);font:600 13px Onest,system-ui,sans-serif;color:#1d2a4a}
 #ovw .ovb{flex:1;display:grid;place-items:center;width:100%;overflow:hidden}
@@ -976,7 +991,12 @@ button.anclr{position:relative}button.anclr.ask{background:#d93a2f!important;col
 #nmtbtn b{font:800 11px/1 Onest,system-ui,sans-serif;color:#167a4c;letter-spacing:.03em}
 #nmtbtn small{font:600 8.5px/1 Onest,system-ui,sans-serif;color:#167a4c;opacity:.85}
 #nmtbtn.on{background:#1f9d6b;box-shadow:0 2px 8px rgba(31,157,107,.35)}#nmtbtn.on b,#nmtbtn.on small{color:#fff}
-.coll-st #nmtbtn{display:none!important}
+#nmtpv{position:fixed;z-index:2147483000;top:70px;right:16px;width:420px;height:calc(100vh - 110px);min-width:240px;min-height:200px;background:#fff;border-radius:12px;box-shadow:0 10px 40px rgba(20,30,60,.28);display:flex;flex-direction:column;overflow:hidden;resize:both}
+#nmtpv header{display:flex;align-items:center;gap:6px;padding:6px 6px 6px 12px;background:#1f9d6b;color:#fff;cursor:grab;touch-action:none;user-select:none}
+#nmtpv header b{font:700 13px Onest,system-ui,sans-serif}#nmtpv header small{font:500 11px Onest,system-ui,sans-serif;opacity:.85;flex:1}
+#nmtpv header button{width:28px;height:28px;border:0;border-radius:8px;background:rgba(255,255,255,.18);color:#fff;font:700 15px/1 system-ui;cursor:pointer}
+#nmtpv header button:hover{background:rgba(255,255,255,.32)}
+#nmtpv .sc{flex:1;overflow:auto;padding:7px;background:#eef0f3}#nmtpv .sc canvas{display:block;margin:0 auto 8px;box-shadow:0 1px 4px rgba(20,30,60,.18);background:#fff}
 .right .dk>#pdfbtn{display:inline-grid!important;place-items:center}
 #pdfbtn svg{display:block}
 :is(#savemenu,#ggbmenu,#nmtmenu){position:fixed;z-index:2000010;width:290px;padding:6px;border-radius:14px;background:#fff;border:1px solid #d6dbe6;box-shadow:0 10px 30px rgba(20,30,60,.18);display:flex;flex-direction:column;gap:4px}
@@ -1247,7 +1267,7 @@ button.anclr{position:relative}button.anclr.ask{background:#d93a2f!important;col
   <ul>
    <li><b>Панель:</b> усі кнопки стоять в одному рядку, тож і на ноутбуці лишається більше місця для письма. Якщо екран дуже вузький або ввімкнено великі кнопки, панель сама переноситься на другий рядок.</li>
    <li><b>Сторінки:</b> кружечки з номерами внизу ліворуч. «+» додає нову, «✕» видаляє поточну (потрібно натиснути двічі: спершу з'явиться «Точно?»). Видалену сторінку повертає «Назад» (Ctrl+Z), якщо після видалення ви ще нічого не змінили на сторінці, яка відкрилася.</li>
-   <li><b>Продовжити листок:</b> маленький квадратик «+» унизу праворуч, між підписом автора й кнопкою «і», додає місце знизу, щоб дописати задачу. Усе написане вище лишається на місці. Можна натискати кілька разів. Коли листок довший, з’являються стрілки ▲ ▼ і квадратик «−»: він скасовує останнє продовження. Спочатку він перепитує («Скасувати?»), тож випадково не спрацює; якщо в нижній частині щось написано, листок скоротити не вийде. Прокручувати можна й колесом миші. У PDF такий листок стає кількома сторінками звичайного розміру, розрізаними між написами й малюнками.</li>
+   <li><b>Продовжити листок:</b> кнопка зі стрілкою вниз до риски (унизу праворуч, під ▲ ▼) додає місце знизу, щоб дописати задачу. Усе написане вище лишається на місці. Можна натискати кілька разів. Коли листок довший, з’являються стрілки ▲ ▼ і кнопка зі стрілкою вгору: вона скасовує останнє продовження. Спочатку він перепитує («Скасувати?»), тож випадково не спрацює; якщо в нижній частині щось написано, листок скоротити не вийде. Прокручувати можна й колесом миші. У PDF такий листок стає кількома сторінками звичайного розміру, розрізаними між написами й малюнками.</li>
    <li><b>Підпис унизу праворуч:</b> «Авторка: Тетяна Ковтун».</li>
    <li><b>Колір сторінки:</b> кружечок праворуч у панелі (біла, клітинка, кольорові, а також чорна, темно-зелена й темно-синя). На темній сторінці олівець і ручка одразу пишуть білим (і коли обираєте темний колір, і коли переходите на таку сторінку), а на світлій сторінці знову чорним.</li>
    <li><b>Повний екран:</b> кнопка з екраном, зручно для проєктора.</li>
@@ -6667,8 +6687,8 @@ $('#vext').onclick=()=>{
 {let vt=0;const vl=$('#vless');
 vl.onclick=()=>{
   const p=pages[cur];if(!p||!p.ext)return;
-  if(!vl.classList.contains('ask')){vl.classList.add('ask');vl.textContent='Скасувати?';vl.title='Натисніть ще раз, щоб прибрати останнє продовження';clearTimeout(vt);vt=setTimeout(()=>{vl.classList.remove('ask');vl.textContent='−'},3000);return}
-  clearTimeout(vt);vl.classList.remove('ask');vl.textContent='−';
+  if(!vl.classList.contains('ask')){vl.classList.add('ask');vl.textContent='Скасувати?';vl.title='Натисніть ще раз, щоб прибрати останнє продовження';clearTimeout(vt);vt=setTimeout(()=>{vl.classList.remove('ask');vl.innerHTML=window.IVL||'−'},3000);return}
+  clearTimeout(vt);vl.classList.remove('ask');vl.innerHTML=window.IVL||'−';
   const nL=p.ext>1?Math.max(p.H0,stage.clientHeight)+(p.ext-1)*p.step:p.H0;
   let busy=false;
   try{const k=cvD(p.cv),d=p.ctx.getImageData(0,Math.floor(nL*k),p.cv.width,Math.max(1,p.cv.height-Math.floor(nL*k))).data;for(let i=3;i<d.length;i+=4)if(d[i]){busy=true;break}}catch(e){}
@@ -8805,7 +8825,7 @@ _ck();setInterval(_ck,1500);
    чужі зміни накладає на свою дошку, не чіпаючи того, що людина саме зараз малює чи пересуває. */
 {
 const LS={get(k){try{const v=JSON.parse(localStorage.getItem(k)||'null');return v==null&&k==='doshka.fb'?DEFDB:v}catch(e){return k==='doshka.fb'?DEFDB:null}},set(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const VER='2026-12-10c';
+const VER='2026-12-10f';
 /* налаштування Firebase для входу вчителя через Google (ключ не секретний) */
 const FBC={apiKey:'AIzaSyCqlsscahOHB7P-7Z1OUHpGceb_lem0HPg',authDomain:'doshka-gonnatalka.firebaseapp.com',projectId:'doshka-gonnatalka'};
 const DEFDB='doshka-gonnatalka-default-rtdb.europe-west1.firebasedatabase.app';
@@ -8879,6 +8899,7 @@ function wrec(w){
     x:num(w.style.left,w.offsetLeft),y:num(w.style.top,w.offsetTop),w:num(w.style.width,w.offsetWidth),h:num(w.style.height,w.offsetHeight)};
   if(d.kind==='pdf'){r.pg=pg;const q=w._psLast;if(q){r.ps=q.ps;r.px=q.px}}
   if(soft)Object.assign(r,soft);
+  if(d.zb)r.zb=String(d.zb);
   return{json:JSON.stringify(r),need};
 }
 const hk=r=>JSON.stringify([r.k,r.t,r.u,r.c,!!r.l,!!r.cv,!!r.a]);
@@ -9155,7 +9176,7 @@ function makeWin(p,wid,v){
     const was=RESTORING;RESTORING=true;
     try{
       const w=addWin(rr.k,content,rr.t,rr.u,(rr.w>=50&&rr.h>=40)?{x:rr.x,y:rr.y,w:rr.w,h:rr.h}:null,{pg:p,locked:rr.l,covered:rr.cv,all:rr.a,quiet:true});
-      if(w){w._cw=wid;w._d.ct=!!rr.ct;if(rr.k==='pdf'&&rr.ps!=null){w._psLast={ps:rr.ps,px:rr.px||0};w._psWant={ps:rr.ps,px:rr.px||0,t:Date.now()}}if(rr.tw!==undefined)w._d.tw=rr.tw?1:0;else if(CO.role!=='t')w._d.tw=0;orderWins(p);markCt()}
+      if(w){w._cw=wid;w._d.ct=!!rr.ct;if(rr.k==='pdf'&&rr.ps!=null){w._psLast={ps:rr.ps,px:rr.px||0};w._psWant={ps:rr.ps,px:rr.px||0,t:Date.now()}}if(rr.tw!==undefined)w._d.tw=rr.tw?1:0;else if(CO.role!=='t')w._d.tw=0;if(rr.zb){w._d.zb=rr.zb;try{window.zfit&&zfit(w)}catch(e){}}orderWins(p);markCt()}
     }catch(e){console.error(e)}finally{RESTORING=was}
   };
   if(c&&c.__b){p._cwp.add(wid);getBlob(c.__b).then(s=>mk(JSON.parse(s))).catch(()=>p._cwp.delete(wid));return}
@@ -9183,6 +9204,7 @@ function applyWins(p,P,D,K){
     if(m.x!==r.x||m.y!==r.y||m.w!==r.w||m.h!==r.h)Object.assign(w.style,{left:r.x+'px',top:r.y+'px',width:r.w+'px',height:r.h+'px'});
     if(!!w._d.ct!==!!r.ct)w._d.ct=!!r.ct;
     if(r.tw!==undefined&&!!w._d.tw!==!!r.tw){w._d.tw=r.tw?1:0;markCt()}
+    if(r.zb&&r.zb!==w._d.zb){w._d.zb=r.zb;try{window.zfit&&zfit(w)}catch(e){}}
     if(r.k==='s3d'&&w._s3&&w._d.content){
       const st=w._d.content;
       if(!!st.lab!==!!r.lb)try{w._s3.lab3()}catch(e){}
@@ -10450,6 +10472,33 @@ window.pgLines=function(c,p,sw,OH,y0){if(!p||p.pt!=='lines'||p.bg==='grid')retur
   go();setTimeout(go,1500);
 })();
 
+
+/* ---- вставлені сторінки й тренажери (iframe): менше вікно — дрібніший вміст, більше — крупніший.
+   Базовий розмір вікна (zb) один для всіх, тож у вчителя й учня вміст розкладений однаково. ---- */
+(function(){
+  const KINDS=['html','frame'];
+  window.zfit=function(w){
+    const d=w&&w._d;if(!d||!KINDS.includes(d.kind))return;
+    const body=w.querySelector('.body'),f=body&&body.querySelector(':scope>iframe');if(!f)return;
+    const bw0=body.clientWidth,bh0=body.clientHeight;if(bw0<20||bh0<20)return;
+    if(!d.zb){d.zb=bw0+'x'+bh0;try{flushSoon(80)}catch(e){}}
+    const m=String(d.zb).split('x'),bw=+m[0]||bw0,bh=+m[1]||bh0;
+    const k=Math.max(.25,Math.min(4,Math.min(bw0/bw,bh0/bh)));
+    Object.assign(f.style,{width:bw+'px',height:bh+'px',transform:Math.abs(k-1)<.004?'':'scale('+k+')',transformOrigin:'0 0',
+      marginLeft:Math.max(0,Math.round((bw0-bw*k)/2))+'px'});
+    body.style.overflow='hidden';
+  };
+  const aw=addWin;addWin=function(kind){
+    const w=aw.apply(this,arguments);
+    if(w&&KINDS.includes(kind)){
+      const body=w.querySelector('.body');let t=0;
+      setTimeout(()=>zfit(w),0);
+      try{new ResizeObserver(()=>{cancelAnimationFrame(t);t=requestAnimationFrame(()=>zfit(w))}).observe(body)}catch(e){}
+    }
+    return w;
+  };
+})();
+
 /* ---- кнопка «Формули НМТ»: вбудовані довідкові матеріали відкриваються й закриваються одним натиском ---- */
 (function(){
   const NM='Формули НМТ',pb=$('#pdfbtn');if(!pb)return;
@@ -10461,11 +10510,44 @@ window.pgLines=function(c,p,sw,OH,y0){if(!p||p.pt!=='lines'||p.bg==='grid')retur
   b.innerHTML='<b>НМТ</b><small>формули</small>';
   pb.before(b);
   const winOf=p=>p&&p.wins.find(w=>w._d&&w._d.kind==='pdf'&&((w._d.content&&w._d.content.name)===NM||w._d.title===NM));
-  const open=blob=>{const url=URL.createObjectURL(blob);addWin('pdf',{name:NM,page:1},NM,null,null,{url})};
+  const open=blob=>{const url=URL.createObjectURL(blob),sw=stage.clientWidth,sh=stage.clientHeight,ww=Math.max(320,Math.min(500,sw-40));
+    addWin('pdf',{name:NM,page:1},NM,null,{x:Math.max(10,sw-ww-20),y:10,w:ww,h:Math.max(300,sh-20)},{url})};
+  /* учень: формули відкриваються лише в нього на екрані, на дошку нічого не додається */
+  let PV=null;
+  const panel=async()=>{
+    if(PV){PV.remove();PV=null;b.classList.remove('on');return}
+    const el=document.createElement('div');el.id='nmtpv';
+    el.innerHTML='<header><b>Формули НМТ</b><small>бачите тільки ви</small><button data-z="-" title="Дрібніше">−</button><button data-z="+" title="Крупніше">+</button><button data-z="x" title="Закрити">✕</button></header><div class="sc"></div>';
+    document.body.append(el);PV=el;b.classList.add('on');
+    const sc=el.querySelector('.sc');let Z=1,doc=null,lastW=0,tok=0,rz=0;
+    const build=async()=>{
+      if(!doc)return;const tk=++tok,W=Math.max(120,(sc.clientWidth-14)*Z);lastW=sc.clientWidth;
+      const keep=sc.scrollHeight?sc.scrollTop/sc.scrollHeight:0;sc.innerHTML='';
+      for(let i=1;i<=doc.numPages;i++){
+        const pg=await doc.getPage(i);if(tk!==tok)return;
+        const v0=pg.getViewport({scale:1}),k=W/v0.width,dpr=Math.min(window.devicePixelRatio||1,2),vp=pg.getViewport({scale:k*dpr});
+        const cv=document.createElement('canvas');cv.width=Math.floor(vp.width);cv.height=Math.floor(vp.height);cv.style.width=W+'px';cv.style.height=(v0.height*k)+'px';
+        sc.append(cv);await pg.render({canvasContext:cv.getContext('2d'),viewport:vp}).promise;if(tk!==tok)return;
+        if(i===1&&keep)sc.scrollTop=keep*sc.scrollHeight;
+      }
+    };
+    el.querySelector('header').addEventListener('click',e=>{const z=e.target.closest('[data-z]');if(!z)return;
+      if(z.dataset.z==='x'){panel();return}Z=Math.max(.6,Math.min(3,Z*(z.dataset.z==='+'?1.25:.8)));build()});
+    /* перетягування за заголовок */
+    const hd=el.querySelector('header');
+    hd.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;e.preventDefault();const r=el.getBoundingClientRect(),dx=e.clientX-r.left,dy=e.clientY-r.top;
+      const mv=ev=>{el.style.left=Math.max(0,Math.min(innerWidth-80,ev.clientX-dx))+'px';el.style.top=Math.max(0,Math.min(innerHeight-40,ev.clientY-dy))+'px';el.style.right='auto'};
+      const up=()=>{removeEventListener('pointermove',mv,true);removeEventListener('pointerup',up,true)};
+      addEventListener('pointermove',mv,true);addEventListener('pointerup',up,true)});
+    try{new ResizeObserver(()=>{clearTimeout(rz);rz=setTimeout(()=>{if(Math.abs(sc.clientWidth-lastW)>8)build()},250)}).observe(sc)}catch(e){}
+    try{const blob=(await own())||builtin(),lib=await loadPdfjs();doc=await lib.getDocument({data:new Uint8Array(await blob.arrayBuffer())}).promise;if(PV===el)build()}
+    catch(e){sc.innerHTML='<p style="padding:16px">Не вдалося відкрити формули.</p>'}
+  };
   const reopen=async blob=>{const p=pages[cur],w=winOf(p);if(w){await removeWins(p,[w],p.strokes.length);open(blob)}};
   const choose=()=>pickPdf(async f=>{if(!f||/\.docx?$/i.test(f.name)){toast('Оберіть файл PDF.');return}
     await IDB.put('nmt-pdf2',f);await reopen(f);toast('Готово: кнопка НМТ тепер відкриває ваш файл.',3500)});
   b.onclick=async()=>{
+    if(CO.on&&CO.role==='s'&&!winOf(pages[cur])){panel();return}
     const p=pages[cur],w=winOf(p);
     if(w){await removeWins(p,[w],p.strokes.length);try{redraw(p);hint(p)}catch(e){}return}
     open((await own())||builtin());
@@ -10480,10 +10562,10 @@ window.pgLines=function(c,p,sw,OH,y0){if(!p||p.pt!=='lines'||p.bg==='grid')retur
   m.addEventListener('click',async e=>{const x=e.target.closest('[data-n]');if(!x)return;m.hidden=true;
     if(x.dataset.n==='pick')choose();else{await IDB.put('nmt-pdf2',null);await reopen(builtin());toast('Кнопка НМТ знову відкриває вбудовані формули.',3000)}});
   document.addEventListener('pointerdown',e=>{if(!m.hidden&&!e.target.closest('#nmtmenu,#nmtbtn'))m.hidden=true},true);
-  b.addEventListener('contextmenu',e=>{e.preventDefault();showMenu()});
-  let lp=0;b.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'){clearTimeout(lp);lp=setTimeout(()=>{lp=-1;showMenu()},700)}});
+  b.addEventListener('contextmenu',e=>{e.preventDefault();if(CO.on&&CO.role==='s')return;showMenu()});
+  let lp=0;b.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'){clearTimeout(lp);lp=setTimeout(()=>{lp=-1;if(!(CO.on&&CO.role==='s'))showMenu()},700)}});
   b.addEventListener('pointerup',()=>{clearTimeout(lp)});
-  setInterval(()=>{const on=!!winOf(pages[cur]);b.classList.toggle('on',on)},700);
+  setInterval(()=>{const on=!!winOf(pages[cur])||!!PV;b.classList.toggle('on',on);if(PV&&!(CO.on&&CO.role==='s')){PV.remove();PV=null}},700);
 })();
 
 /* ---- Esc: будь-який інструмент → стрілочка (вибір) ---- */
@@ -10575,14 +10657,18 @@ addEventListener('keydown',e=>{
 })();
 
 /* ---- широкий листок: місце праворуч, прокрутка двома пальцями в усі боки, огляд щипком ---- */
+/* однакові значки для розширення листка: стрілка до риски (праворуч/ліворуч/вниз/вгору) */
+const NAVI=(()=>{const g=r=>'<svg viewBox="0 0 24 24" width="20" height="20" style="transform:rotate('+r+'deg)" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h13M12 7l5 5-5 5M20.5 5v14"/></svg>';
+  return {r:g(0),l:g(180),d:g(90),u:g(270)}})();
+window.IVX=NAVI.d;window.IVL=NAVI.u;
 function hnavSync(){const p=pages[cur],n=document.getElementById('hnav');if(!p||!n)return;
   n.classList.toggle('sc',!!p.extX);const a=document.getElementById('hadd');if(a)a.disabled=(p.extX||0)>=12;
   const l=document.getElementById('hless');if(l)l.hidden=!p.extX}
 (function(){
   const n=document.createElement('div');n.id='hnav';
   n.innerHTML='<button id="hlf" class="hs" title="Прокрутити ліворуч" aria-label="Ліворуч">◀</button><button id="hrg" class="hs" title="Прокрутити праворуч" aria-label="Праворуч">▶</button>'+
-    '<button id="hless" title="Прибрати останнє розширення праворуч" aria-label="Вужче" hidden>⇤</button>'+
-    '<button id="hadd" title="Розширити листок: додати місце праворуч" aria-label="Ширше">⇥</button>'+
+    '<button id="hless" title="Прибрати останнє розширення праворуч" aria-label="Вужче" hidden>'+NAVI.l+'</button>'+
+    '<button id="hadd" title="Розширити листок: додати місце праворуч" aria-label="Ширше">'+NAVI.r+'</button>'+
     '<button id="hovw" title="Огляд усього листка (або щипок двома пальцями на тачпаді). Клацніть місце — дошка перейде туди" aria-label="Огляд"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><rect x="8.5" y="8.5" width="7" height="7" rx="1.2"/></svg></button>';
   stage.append(n);
   const fl=()=>{if(CO.on)flushSoon(80)};
@@ -10592,8 +10678,8 @@ function hnavSync(){const p=pages[cur],n=document.getElementById('hnav');if(!p||
     setTimeout(()=>p.el.scrollTo({left:p.el.scrollLeft+p.stepX,behavior:'smooth'}),30)};
   let lt=0;const ls=document.getElementById('hless');
   ls.onclick=()=>{const p=pages[cur];if(!p||!p.extX)return;
-    if(!ls.classList.contains('ask')){ls.classList.add('ask');ls.textContent='Скасувати?';clearTimeout(lt);lt=setTimeout(()=>{ls.classList.remove('ask');ls.textContent='⇤'},3000);return}
-    clearTimeout(lt);ls.classList.remove('ask');ls.textContent='⇤';
+    if(!ls.classList.contains('ask')){ls.classList.add('ask');ls.textContent='Скасувати?';clearTimeout(lt);lt=setTimeout(()=>{ls.classList.remove('ask');ls.innerHTML=NAVI.l},3000);return}
+    clearTimeout(lt);ls.classList.remove('ask');ls.innerHTML=NAVI.l;
     const sw=stage.clientWidth||p.W0,nW=p.extX>1?Math.max(p.W0,sw)+(p.extX-1)*p.stepX:p.W0;let busy=false;
     try{const k=cvD(p.cv),x0=Math.floor(nW*k);if(x0<p.cv.width){const d=p.ctx.getImageData(x0,0,p.cv.width-x0,p.cv.height).data;for(let i=3;i<d.length;i+=4)if(d[i]){busy=true;break}}}catch(e){}
     if(!busy&&p.wins.some(w=>w.offsetLeft+w.offsetWidth>nW))busy=true;
@@ -10623,16 +10709,26 @@ function hnavSync(){const p=pages[cur],n=document.getElementById('hnav');if(!p||
   document.getElementById('hovw').onclick=()=>OVR?closeOv():openOv();
   addEventListener('keydown',e=>{if(e.key==='Escape'&&OVR){closeOv();e.stopImmediatePropagation()}},true);
   /* щипок на тачпаді (Chrome/Safari надсилають його як прокрутку з Ctrl) */
+  /* Щипок розводимо — браузер сам збільшує (так само, як на будь-якому сайті).
+     Зводимо, коли вже звичайний розмір і листок більший за екран — відкривається огляд. */
+  const zoomed=()=>{const v=window.visualViewport;return (v&&v.scale>1.01)||(outerWidth&&innerWidth<outerWidth*0.93)};
   stage.addEventListener('wheel',e=>{
     if(!e.ctrlKey){if(OVR)e.preventDefault();return}
-    if(e.target.closest&&e.target.closest('.win'))return;
+    if(OVR){e.preventDefault();const now=Date.now();if(now-accT>350)acc=0;accT=now;acc+=e.deltaY;if(acc<-45){acc=0;closeOv({x:e.clientX,y:e.clientY})}return}
+    if(e.deltaY<0||zoomed()){acc=0;return}
+    const p=pages[cur];if(!p)return;
+    const k=cvD(p.cv),W=Math.round(p.cv.width/k),H=p.ext?Math.round(p.cv.height/k):stage.clientHeight;
+    if(W<=stage.clientWidth+4&&H<=stage.clientHeight+4)return;
     e.preventDefault();
     const now=Date.now();if(now-accT>350)acc=0;accT=now;acc+=e.deltaY;
-    if(!OVR&&acc>45){acc=0;openOv()}
-    else if(OVR&&acc<-45){acc=0;closeOv({x:e.clientX,y:e.clientY})}
+    if(acc>45){acc=0;openOv()}
   },{passive:false,capture:true});
   const go1=go;go=function(){if(OVR)closeOv();const r=go1.apply(this,arguments);try{hnavSync()}catch(e){}return r};
   hnavSync();setInterval(hnavSync,1500);
+  /* «+»/«−» біля підпису переїжджають у стовпчик ▲▼ — поруч зі стрілками, у тому ж вигляді, що й ⇤ ⇥ */
+  try{const vn=document.getElementById('vnav'),vl=document.getElementById('vless'),vx=document.getElementById('vext');
+    if(vn&&vl&&vx){vn.append(vl,vx);vx.innerHTML=NAVI.d;if(!vl.classList.contains('ask'))vl.innerHTML=NAVI.u;
+      vx.setAttribute('aria-label','Довше');vl.setAttribute('aria-label','Коротше');vl.title='Прибрати останнє продовження знизу'}}catch(e){}
 })();
 
 /* ---- Cmd/Ctrl+A: виділити все намальоване на сторінці (потім Delete — видалити, або перетягнути) ---- */
