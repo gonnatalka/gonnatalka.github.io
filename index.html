@@ -831,6 +831,48 @@ body.zoom #colors .sw,body.zoom #mcolors .sw{width:19px;height:19px}
 #hnav button[hidden]{display:none!important}
 #hnav #hless.ask{font-size:12px;font-weight:600}
 #hnav button:disabled{opacity:.45}
+.ins-hide,.right .dk>.ins-hide,.right .dk>#pdfbtn.ins-hide,.right .dk>#newggb.ins-hide{display:none!important}
+.right .dk>#insbtn{width:auto!important;min-width:0!important;height:34px;padding:0 12px 0 9px!important;gap:6px}
+#insbtn{display:inline-flex!important;align-items:center;gap:6px;padding:0 12px;color:#3d5bd9;background:rgba(61,91,217,.1);border-color:transparent;font:700 13px Onest,system-ui,sans-serif}
+#insbtn:hover{background:rgba(61,91,217,.18)}
+#insmenu{position:fixed;z-index:2000010;width:300px;padding:6px;border-radius:14px;background:#fff;border:1px solid #d6dbe6;box-shadow:0 10px 30px rgba(20,30,60,.18);display:flex;flex-direction:column;gap:2px}
+#insmenu[hidden]{display:none}
+#insmenu button{display:flex;align-items:center;gap:12px;width:100%;height:auto;min-height:48px;padding:6px 10px;border:0;background:none;border-radius:10px;text-align:left;cursor:pointer;color:var(--ink,#223)}
+#insmenu button:hover{background:#f1f4fa}
+#insmenu .ii{width:30px;height:30px;flex:none;display:grid;place-items:center;font:800 11px Onest,system-ui,sans-serif;font-style:normal;color:#3d5bd9}
+#insmenu .ii svg,#insmenu .ii img{max-width:26px;max-height:26px;width:26px;height:26px}
+#insmenu span{display:flex;flex-direction:column;gap:1px}
+#insmenu b{font:700 14px Onest,system-ui,sans-serif}
+#insmenu small{font:400 12px Onest,system-ui,sans-serif;color:var(--mute,#667)}
+#startscr{position:fixed;inset:0;z-index:2147483100;display:grid;place-items:center;background:rgba(238,240,243,.82);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);font-family:Onest,system-ui,sans-serif}
+#startscr .sbox{background:#fff;border-radius:20px;box-shadow:0 20px 60px rgba(20,30,60,.22);padding:32px 36px 26px;width:min(760px,92vw);max-height:86vh;display:flex;flex-direction:column}
+#startscr h1{margin:0;font:800 26px Onest,system-ui,sans-serif;color:var(--ink)}
+#startscr .ssub{margin:6px 0 20px;color:#5b6478;font-size:14px}
+#startscr .sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;overflow:auto;padding:2px}
+#startscr .scard{display:flex;flex-direction:column;align-items:center;gap:8px;padding:18px 10px 14px;border:1.5px solid var(--line);border-radius:16px;background:#fff;cursor:pointer;font:inherit;color:var(--ink)}
+#startscr .scard:hover{border-color:var(--accent);box-shadow:0 4px 16px rgba(40,60,160,.14)}
+#startscr .scard .av{width:56px;height:56px;font-size:20px}
+#startscr .scard b{font-size:15px;font-weight:700;text-align:center}
+#startscr .scard small{min-height:15px;font-size:12px;color:#1f9d6b;font-weight:600}
+#startscr .scard.on{border-color:#1f9d6b;background:#f1fbf6}
+#startscr .sload{grid-column:1/-1;color:#5b6478;margin:10px 0}
+#startscr .sin{grid-column:1/-1;text-align:center;padding:10px}
+#startscr .sfoot{display:flex;gap:10px;justify-content:space-between;margin-top:20px;flex-wrap:wrap}
+#startscr .sfoot button,#startscr .sprim{font:600 14px Onest,system-ui,sans-serif;padding:11px 18px;border-radius:12px;border:1.5px solid var(--line);background:#fff;cursor:pointer;color:var(--ink)}
+#startscr .sfoot button:hover{border-color:var(--accent)}
+#startscr .sprim{background:var(--accent);border-color:var(--accent);color:#fff}
+#ownwarn{position:fixed;left:50%;top:76px;transform:translateX(-50%);z-index:2147483000;display:flex;align-items:center;gap:8px;padding:10px 12px 10px 16px;border-radius:14px;background:#fff4e5;border:1.5px solid #f5a524;box-shadow:0 8px 28px rgba(20,30,60,.2);font:500 14px Onest,system-ui,sans-serif;color:#5a3a00}
+#ownwarn[hidden]{display:none}
+#ownwarn button{font:600 13px Onest,system-ui,sans-serif;padding:7px 12px;border-radius:10px;border:0;background:#1f9d6b;color:#fff;cursor:pointer}
+#ownwarn button.x{background:transparent;color:#5a3a00;padding:6px 8px}
+.win .grip.edge{background:none!important;opacity:1!important;border-radius:0!important;z-index:3}
+.win .grip.edge.e-n{left:14px!important;right:14px!important;top:0px!important;bottom:auto!important;width:auto!important;height:7px!important;cursor:ns-resize!important}
+.win .grip.edge.e-s{left:14px!important;right:22px!important;bottom:0px!important;top:auto!important;width:auto!important;height:7px!important;cursor:ns-resize!important}
+.win .grip.edge.e-e{top:14px!important;bottom:22px!important;right:0px!important;left:auto!important;width:7px!important;height:auto!important;cursor:ew-resize!important}
+.win .grip.edge.e-w{top:14px!important;bottom:14px!important;left:0px!important;right:auto!important;width:7px!important;height:auto!important;cursor:ew-resize!important}
+.win .grip.edge.e-ne{right:0px!important;top:0px!important;left:auto!important;bottom:auto!important;width:14px!important;height:14px!important;cursor:nesw-resize!important}
+.win .grip.edge.e-nw{left:0px!important;top:0px!important;right:auto!important;bottom:auto!important;width:14px!important;height:14px!important;cursor:nwse-resize!important}
+.win .grip.edge.e-sw{left:0px!important;bottom:0px!important;right:auto!important;top:auto!important;width:14px!important;height:14px!important;cursor:nesw-resize!important}
 #vnav{align-items:flex-end}
 #vnav button{height:40px;min-width:40px;width:auto;padding:0 10px;display:grid;place-items:center;border-radius:12px;font-size:17px}
 #vnav .vs{width:auto;height:40px;padding:0 10px;font-size:17px}
@@ -1098,10 +1140,8 @@ button.anclr{position:relative}button.anclr.ask{background:#d93a2f!important;col
 
   <h3>Писати й малювати</h3>
   <ul>
-   <li><b>Олівець звичайний:</b> малює саме те, що ви накреслили, нічого не вирівнює.</li>
-   <li><b>Олівець розумний</b> (P): робить рівними лінії, трикутники, чотирикутники, кола, еліпси. Намалюйте й притримайте олівець на пів секунди: фігура вирівняється. Дві рівні лінії, що перехрещуються, стають осями координат зі стрілками. Біля осей розпізнає параболу й гіперболу. Трикутник стає рівностороннім лише тоді, коли його сторони майже однакові; якщо рівні тільки дві сторони, він стає рівнобедреним. Коротка лінія теж вирівнюється: досить провести дві-три клітинки (приблизно від 1 см), і вона стане рівною, як довга.</li>
-   <li><b>Ручка звичайна</b> (R): пише від руки, як справжня ручка.</li>
-   <li><b>Стрілка на кінці прямої:</b> двічі швидко клацніть розумним олівцем на кінці прямої.</li>
+   <li><b>Олівець</b> (P): пише від руки — цифри, букви й малюнки лишаються такими, як ви їх написали. Щоб фігура стала рівною, намалюйте її і, не відпускаючи, притримайте олівець на пів секунди: рівними стають лінії, трикутники, чотирикутники, кола, еліпси. Дві рівні лінії, що перехрещуються, стають осями координат зі стрілками. Біля осей розпізнає параболу й гіперболу. Трикутник стає рівностороннім лише тоді, коли його сторони майже однакові; якщо рівні тільки дві сторони, він стає рівнобедреним. Коротка лінія теж вирівнюється: досить провести дві-три клітинки (приблизно від 1 см) і притримати, і вона стане рівною, як довга.</li>
+   <li><b>Стрілка на кінці прямої:</b> двічі швидко клацніть олівцем на кінці прямої.</li>
    <li><b>Точка</b> (D): клацніть, щоб поставити точку. Біля кінця прямої точка стає точно на кінець. На сторінці «Клітинка» точка сама стає у вузол сітки. Коли обрано «Точку» чи «Порожню точку», поруч із товщиною з’являється перемикач із сіточкою: увімкнений (кружечок у вузлі) — точки стають у вузли клітинок, вимкнений (кружечок між лініями) — точка стає саме там, де клацнули. На вершини (і готових фігур, і тіл), кінці й перетини ліній точка стає в обох випадках. Дошка запам’ятовує вибір.</li>
    <li><b>Пунктир:</b> протягніть, і з'явиться пряма пунктирна лінія (наприклад, невидиме ребро). Кінці стають на точки й вершини, зокрема на вершини готових фігур і тіл (куба, піраміди, призми), на середини й основи висот, на центри кіл, біля лінійки лінія йде вздовж її краю. Пунктирну лінію можна пересувати й витирати, як звичайну.</li>
    <li><b>Порожня точка</b> (кружечок без заливки, стоїть поруч зі звичайною точкою): клацніть, і стане виколота точка; лінія графіка під нею не видна. Стає на кінці відрізків, перетини й вузли так само, як звичайна точка.</li>
@@ -2195,6 +2235,7 @@ function newPage(){
   const arm=()=>{clearTimeout(holdT);if(s&&s.tool!=='eraser'&&s.tool!=='ink'&&!s.plain&&!zoomMode)holdT=setTimeout(snap,520)};
   function snap(){
     if(!s||s.snap||s.pts.length<2)return;
+    if(window.PEN1){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const q of s.pts){x0=Math.min(x0,q.x);y0=Math.min(y0,q.y);x1=Math.max(x1,q.x);y1=Math.max(y1,q.y)}if(Math.max(x1-x0,y1-y0)<26)return}
     const r=recognizeIn(p,s.pts,false);if(!r)return;gridPoly(p,r);
     s.snap={type:'shape',id:s.id,tool:s.tool,color:s.color,w:s.w,shape:r};
     p.lctx.clearRect(0,0,W,H);render(p.lctx,s.snap);
@@ -2290,9 +2331,10 @@ function newPage(){
     if(s.dash)it={type:'shape',id:s.id,tool:'pen',color:s.color,w:s.w,shape:dashShape(p,s.pts,false,s.solid)};
     else if(s.snap)it=s.snap;
     else if(s.tool!=='eraser'&&(ri2=instSnap(p,s.pts)))it={type:'shape',id:s.id,tool:s.tool,color:s.color,w:s.w,shape:ri2};
-    else if(s.tool==='pen'&&!s.plain&&!zoomMode){const r=recognizeIn(p,s.pts,true);if(r)gridPoly(p,r);if(r)it={type:'shape',id:s.id,tool:s.tool,color:s.color,w:s.w,shape:r}}
+    else if(s.tool==='pen'&&!s.plain&&!zoomMode&&!window.PEN1){const r=recognizeIn(p,s.pts,true);if(r)gridPoly(p,r);if(r)it={type:'shape',id:s.id,tool:s.tool,color:s.color,w:s.w,shape:r}}
     p.drawing=false;
-    if(zoomMode&&it===s&&(s.tool==='pen'||s.tool==='marker'||s.tool==='ink')&&s.pts.length>3)s.pts=chaikin(s.pts,2);else if(it===s&&s.tool==='ink'&&!s.hw&&window.inkSm)s.pts=inkSm(s.pts);
+    if(zoomMode&&it===s&&(s.tool==='pen'||s.tool==='marker'||s.tool==='ink')&&s.pts.length>3)s.pts=chaikin(s.pts,2);
+    else if(window.penSmooth&&it===s&&s.tool==='pen'&&!s.plain&&!s.dash&&s.pts.length>4)s.pts=penSmooth(s.pts);else if(it===s&&s.tool==='ink'&&!s.hw&&window.inkSm)s.pts=inkSm(s.pts);
     if(s.tool!=='eraser'){render(p.ctx,it);p.lctx.clearRect(0,0,W,H)}
     it.t=Date.now();
     const axes=false;
@@ -8825,7 +8867,7 @@ _ck();setInterval(_ck,1500);
    чужі зміни накладає на свою дошку, не чіпаючи того, що людина саме зараз малює чи пересуває. */
 {
 const LS={get(k){try{const v=JSON.parse(localStorage.getItem(k)||'null');return v==null&&k==='doshka.fb'?DEFDB:v}catch(e){return k==='doshka.fb'?DEFDB:null}},set(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const VER='2026-12-10f';
+const VER='2026-12-10k';
 /* налаштування Firebase для входу вчителя через Google (ключ не секретний) */
 const FBC={apiKey:'AIzaSyCqlsscahOHB7P-7Z1OUHpGceb_lem0HPg',authDomain:'doshka-gonnatalka.firebaseapp.com',projectId:'doshka-gonnatalka'};
 const DEFDB='doshka-gonnatalka-default-rtdb.europe-west1.firebasedatabase.app';
@@ -9375,8 +9417,21 @@ if(typeof dashShape==='function'){
   /* групи інструментів: одна кнопка на панелі, а вид вибирається у віконці */
   const GROUPS=[
     {k:'pt',name:'Точка',m:[['dot','Зафарбована'],['hdot','Порожня']]},
-    {k:'pc',name:'Олівець',m:[['pencil','Звичайний'],['pen','Розумний'],['ink','Ручка']]}
   ];
+  /* один олівець замість трьох: пише від руки, а притримали на кінці — фігура стає рівною */
+  window.PEN1=true;
+  /* легке згладжування письма: прибирає тремтіння мишки й тачпада, форма букв і цифр лишається */
+  window.penSmooth=pts=>{
+    const S=2.5,r=[{x:pts[0].x,y:pts[0].y}];let acc=0;
+    for(let i=1;i<pts.length;i++){let a=pts[i-1],b=pts[i],d=Math.hypot(b.x-a.x,b.y-a.y);
+      while(acc+d>=S){const k=(S-acc)/d;a={x:a.x+(b.x-a.x)*k,y:a.y+(b.y-a.y)*k};r.push(a);d=Math.hypot(b.x-a.x,b.y-a.y);acc=0}acc+=d}
+    const L=pts[pts.length-1];r.push({x:L.x,y:L.y});
+    if(r.length<5)return pts;
+    let q=r;for(let k=0;k<3;k++){const n=q.map(z=>({...z}));for(let i=1;i<q.length-1;i++){n[i].x=(q[i-1].x+2*q[i].x+q[i+1].x)/4;n[i].y=(q[i-1].y+2*q[i].y+q[i+1].y)/4}q=n}
+    const out=q.map(z=>({x:Math.round(z.x*10)/10,y:Math.round(z.y*10)/10}));if(pts[0].t!=null)out[0].t=pts[0].t;return out};
+  ['pencil','ink'].forEach(t=>{const b=tools.querySelector('button[data-tool="'+t+'"]');if(b)b.classList.add('tg-hide')});
+  {const b=tools.querySelector('button[data-tool="pen"]');if(b){b.classList.remove('tg-hide');b.title='Олівець: пишіть від руки. Щоб фігура стала рівною — намалюйте її й притримайте на пів секунди. Двічі клацніть на кінці прямої — стрілка';const sp=b.querySelector('span');if(sp)sp.textContent='Олівець'}}
+  setTimeout(()=>{try{if(tool==='pencil'||tool==='ink')pick('pen')}catch(e){}},0);
   const gOf=t=>GROUPS.find(g=>g.m.some(x=>x[0]===t));
   const gbtn=t=>tools.querySelector('button[data-tool="'+t+'"]');
   function gShow(t){const g=gOf(t);if(!g)return;g.m.forEach(([x])=>{const b=gbtn(x);if(b)b.classList.toggle('tg-hide',x!==t)});LS.set('doshka.tg.'+g.k,t)}
@@ -9489,7 +9544,7 @@ if(typeof dashShape==='function'){
   stage.addEventListener('pointerdown',()=>hide(),true);
   addEventListener('pointerup',e=>{
     if(typeof tool!=='string'||tool!=='move')return;
-    if(e.target.closest&&e.target.closest('#tpop,.bar,#collbar,#colldlg,#pgdock,.win,#fbar,#tbar,.menu,dialog,#savemenu,#ggbmenu,#nmtmenu,#tmpop,#tmpill,#pgname'))return;
+    if(e.target.closest&&e.target.closest('#tpop,.bar,#collbar,#colldlg,#pgdock,.win,#fbar,#tbar,.menu,dialog,#savemenu,#ggbmenu,#nmtmenu,#insmenu,#trnmenu,#tmpop,#tmpill,#pgname'))return;
     const x=e.clientX,y=e.clientY;setTimeout(()=>showSelPop(x,y),90);
   },true);
   document.addEventListener('pointerdown',e=>{if(!tp.hidden&&!e.target.closest('#tpop,#tools'))hide()},true);
@@ -10115,6 +10170,53 @@ if(QR&&QH){
   else joinS();
 }
 
+/* ---- стартовий екран учителя: спершу вибираємо учня, щоб не писати на своїй дошці, коли учень чекає ---- */
+(function(){
+  if(QR||PURE_ST||!LS.get('doshka.fb'))return;
+  const el=document.createElement('div');el.id='startscr';
+  el.innerHTML='<div class="sbox"><h1>З ким працюємо?</h1><p class="ssub">Оберіть учня — відкриється його дошка, і він бачитиме все, що ви пишете.</p><div class="sgrid"><p class="sload">Завантажую учнів…</p></div>'+
+    '<div class="sfoot"><button data-s="own">Моя дошка — без учня</button><button data-s="list">Додати учня, посилання…</button></div></div>';
+  document.body.append(el);
+  let tm=0;
+  const close=()=>{clearInterval(tm);el.remove();document.removeEventListener('keydown',key,true)};
+  const key=e=>{if(e.key==='Escape'){e.stopImmediatePropagation();close()}};
+  document.addEventListener('keydown',key,true);
+  const render=()=>{
+    const g=el.querySelector('.sgrid');if(!g)return;
+    const rows=Object.entries(SL.list).sort((a,b)=>(SL.on[b[0]]?1:0)-(SL.on[a[0]]?1:0)||String(a[1].n).localeCompare(String(b[1].n),'uk'));
+    if(!SL.ready)return;
+    if(!rows.length){g.innerHTML='<p class="sload">Учнів ще немає. Натисніть «Додати учня» внизу.</p>';return}
+    const h=rows.map(([r,x])=>'<button class="scard'+(SL.on[r]?' on':'')+'" data-r="'+esc(r)+'">'+ava(r)+'<b>'+esc(x.n||'Без імені')+'</b><small>'+(SL.on[r]?'● зараз на дошці — чекає':'')+'</small></button>').join('');
+    if(g._h!==h){g._h=h;g.innerHTML=h}
+  };
+  el.addEventListener('click',async e=>{
+    const b=e.target.closest('button');if(!b)return;
+    if(b.dataset.r){const r=b.dataset.r;close();openStudent(r,(SL.list[r]||{}).n||'');return}
+    if(b.dataset.s==='own'){close();return}
+    if(b.dataset.s==='list'){close();showList();return}
+    if(b.dataset.s==='in'){b.disabled=true;try{await signIn();await watchStudents();start()}catch(x){b.disabled=false}}
+  });
+  async function start(){
+    if(authOn()){let u=null;try{u=await whoami()}catch(e){}
+      if(!u){el.querySelector('.sgrid').innerHTML='<div class="sin"><p>Увійдіть у свій акаунт Google, щоб побачити своїх учнів.</p><button data-s="in" class="sprim">Увійти через Google</button></div>';return}}
+    try{await watchStudents()}catch(e){}
+    render();clearInterval(tm);tm=setInterval(render,1000);
+  }
+  start();
+})();
+/* ---- нагадування: пишете на своїй дошці, а учень уже чекає на своїй ---- */
+(function(){
+  let last=0;const w=document.createElement('div');w.id='ownwarn';w.hidden=true;document.body.append(w);
+  w.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;w.hidden=true;if(b.dataset.r)openStudent(b.dataset.r,(SL.list[b.dataset.r]||{}).n||'')});
+  stage.addEventListener('pointerdown',()=>{
+    if(CO.on||!isT()||Date.now()-last<60000)return;
+    const on=Object.keys(SL.list).filter(r=>SL.on[r]);if(!on.length)return;
+    last=Date.now();
+    w.innerHTML='<span>Ви на <b>своїй</b> дошці — учень вас не бачить.</span>'+on.slice(0,3).map(r=>'<button data-r="'+esc(r)+'">Перейти до: '+esc(SL.list[r].n||'учня')+'</button>').join('')+'<button class="x" title="Закрити">✕</button>';
+    w.hidden=false;clearTimeout(w._t);w._t=setTimeout(()=>{w.hidden=true},12000);
+  },true);
+})();
+
 /* ---- прив'язка: один перемикач для ліній, циркуля, лінійки, транспортира й побудов ---- */
 (function(){
   let SNAP=LS.get('doshka.snap')!==false,inDot=0;
@@ -10455,7 +10557,7 @@ window.pgLines=function(c,p,sw,OH,y0){if(!p||p.pt!=='lines'||p.bg==='grid')retur
 
 /* ---- випадні меню самі ховаються, якщо ними не користуються (як віконця інструментів) ---- */
 (function(){
-  const IDS=['instgrp','figmenu','mkmenu','grmenu','cnmenu','bgmenu','savemenu','ggbmenu','tmpop','nmtmenu','trnmenu'];
+  const IDS=['instgrp','figmenu','mkmenu','grmenu','cnmenu','bgmenu','savemenu','ggbmenu','tmpop','nmtmenu','trnmenu','insmenu'];
   const arm=el=>{
     if(!el||el._ah)return;el._ah=1;let T=0,inside=false;
     const later=ms=>{clearTimeout(T);T=setTimeout(function f(){if(el.hidden)return;
@@ -10472,6 +10574,29 @@ window.pgLines=function(c,p,sw,OH,y0){if(!p||p.pt!=='lines'||p.bg==='grid')retur
   go();setTimeout(go,1500);
 })();
 
+
+
+/* ---- розмір вікна можна міняти за будь-який край і кут, не лише за синій куточок ---- */
+(function(){
+  const MIN=k=>k==='shade'?[50,40]:k==='link'?[150,76]:k==='s3d'?[160,150]:[260,120];
+  const SIDES=['n','s','e','w','ne','nw','sw'];
+  const can=w=>{if(!w._d||w._d.locked)return false;const g=w.querySelector('.grip');return !g||getComputedStyle(g).display!=='none'};
+  const aw=addWin;addWin=function(kind){
+    const w=aw.apply(this,arguments);
+    if(!w||kind==='img')return w;
+    const [mw,mh]=MIN(kind);
+    SIDES.forEach(c=>{
+      const g=document.createElement('i');g.className='grip edge e-'+c;w.append(g);
+      track(g,()=>can(w)?{x:w.offsetLeft,y:w.offsetTop,w:w.offsetWidth,h:w.offsetHeight}:null,(s,dx,dy)=>{
+        if(c.includes('e'))w.style.width=Math.max(mw,s.w+dx)+'px';
+        if(c.includes('s'))w.style.height=Math.max(mh,s.h+dy)+'px';
+        if(c.includes('w')){const nw=Math.max(mw,Math.min(s.w-dx,s.x+s.w));w.style.width=nw+'px';w.style.left=Math.max(0,s.x+s.w-nw)+'px'}
+        if(c.includes('n')){const nh=Math.max(mh,Math.min(s.h-dy,s.y+s.h));w.style.height=nh+'px';w.style.top=Math.max(0,s.y+s.h-nh)+'px'}
+      });
+    });
+    return w;
+  };
+})();
 
 /* ---- вставлені сторінки й тренажери (iframe): менше вікно — дрібніший вміст, більше — крупніший.
    Базовий розмір вікна (zb) один для всіх, тож у вчителя й учня вміст розкладений однаково. ---- */
@@ -10891,6 +11016,41 @@ addEventListener('keydown',e=>{
   document.addEventListener('pointerdown',e=>{if(!m.hidden&&!e.target.closest('#trnmenu,#trnbtn'))m.hidden=true},true);
   addEventListener('keydown',e=>{if(e.key==='Escape')m.hidden=true});
   IDB.get('trn-dir').then(d=>{if(d&&d.kind==='directory')DIR=d});
+})();
+
+/* ---- одна кнопка «Вставити»: GeoGebra, тренажери, сторінки й відео, посилання, зображення, PDF ---- */
+(function(){
+  const gb=$('#newggb');if(!gb)return;
+  const ITEMS=[
+    ['newggb','GeoGebra','нове полотно для графіків і побудов',()=>gb.click()],
+    ['ggbfile','Файл GeoGebra (.ggb)','готовий файл з комп’ютера',()=>{const f=$('#ggbfile');f&&f.click()}],
+    ['trnbtn','Тренажер з моєї папки','HTML-тренажери з комп’ютера',null],
+    ['embed','Сторінка, відео, тест','вбудувати посилання чи код',()=>{const f=$('#embed');f&&f.click()}],
+    ['linkbtn','Посилання-кнопка','відкриває сайт у новій вкладці',()=>{const f=$('#linkbtn');f&&f.click()}],
+    ['imgbtn','Зображення','картинка або скріншот з комп’ютера',()=>{const f=$('#imgbtn');f&&f.click()}],
+    ['pdfbtn','Підручник PDF або Word','гортати, збільшувати, писати поверх',()=>{const f=$('#pdfbtn');f&&f.click()}]
+  ];
+  const b=document.createElement('button');b.id='insbtn';b.className='wide';b.setAttribute('aria-haspopup','menu');b.setAttribute('aria-label','Вставити');
+  b.title='Вставити на дошку: GeoGebra, тренажер, сторінку чи відео, посилання, зображення, підручник';
+  b.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M12 8v8M8 12h8"/></svg><span>Вставити</span>';
+  gb.before(b);
+  const hideAll=()=>ITEMS.forEach(([id])=>{const e=document.getElementById(id);if(e)e.classList.add('ins-hide')});
+  hideAll();setTimeout(hideAll,0);setTimeout(hideAll,1500);
+  const m=document.createElement('div');m.id='insmenu';m.hidden=true;m.setAttribute('role','menu');document.body.append(m);
+  const avail=id=>{if(id==='ggbfile')id='newggb';const e=document.getElementById(id);if(!e)return false;e.classList.remove('ins-hide');const ok=getComputedStyle(e).display!=='none'&&!e.hidden;e.classList.add('ins-hide');return ok};
+  const icon=id=>{const e=document.getElementById(id);if(id==='ggbfile')return '<i class="ii tx">.ggb</i>';if(!e)return '<i class="ii"></i>';const c=e.cloneNode(true);c.querySelectorAll('span,small,b').forEach(x=>{if(!x.closest('svg'))x.remove()});return '<i class="ii">'+c.innerHTML+'</i>'};
+  const open=()=>{
+    m.innerHTML=ITEMS.filter(([id])=>avail(id)).map(([id,t,sub])=>'<button data-i="'+id+'" role="menuitem">'+icon(id)+'<span><b>'+t+'</b><small>'+sub+'</small></span></button>').join('');
+    const r=b.getBoundingClientRect();m.style.top=Math.round(r.bottom+8)+'px';m.style.left=Math.max(8,Math.min(innerWidth-310,Math.round(r.left)))+'px';m.hidden=false;
+  };
+  b.onclick=()=>{if(!m.hidden){m.hidden=true;return}open()};
+  m.addEventListener('click',e=>{const x=e.target.closest('[data-i]');if(!x)return;m.hidden=true;const id=x.dataset.i;
+    if(id==='trnbtn'){const t=$('#trnbtn');if(!t)return;const r=b.getBoundingClientRect();
+      t.classList.remove('ins-hide');const st=t.getAttribute('style')||'';t.style.cssText='position:fixed;left:'+r.left+'px;top:'+r.top+'px;width:'+r.width+'px;height:'+r.height+'px;visibility:hidden';
+      t.click();t.setAttribute('style',st);t.classList.add('ins-hide');return}
+    const it=ITEMS.find(z=>z[0]===id);if(it&&it[3])it[3]()});
+  document.addEventListener('pointerdown',e=>{if(!m.hidden&&!e.target.closest('#insmenu,#insbtn'))m.hidden=true},true);
+  addEventListener('keydown',e=>{if(e.key==='Escape')m.hidden=true});
 })();
 
 /* ---- позначки на підручнику (PDF) їздять разом зі сторінкою: прокрутка, переміщення вікна, масштаб ---- */
