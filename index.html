@@ -8884,9 +8884,9 @@ const CH=512*1024,MAXB=30*1024*1024;
 
 /* ---------- Firebase ---------- */
 let FBP=null;
-/* учневі вхід не потрібен: модуль входу вантажиться лише на пристрої вчителя */
+/* модуль входу потрібен і вчителю (Google), і учню (тихий анонімний вхід, щоб дошка відкривалася лише на його пристрої) */
 const PURE_ST=(()=>{try{return !!new URLSearchParams(location.search).get('r')&&!localStorage.getItem('doshka.tk')}catch(e){return false}})();
-const AUTH=!!FBC.apiKey&&!PURE_ST;
+const AUTH=!!FBC.apiKey;
 function loadFb(){
   if(window.firebase&&window.firebase.database&&(!AUTH||window.firebase.auth))return Promise.resolve(window.firebase);
   return FBP||(FBP=new Promise((ok,no)=>{
@@ -9716,16 +9716,19 @@ function resetWatch(){
 }
 function rulesText(email){
   const e=String(email||'').replace(/['"\\]/g,'');
-  /* T — учитель (вхід через Google); S — дошка учня існує; F — файл (підручник, зображення) */
+  /* T — учитель (вхід через Google); D — дошка учня існує; S — свій пристрій учня (тихий анонімний вхід); F — файл (підручник, зображення) */
   const T="auth != null && auth.token.email === '"+e+"' && auth.token.email_verified === true";
-  const S="root.child('rooms').child($room).child('d').exists()";
-  const F="$room.beginsWith('f') && !"+S;
+  const D="root.child('rooms').child($room).child('d').exists()";
+  const S="auth != null && root.child('rooms').child($room).child('own').child(auth.uid).exists()";
+  const F="auth != null && $room.beginsWith('f') && !"+D;
   return JSON.stringify({rules:{
     '.read':false,'.write':false,
     teachers:{'$uid':{'.read':'auth != null && auth.uid === $uid','.write':'auth != null && auth.uid === $uid'}},
     rooms:{'$room':{
       '.read':T,'.write':T,
-      d:{'.read':S,'.write':'data.exists() && newData.exists()'},
+      own:{'$uid':{'.read':'auth != null && auth.uid === $uid','.write':"auth != null && auth.uid === $uid && !data.exists() && newData.val() === true && "+D+" && (!root.child('rooms').child($room).child('own').exists() || root.child('rooms').child($room).child('claim').val() === true)"}},
+      claim:{'.write':'auth != null && !newData.exists() && newData.parent().child(\'own\').child(auth.uid).exists()'},
+      d:{'.read':S,'.write':S+' && data.exists() && newData.exists()'},
       u:{'.read':S,'$who':{'.write':S,'.validate':'newData.hasChildren() || newData.isString() || newData.isNumber()'}},
       cur:{'.read':S,'$who':{'.write':S}},
       ctl:{'.read':S},
@@ -9735,7 +9738,7 @@ function rulesText(email){
       fg:{'$f':{'.write':S+' && (!newData.exists() || newData.isNumber())'}},
       s:{'.read':F,'.write':F+' && !data.exists() && newData.isNumber() && newData.val() <= 44040192'},
       n:{'.read':F,'.write':F+' && !data.exists() && newData.isNumber() && newData.val() >= 1 && newData.val() <= 84'},
-      r:{'$rm':{'.write':F+" && root.child('rooms').child($rm).child('d').exists() && (!newData.exists() || newData.val() === true)"}},
+      r:{'$rm':{'.write':F+" && root.child('rooms').child($rm).child('own').child(auth.uid).exists() && (!newData.exists() || newData.val() === true)"}},
       gone:{'.write':F+' && !newData.exists()'},
       '$part':{'.read':F+' && $part.matches(/^c[0-9]{1,2}$/)','.write':F+' && $part.matches(/^c[0-9]{1,2}$/) && !data.exists()','.validate':'!$part.matches(/^c[0-9]+$/) || !newData.exists() || (newData.isString() && newData.val().length <= 524288)'}
     }}
@@ -9975,6 +9978,7 @@ function renderList(){
       '<span class="snm">'+esc(s.n||'Без імені')+'<small>'+(here?'ви зараз на цій дошці':on?'зараз на дошці':'не на дошці')+(SL.sz[r]?' · '+fmt(roomSize(r)):'')+'</small></span>'+
       (here?'':'<button class="primary" data-c="open">Відкрити</button>')+
       '<button data-c="lnk">Посилання</button>'+
+      '<button data-c="dev" title="Дозволити учню відкрити своє посилання ще на одному пристрої (новий телефон, інший комп’ютер)">Новий пристрій</button>'+
       '<button class="sdel" data-c="del" title="Видалити учня і його дошку" aria-label="Видалити учня">✕</button>'+
       (SL.open===r?'<div class="slnk"><input readonly value="'+esc(linkOf(r))+'"><span class="cnote" id="slcop"></span></div>':'')+
     '</div>';
@@ -10126,6 +10130,8 @@ function showDlg(st,note){
     h='<h2>Цієї дошки більше немає</h2><p>Учитель її видалив. Записи залишилися на екрані, поки ти не закриєш сторінку.</p><div class="row"><span class="sp"></span><button class="primary" data-c="close">Добре</button></div>';
   }else if(st==='nolink'){
     h='<h2>Посилання не працює</h2><p>Можливо, цю дошку видалили. Попроси в учителя нове посилання.</p><div class="row"><span class="sp"></span><button class="primary" data-c="close">Добре</button></div>';
+  }else if(st==='otherdev'){
+    h='<h2>Ця дошка відкривається лише на пристрої учня</h2><p>Якщо це твій новий телефон чи комп’ютер, попроси вчителя натиснути «Новий пристрій» біля твого імені, а тоді натисни «Спробувати ще».</p><div class="row"><span class="sp"></span><button data-c="close">Закрити</button><button class="primary" data-c="retry">Спробувати ще</button></div>';
   }else if(st==='joinerr'){
     h='<h2>Не вдалося відкрити дошку</h2>'+nt+'<p>Перевір інтернет і спробуй ще раз.</p><div class="row"><span class="sp"></span><button data-c="close">Закрити</button><button class="primary" data-c="retry">Спробувати ще</button></div>';
   }
@@ -10141,9 +10147,22 @@ dlg.addEventListener('change',e=>{
   if(CO.on&&CO.role==='t'&&CO.R){CO.name=n;CO.R.child('u/'+CO.me+'/n').set(n).catch(()=>{})}
 });
 const Q=new URLSearchParams(location.search),QR=(Q.get('r')||'').replace(/[^a-z0-9]/gi,''),QH=hostOf(Q.get('db'))||(Q.get('r')?DEFDB:'');
+/* учень: тихий анонімний вхід і прив’язка дошки до цього пристрою.
+   Перший пристрій, що відкрив посилання, стає «своїм». Ще один пристрій учитель дозволяє кнопкою «Новий пристрій».
+   'ok' — можна відкривати; 'no' — це чужий пристрій; 'na' — анонімний вхід недоступний, працюємо як раніше */
+async function bindDev(db,room){
+  const a=db.app&&db.app.auth?db.app.auth():null;if(!a)return 'na';
+  let u=a.currentUser||await new Promise(ok=>{const un=a.onAuthStateChanged(x=>{un();ok(x)})});
+  if(u&&!u.isAnonymous)return 'ok';
+  if(!u){try{u=(await a.signInAnonymously()).user}catch(e){console.warn('anon',e&&e.code);return 'na'}}
+  try{if((await db.ref('rooms/'+room+'/own/'+u.uid).once('value')).val())return 'ok'}catch(e){}
+  try{await db.ref('rooms/'+room).update({['own/'+u.uid]:true,claim:null});return 'ok'}
+  catch(e){return /permission/i.test(String(e&&(e.code||e.message)))?'no':'na'}
+}
 async function joinS(){
   say('Відкриваю дошку…');
   try{
+    if(QH===DEFDB&&(await bindDev(await connect(QH),QR))==='no'){say('');showDlg('otherdev');return}
     const db=await connect(QH),m=(await db.ref('rooms/'+QR+'/meta').once('value')).val();
     if(!m){say('');showDlg('nolink');return}
     await joinRoom(QR,QH,'s',m.n||'Учень');
@@ -10169,6 +10188,7 @@ dlg.addEventListener('click',async e=>{
   else if(c==='copyrules'){const t=$('#crules');let ok=false;try{await navigator.clipboard.writeText(t.value);ok=true}catch(x){t.select();try{ok=document.execCommand('copy')}catch(y){}}const m=$('#crcop');m.hidden=false;m.textContent=ok?'Скопійовано. Тепер вставте у Firebase.':'Виділено: натисніть Cmd+C.'}
   else if(c==='tpldel')dropTpl();
   else if(c==='open'&&r){const s=SL.list[r];dlg.close();openStudent(r,s&&s.n||'')}
+  else if(c==='dev'&&r){b.disabled=true;try{await (await dbc()).ref('rooms/'+r+'/claim').set(true);b.textContent='Дозволено ✓';b.title='Учень може відкрити посилання на новому пристрої. Дозвіл одноразовий.'}catch(x){b.disabled=false;b.textContent='Не вдалося'}}
   else if(c==='lnk'&&r){SL.open=SL.open===r?'':r;renderList();if(SL.open)copyLink(r)}
   else if(c==='del'&&r){
     if(!b.dataset.sure){b.dataset.sure='1';b.textContent='Видалити?';b.classList.add('sure');setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent='✕';b.classList.remove('sure')}},3000);return}
