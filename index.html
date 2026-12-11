@@ -9716,9 +9716,29 @@ function resetWatch(){
 }
 function rulesText(email){
   const e=String(email||'').replace(/['"\\]/g,'');
+  /* T — учитель (вхід через Google); S — дошка учня існує; F — файл (підручник, зображення) */
+  const T="auth != null && auth.token.email === '"+e+"' && auth.token.email_verified === true";
+  const S="root.child('rooms').child($room).child('d').exists()";
+  const F="$room.beginsWith('f') && !"+S;
   return JSON.stringify({rules:{
+    '.read':false,'.write':false,
     teachers:{'$uid':{'.read':'auth != null && auth.uid === $uid','.write':'auth != null && auth.uid === $uid'}},
-    rooms:{'$room':{'.read':true,'.write':"(auth != null && auth.token.email === '"+e+"' && auth.token.email_verified === true) || ($room.beginsWith('f') ? newData.exists() : (data.exists() && newData.exists()))"}}
+    rooms:{'$room':{
+      '.read':T,'.write':T,
+      d:{'.read':S,'.write':'data.exists() && newData.exists()'},
+      u:{'.read':S,'$who':{'.write':S,'.validate':'newData.hasChildren() || newData.isString() || newData.isNumber()'}},
+      cur:{'.read':S,'$who':{'.write':S}},
+      ctl:{'.read':S},
+      hx:{'.read':S,'.write':S},
+      meta:{'.read':S,sz:{'.write':S+' && newData.isNumber()'}},
+      fr:{'.read':S,'$f':{'.write':S+' && (!newData.exists() || newData.isNumber())'}},
+      fg:{'$f':{'.write':S+' && (!newData.exists() || newData.isNumber())'}},
+      s:{'.read':F,'.write':F+' && !data.exists() && newData.isNumber() && newData.val() <= 44040192'},
+      n:{'.read':F,'.write':F+' && !data.exists() && newData.isNumber() && newData.val() >= 1 && newData.val() <= 84'},
+      r:{'$rm':{'.write':F+" && root.child('rooms').child($rm).child('d').exists() && (!newData.exists() || newData.val() === true)"}},
+      gone:{'.write':F+' && !newData.exists()'},
+      '$part':{'.read':F+' && $part.matches(/^c[0-9]{1,2}$/)','.write':F+' && $part.matches(/^c[0-9]{1,2}$/) && !data.exists()','.validate':'!$part.matches(/^c[0-9]+$/) || !newData.exists() || (newData.isString() && newData.val().length <= 524288)'}
+    }}
   }},null,2);
 }
 async function joinRoom(room,host,role,name){
@@ -10094,7 +10114,7 @@ function showDlg(st,note){
       '<div class="row"><span class="sp"></span><button data-c="close">Скасувати</button><button class="primary" data-c="signin">Увійти через Google</button></div>';
   }else if(st==='rules'){
     h='<h2>Правила захисту бази</h2>'+
-      '<p>З ними створювати дошки й учнів зможете лише ви. Учні, як і раніше, заходять за своїми посиланнями без реєстрації.</p>'+
+      '<p>З ними створювати дошки й учнів, бачити список учнів і видаляти файли зможете лише ви. Кожен учень бачить тільки свою дошку і, як і раніше, заходить за своїм посиланням без реєстрації.</p>'+
       '<p class="csm">Firebase → «База даних реального часу» → вкладка «Правила» → видаліть увесь текст → вставте цей → «Опублікувати».</p>'+
       '<textarea id="crules" readonly spellcheck="false">'+esc(rulesText(note))+'</textarea>'+
       '<p class="cnote" id="crcop" hidden>Скопійовано.</p>'+
