@@ -43,6 +43,7 @@ button.primary{background:var(--accent);border-color:var(--accent);color:var(--a
 .page{touch-action:none}
 .page{display:none;position:absolute;inset:0;overflow:hidden;background:#fff}
 .page.bg-grid{background-image:linear-gradient(#cfd6e6 1px,transparent 1px),linear-gradient(90deg,#cfd6e6 1px,transparent 1px);background-size:24px 24px}
+html.gsboot .page.bg-grid{background-image:none!important}
 .page.bg-yellow{background:#ffffee}
 .page.bg-mint{background:#e2f3e8}
 .page.bg-sky{background:#e3effa}
@@ -76,6 +77,8 @@ select{font:inherit;color:var(--ink);background:var(--bar);border:1px solid var(
 .ib.act{background:var(--accent);color:var(--accent-ink)}
 .ib.armed{background:#d92d20;color:#fff}
 .win .body{flex:1;min-height:0;background:#fff;position:relative}
+/* заголовок вікна (перетягнути, закрити) завжди видно: якщо аркуш прокручено і верх вікна сховався, заголовок «прилипає» до верхнього краю дошки */
+.win{overflow:clip}.win header{position:sticky;top:0;z-index:6}.win .body{isolation:isolate}
 .win iframe{width:100%;height:100%;border:0;display:block}
 .win img{width:100%;height:100%;object-fit:contain;display:block;-webkit-user-drag:none}
 .grip{position:absolute;right:0;bottom:0;width:22px;height:22px;cursor:nwse-resize;touch-action:none;z-index:2;background:linear-gradient(135deg,transparent 50%,var(--accent) 50%);border-radius:0 0 10px 0;opacity:.7}
@@ -1386,6 +1389,15 @@ const BGS=['grid','yellow','mint','sky','lavender','pink','peach','sand','black'
 const DARKBG=['black','green','navy'];let bgDark=false;
 const GS0=32;/* стартовий розмір клітинки нової сторінки (на один «+» більше за колишні 24) */
 let GRID=GS0;/* розмір клітинки поточної сторінки (у кожної сторінки свій: p.gs) */
+/* поки дошка ще підвантажується (автозбережена дошка, дошка учня, повернення до учня), лінії клітинки сховані,
+   щоб не було «стрибка» від стартового розміру до збереженого. Кожна причина знімається сама не пізніше ніж за 10 с */
+const GSH=new Map();
+function gsHold(k,on){
+  clearTimeout(GSH.get(k));GSH.delete(k);
+  if(on)GSH.set(k,setTimeout(()=>gsHold(k,false),10000));
+  document.documentElement.classList.toggle('gsboot',GSH.size>0);
+}
+try{if(/[?&]r=/.test(location.search))gsHold('qr',true);else if(window.indexedDB)gsHold('auto',true)}catch(e){}
 let zoomMode=false,autoHw=false,autoT=0,pages=[],cur=0,tool='move',color=COLORS[0][0],mcolor='#ffd43b',uid=0,editing=null;
 let cons=null,cdrag=null,pbar=null,RESTORING=false;
 let paintHid=false,paintEdge=false,paintFill=null,stamp=null,stDrag=null,figLabels=true,solidAuto=true,solidT=0,mark=null,tbl={c:4,r:3},drw=null;
@@ -3107,6 +3119,7 @@ function addWin(kind,content,title,openUrl,geo,opts){
   else if(kind==='pdf'||kind==='doc')Object.assign(w.style,{left:'20px',top:'10px',width:Math.min(720,stage.clientWidth-40)+'px',height:(stage.clientHeight-20)+'px'});
   else if(kind==='s3d')Object.assign(w.style,{left:Math.max(10,Math.round(stage.clientWidth/2-160)+(n%5)*28)+'px',top:Math.max(10,Math.round(stage.clientHeight/2-190)+(n%5)*28)+'px',width:'320px',height:'350px'});
   else if(kind==='link')Object.assign(w.style,{width:'340px',height:'112px'});
+  if(!geo&&(p.el.scrollTop||p.el.scrollLeft)){w.style.left=((parseFloat(w.style.left)||0)+p.el.scrollLeft)+'px';w.style.top=((parseFloat(w.style.top)||0)+p.el.scrollTop)+'px'}
   if(geo)Object.assign(w.style,{left:geo.x+'px',top:geo.y+'px',width:geo.w+'px',height:geo.h+'px'});
   w._d={kind,content,title,openUrl,locked:!!opts.locked,covered:!!opts.covered,all:!!opts.all};
   if(kind==='shade'){
@@ -3209,7 +3222,9 @@ function addWin(kind,content,title,openUrl,geo,opts){
     p.wins.splice(i,1);p.wins.push(w);layout(p);
   },true);
   track(hd,()=>w._d.locked?null:({x:w.offsetLeft,y:w.offsetTop}),
-    (s,dx,dy)=>{w.style.left=Math.max(0,s.x+dx)+'px';w.style.top=Math.max(0,s.y+dy)+'px'});
+    (s,dx,dy)=>{const st=p.el.scrollTop||0,sl=p.el.scrollLeft||0,vh=p.el.clientHeight||stage.clientHeight,vw=p.el.clientWidth||stage.clientWidth;
+      const y0=Math.max(0,Math.min(s.y,st)),y1=Math.max(s.y,st+vh-44),x1=Math.max(s.x,sl+vw-90);
+      w.style.left=Math.min(x1,Math.max(0,s.x+dx))+'px';w.style.top=Math.min(y1,Math.max(y0,s.y+dy))+'px'});
   track(w.querySelector('.grip'),()=>w._d.locked?null:({w:w.offsetWidth,h:w.offsetHeight}),
     (s,dx,dy)=>{if(kind==='img'){const k=(s.h-34)/s.w,nw=Math.max(120,s.w+dx);w.style.width=nw+'px';w.style.height=Math.round(nw*k+34)+'px';return}const mw=kind==='shade'?50:kind==='link'?150:kind==='s3d'?160:260,mh=kind==='shade'?40:kind==='link'?76:kind==='s3d'?150:120;w.style.width=Math.max(mw,s.w+dx)+'px';w.style.height=Math.max(mh,s.h+dy)+'px'});
   if(kind==='img')imgGrips(w);
@@ -3999,8 +4014,9 @@ function ggbMount(w,body,content){
     lw=body.clientWidth;lh=body.clientHeight;
     box.innerHTML='';const id='ggb'+(++ggbN),h=document.createElement('div');h.id=id;box.append(h);
     const prm={appName:'classic',width:lw,height:lh,perspective:'G',showToolBar:true,showAlgebraInput:true,algebraInputPosition:'algebra',showMenuBar:true,allowStyleBar:true,showZoomButtons:true,showFullscreenButton:true,showResetIcon:false,enableRightClick:true,enableShiftDragZoom:true,enableLabelDrags:true,language:'uk',appletOnLoad:api=>{
-      w.api=api;
-      if(!b64){ // нове полотно: основна клітинка без дрібної сітки, осі з жирними стрілками
+      w.api=api;ggbLive(w,api);
+      if(w._gx&&!w._gxDone){w._gxDone=1;w._ggbSet(w._gx);return}
+      if(!b64&&!w._gx){ // нове полотно: основна клітинка без дрібної сітки, осі з жирними стрілками
         const look=()=>{
           try{api.setAxesVisible(true,true);api.setGridVisible(true)}catch(e){}
           try{api.evalXML('<euclidianView><viewNumber viewNo="1"/><evSettings axes="true" grid="true" gridIsBold="false" pointCapturing="3" rightAngleStyle="1" gridType="0"/><lineStyle axes="4" grid="0"/></euclidianView>')}catch(e){}
@@ -4017,12 +4033,29 @@ function ggbMount(w,body,content){
     if(body.clientWidth<50||(body.clientWidth===lw&&body.clientHeight===lh))return;
     if(w.api&&w.api.getBase64)w.api.getBase64(s=>{b64=s;inject()});else inject();
   };
+  /* поставити стан, що прийшов від учителя (XML побудови разом з масштабом і зсувом) */
+  w._ggbSet=x=>{const a=w.api;if(!a||!a.setXML||!x)return;w._gxMute=Date.now()+1500;try{a.setXML(x)}catch(e){console.error(e)}};
   w._save=()=>new Promise(r=>{if(w.api&&w.api.getBase64)w.api.getBase64(s=>r({b64:s}));else r(b64?{b64}:null)});
   loadGGB().then(()=>{
     new ResizeObserver(()=>{clearTimeout(timer);timer=setTimeout(run,450)}).observe(body);
   },()=>{
     body.innerHTML='<div class="note"><p>Не вдалося завантажити GeoGebra. Потрібен інтернет або папка GeoGebra (Math Apps Bundle) поруч із файлом дошки.</p></div>';
   });
+}
+/* GeoGebra як дзеркало: усе, що вчитель будує, рухає, масштабує, за мить з’являється в учня.
+   Учитель після кожної зміни (не частіше ніж раз на 0,25 с) кладе повний стан побудови (XML) у запис вікна (поле gx);
+   учень ставить цей стан у свою GeoGebra. Передає лише вчитель, тож нічого не «відбивається» назад. */
+function ggbLive(w,api){
+  let t=0;
+  const send=()=>{t=0;
+    const C=window.__CO;if(!C||!C.on||C.role!=='t'||Date.now()<(w._gxMute||0)||w.api!==api)return;
+    let x;try{x=api.getXML()}catch(e){return}
+    if(x&&x!==w._gx){w._gx=x;w._gxDone=1;window.coKick&&window.coKick(40)}
+  };
+  const ev=()=>{if(!t)t=setTimeout(send,250)};
+  for(const k of ['registerAddListener','registerRemoveListener','registerUpdateListener','registerRenameListener','registerClearListener','registerClientListener','registerStoreUndoListener'])
+    try{api[k]&&api[k](ev)}catch(e){}
+  setTimeout(ev,1800); /* після перших налаштувань полотна (осі, сітка) */
 }
 $('#newggb').onclick=()=>addWin('ggb',null,'GeoGebra');
 $('#ggbfile').onclick=()=>$('#gfile').click();
@@ -8962,6 +8995,7 @@ function wrec(w){
   if(d.kind==='pdf'){r.pg=pg;const q=w._psLast;if(q){r.ps=q.ps;r.px=q.px}}
   if(soft)Object.assign(r,soft);
   if(d.zb)r.zb=String(d.zb);
+  if(d.kind==='ggb'&&w._gx)r.gx=w._gx;
   return{json:JSON.stringify(r),need};
 }
 const hk=r=>JSON.stringify([r.k,r.t,r.u,r.c,!!r.l,!!r.cv,!!r.a]);
@@ -9109,6 +9143,7 @@ function flush(skip){
 }
 let flT=0;
 function flushSoon(ms){clearTimeout(flT);flT=setTimeout(()=>{flT=0;tick()},ms)}
+window.coKick=ms=>{if(CO.on)flushSoon(ms||60)};
 function tick(){
   if(!CO.on)return;
   try{flush()}catch(e){console.error(e)}
@@ -9238,7 +9273,7 @@ function makeWin(p,wid,v){
     const was=RESTORING;RESTORING=true;
     try{
       const w=addWin(rr.k,content,rr.t,rr.u,(rr.w>=50&&rr.h>=40)?{x:rr.x,y:rr.y,w:rr.w,h:rr.h}:null,{pg:p,locked:rr.l,covered:rr.cv,all:rr.a,quiet:true});
-      if(w){w._cw=wid;w._d.ct=!!rr.ct;if(rr.k==='pdf'&&rr.ps!=null){w._psLast={ps:rr.ps,px:rr.px||0};w._psWant={ps:rr.ps,px:rr.px||0,t:Date.now()}}if(rr.tw!==undefined)w._d.tw=rr.tw?1:0;else if(CO.role!=='t')w._d.tw=0;if(rr.zb){w._d.zb=rr.zb;try{window.zfit&&zfit(w)}catch(e){}}orderWins(p);markCt()}
+      if(w){w._cw=wid;w._d.ct=!!rr.ct;if(rr.k==='ggb'&&rr.gx)w._gx=rr.gx;if(rr.k==='pdf'&&rr.ps!=null){w._psLast={ps:rr.ps,px:rr.px||0};w._psWant={ps:rr.ps,px:rr.px||0,t:Date.now()}}if(rr.tw!==undefined)w._d.tw=rr.tw?1:0;else if(CO.role!=='t')w._d.tw=0;if(rr.zb){w._d.zb=rr.zb;try{window.zfit&&zfit(w)}catch(e){}}orderWins(p);markCt()}
     }catch(e){console.error(e)}finally{RESTORING=was}
   };
   if(c&&c.__b){p._cwp.add(wid);getBlob(c.__b).then(s=>mk(JSON.parse(s))).catch(()=>p._cwp.delete(wid));return}
@@ -9273,6 +9308,7 @@ function applyWins(p,P,D,K){
       if(!!st.spin!==!!r.sp)try{w._s3.spin()}catch(e){}
       if(r.yw!=null&&!r.sp&&(Math.abs((+st.yaw||0)-r.yw)>1e-3||Math.abs((+st.pitch||0)-r.pt)>1e-3)){st.yaw=r.yw;st.pitch=r.pt;w.style.setProperty('--s3t',String(Date.now()))}
     }
+    if(r.k==='ggb'&&r.gx&&r.gx!==w._gx){w._gx=r.gx;if(w.api)w._ggbSet(r.gx)}
     if(r.k==='pdf'&&r.pg&&m.pg!==r.pg&&w._d.content){w._d.content.page=r.pg;const i=w.querySelector('.pg');if(i)i.value=r.pg;if(w._go)try{w._go()}catch(e){}}
     if(r.k==='pdf'&&r.ps!=null&&(m.ps==null||Math.abs(m.ps-r.ps)>.002||Math.abs((m.px||0)-(r.px||0))>.01)){w._psWant={ps:r.ps,px:r.px||0,t:Date.now()};w._psLast={ps:r.ps,px:r.px||0};pdfSet(w,r.ps,r.px)}
   }
@@ -9442,13 +9478,19 @@ if(typeof dashShape==='function'){
   window.PEN1=true;
   /* легке згладжування письма: прибирає тремтіння мишки й тачпада, форма букв і цифр лишається */
   window.penSmooth=pts=>{
-    const S=2.5,r=[{x:pts[0].x,y:pts[0].y}];let acc=0;
+    /* кути (у 7, 4, 2) лишаються гострими, а дуги й прямі між ними вирівнюються сильніше — почерк охайніший */
+    const S=2.5,K=4,ANG=1.25,PASS=16,r=[{x:pts[0].x,y:pts[0].y}];let acc=0;
     for(let i=1;i<pts.length;i++){let a=pts[i-1],b=pts[i],d=Math.hypot(b.x-a.x,b.y-a.y);
       while(acc+d>=S){const k=(S-acc)/d;a={x:a.x+(b.x-a.x)*k,y:a.y+(b.y-a.y)*k};r.push(a);d=Math.hypot(b.x-a.x,b.y-a.y);acc=0}acc+=d}
     const L=pts[pts.length-1];r.push({x:L.x,y:L.y});
     if(r.length<5)return pts;
-    let q=r;for(let k=0;k<5;k++){const n=q.map(z=>({...z}));for(let i=1;i<q.length-1;i++){n[i].x=(q[i-1].x+2*q[i].x+q[i+1].x)/4;n[i].y=(q[i-1].y+2*q[i].y+q[i+1].y)/4}q=n}
-    const out=q.map(z=>({x:Math.round(z.x*10)/10,y:Math.round(z.y*10)/10}));if(pts[0].t!=null)out[0].t=pts[0].t;return out};
+    const sm1=q=>{const n=q.map(z=>({...z}));for(let i=1;i<q.length-1;i++){n[i].x=(q[i-1].x+2*q[i].x+q[i+1].x)/4;n[i].y=(q[i-1].y+2*q[i].y+q[i+1].y)/4}return n};
+    let q=sm1(sm1(r));const n=q.length,tu=new Array(n).fill(0);
+    for(let i=K;i<n-K;i++){const a=q[i-K],b=q[i],c=q[i+K];let d=Math.abs(Math.atan2(c.y-b.y,c.x-b.x)-Math.atan2(b.y-a.y,b.x-a.x));if(d>Math.PI)d=2*Math.PI-d;tu[i]=d}
+    const cut=[0];for(let i=K;i<n-K;i++)if(tu[i]>ANG&&tu[i]>=tu[i-1]&&tu[i]>=tu[i+1]&&i-cut[cut.length-1]>=K)cut.push(i);cut.push(n-1);
+    const o=q.map(z=>({...z}));
+    for(let c=0;c<cut.length-1;c++){const i0=cut[c],i1=cut[c+1];let g=q.slice(i0,i1+1);const P=Math.min(PASS,Math.floor((i1-i0)/2));for(let k=0;k<P;k++)g=sm1(g);for(let i=1;i<g.length-1;i++)o[i0+i]=g[i]}
+    const out=o.map(z=>({x:Math.round(z.x*10)/10,y:Math.round(z.y*10)/10}));if(pts[0].t!=null)out[0].t=pts[0].t;return out};
   ['pencil','ink'].forEach(t=>{const b=tools.querySelector('button[data-tool="'+t+'"]');if(b)b.classList.add('tg-hide')});
   {const b=tools.querySelector('button[data-tool="pen"]');if(b){b.classList.remove('tg-hide');b.title='Олівець (P): пишіть від руки. Щоб фігура стала рівною — намалюйте її й притримайте на пів секунди. Двічі клацніть на кінці прямої — стрілка';const sp=b.querySelector('span');if(sp)sp.textContent='Олівець'}}
   setTimeout(()=>{try{if(tool==='pencil'||tool==='ink')pick('pen')}catch(e){}},0);
@@ -9762,6 +9804,9 @@ function rulesText(email){
   }},null,2);
 }
 async function joinRoom(room,host,role,name){
+  gsHold('join',true);try{return await joinRoom0(room,host,role,name)}finally{gsHold('join',false);gsHold('qr',false)}
+}
+async function joinRoom0(room,host,role,name){
   say('Під’єднуюся…');
   try{
     const db=await connect(host),s=await db.ref('rooms/'+room+'/d').once('value'),v=s.val();
@@ -10177,6 +10222,9 @@ async function bindDev(db,room){
   catch(e){return /permission/i.test(String(e&&(e.code||e.message)))?'no':'na'}
 }
 async function joinS(){
+  try{return await joinS0()}finally{gsHold('qr',false)}
+}
+async function joinS0(){
   say('Відкриваю дошку…');
   try{
     if(QH===DEFDB&&(await bindDev(await connect(QH),QR))==='no'){say('');showDlg('otherdev');return}
@@ -10268,13 +10316,14 @@ const startScr=function(){
 (function(){
   let rs=null;try{rs=JSON.parse(sessionStorage.getItem('doshka.resume')||'null')}catch(e){}
   if(QR||PURE_ST||!rs||!rs.room||!LS.get('doshka.tk')){startScr();return}
-  (async()=>{
+  gsHold('resume',true);
+  (async()=>{try{
     await new Promise(r=>setTimeout(r,0));try{if(window.__autoP)await window.__autoP}catch(e){}
     let ok=true;if(authOn()){try{ok=!!(await whoami())}catch(e){ok=false}}
     if(!ok){try{sessionStorage.removeItem('doshka.resume')}catch(e){}startScr();return}
     CO.sname=rs.sname||'';await openStudent(rs.room,rs.sname||'');
     if(CO.on&&CO.room===rs.room)toast('Повернулися до дошки учня'+(rs.sname?': '+rs.sname:''),4000);
-  })();
+  }finally{gsHold('resume',false)}})();
 })();
 /* ---- нагадування: пишете на своїй дошці, а учень уже чекає на своїй ---- */
 (function(){
@@ -11311,7 +11360,7 @@ addEventListener('keydown',e=>{
 /* ---- автозбереження своєї дошки (без учня) у браузері: після оновлення сторінки чи збою записи повертаються.
    Дошки учнів і так зберігаються в базі, тому під час уроку з учнем не зберігаємо ---- */
 (function(){
-  if(QR||PURE_ST||L||!window.indexedDB)return;
+  if(QR||PURE_ST||L||!window.indexedDB){gsHold('auto',false);return}
   const DBN='doshka-auto',ST='own',KEY='last';
   const op=()=>new Promise((ok,no)=>{const r=indexedDB.open(DBN,1);r.onupgradeneeded=()=>r.result.createObjectStore(ST);r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
   const get=async()=>{const db=await op();return new Promise((ok,no)=>{const q=db.transaction(ST).objectStore(ST).get(KEY);q.onsuccess=()=>{ok(q.result);db.close()};q.onerror=()=>{no(q.error);db.close()}})};
@@ -11341,7 +11390,7 @@ addEventListener('keydown',e=>{
         const show=()=>{if(document.getElementById('startscr'))return setTimeout(show,400);if(own())toast('Відновлено вашу дошку ('+tm+'). Щоб почати з чистої, натисніть «Очистити все».',7000)};show();
       }
     }catch(e){}
-    ready=true;
+    ready=true;gsHold('auto',false);
   })();
 })();
 }
