@@ -1840,6 +1840,12 @@ function render(ctx,s){
   }else{
     const q=s.pts;
     if(s.tool==='ink'&&q.length>2){inkDraw(ctx,q,s.w);ctx.restore();return}
+    /* розумний олівець: кінці лінії трохи тоншають, як у справжньої ручки (замкнені 0, 8 — без цього, щоб не було щілини) */
+    if(s.tool==='pen'&&!s.plain&&q.length>=8&&Math.hypot(q[0].x-q[q.length-1].x,q[0].y-q[q.length-1].y)>s.w*2+4){
+      const n=q.length,E=Math.min(5,Math.floor(n/4));
+      ctx.moveTo(q[E].x,q[E].y);for(let i=E+1;i<n-1-E;i++)ctx.quadraticCurveTo(q[i].x,q[i].y,(q[i].x+q[i+1].x)/2,(q[i].y+q[i+1].y)/2);ctx.lineTo(q[n-1-E].x,q[n-1-E].y);ctx.stroke();
+      for(let i=0;i<E;i++){ctx.lineWidth=s.w*(.45+.55*(i+.5)/E);for(const [a,b] of [[q[i],q[i+1]],[q[n-1-i],q[n-2-i]]]){ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke()}}
+      ctx.restore();return}
     ctx.moveTo(q[0].x,q[0].y);
     if(q.length===1)ctx.lineTo(q[0].x+.01,q[0].y);
     else if(q.length===2)ctx.lineTo(q[1].x,q[1].y);
@@ -9479,11 +9485,16 @@ if(typeof dashShape==='function'){
   /* легке згладжування письма: прибирає тремтіння мишки й тачпада, форма букв і цифр лишається */
   window.penSmooth=pts=>{
     /* кути (у 7, 4, 2) лишаються гострими, а дуги й прямі між ними вирівнюються сильніше — почерк охайніший */
-    const S=2.5,K=4,ANG=1.25,PASS=16,r=[{x:pts[0].x,y:pts[0].y}];let acc=0;
+    const S=2.5,K=4,ANG=1.25,PASS=20,r=[{x:pts[0].x,y:pts[0].y}];let acc=0;
     for(let i=1;i<pts.length;i++){let a=pts[i-1],b=pts[i],d=Math.hypot(b.x-a.x,b.y-a.y);
       while(acc+d>=S){const k=(S-acc)/d;a={x:a.x+(b.x-a.x)*k,y:a.y+(b.y-a.y)*k};r.push(a);d=Math.hypot(b.x-a.x,b.y-a.y);acc=0}acc+=d}
     const L=pts[pts.length-1];r.push({x:L.x,y:L.y});
     if(r.length<5)return pts;
+    /* «крючок» у 2–5 px на початку чи в кінці (мишка смикнулась при натисканні/відпусканні) прибираємо */
+    if(r.length>=14){const tw=(a,b,c)=>{const d=Math.abs(Math.atan2(c.y-b.y,c.x-b.x)-Math.atan2(b.y-a.y,b.x-a.x));return d>Math.PI?2*Math.PI-d:d};
+      let hs=0,bs=2.6,he=0,be=2.6;const m=r.length-1;
+      for(let h=1;h<=2;h++){const t=tw(r[0],r[h],r[h+5]);if(t>bs){bs=t;hs=h}const u=tw(r[m],r[m-h],r[m-h-5]);if(u>be){be=u;he=h}}
+      if(he)r.splice(m-he+1,he);if(hs)r.splice(0,hs)}
     const sm1=q=>{const n=q.map(z=>({...z}));for(let i=1;i<q.length-1;i++){n[i].x=(q[i-1].x+2*q[i].x+q[i+1].x)/4;n[i].y=(q[i-1].y+2*q[i].y+q[i+1].y)/4}return n};
     let q=sm1(sm1(r));const n=q.length,tu=new Array(n).fill(0);
     for(let i=K;i<n-K;i++){const a=q[i-K],b=q[i],c=q[i+K];let d=Math.abs(Math.atan2(c.y-b.y,c.x-b.x)-Math.atan2(b.y-a.y,b.x-a.x));if(d>Math.PI)d=2*Math.PI-d;tu[i]=d}
