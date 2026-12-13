@@ -1088,8 +1088,8 @@ button.anclr{position:relative}button.anclr.ask{background:#d93a2f!important;col
       <button class="tool" data-tool="hdot" title="Порожня точка: клацніть, і стане кружечок без заливки (виколота точка на графіку)"><span>Порожня точка</span></button>
       <button class="tool" data-tool="sline" title="Лінія: проведіть, щоб накреслити пряму суцільну лінію. Кінці стають на точки й вершини, поруч із лінійкою лінія іде вздовж її краю"><span>Лінія</span></button>
       <button class="tool" data-tool="dash" title="Пунктир: проведіть, щоб накреслити пряму пунктирну лінію. Кінці стають на точки й вершини, поруч із лінійкою лінія іде вздовж її краю"><span>Пунктир</span></button>
-      <button class="tool" data-tool="pencil" data-icon="pen" title="Олівець звичайний (P): малює так, як ви ведете рукою, нічого не вирівнює"><span>Олівець</span></button>
-      <button class="tool" data-tool="pen" data-icon="penS" title="Олівець розумний (P двічі): фігури й графіки стають рівними самі. Двічі клацніть на кінці прямої: з'явиться стрілка (вісь, вектор)"><span>Розумний олівець</span></button>
+      <button class="tool" data-tool="pencil" data-icon="pen" title="Олівець звичайний: малює так, як ви ведете рукою, нічого не вирівнює"><span>Олівець</span></button>
+      <button class="tool" data-tool="pen" data-icon="penS" title="Олівець розумний (P): фігури й графіки стають рівними самі. Двічі клацніть на кінці прямої: з'явиться стрілка (вісь, вектор)"><span>Розумний олівець</span></button>
       <button class="tool" data-tool="ink" title="Ручка: пишіть від руки, як справжньою ручкою"><span>Ручка</span></button>
       <button class="tool" data-tool="text" title="Текст: клацніть і набирайте з клавіатури. Текст можна перетягувати, двічі клацнути — змінити"><span>Текст</span></button>
       <button class="tool" data-tool="marker" title="Маркер"><span>Маркер</span></button>
@@ -4797,14 +4797,14 @@ function setZoom(on){
 let savedSig='';
 const sig=()=>pages.map(p=>p.strokes.length+':'+(p.strokes.length?p.strokes[p.strokes.length-1].id:0)+':'+p.wins.length+':'+p.inst.length+':'+(p.ext||0)).join('|');
 addEventListener('beforeunload',e=>{if(sig()!==savedSig){e.preventDefault();e.returnValue=''}});
-const HK={KeyV:'move',KeyH:'hand',KeyP:'pencil',KeyD:'dot',KeyL:'dash',KeyR:'ink',KeyT:'text',KeyM:'marker',KeyE:'eraser'};
+const HK={KeyV:'move',KeyH:'hand',KeyP:'pen',KeyD:'dot',KeyL:'dash',KeyR:'ink',KeyT:'text',KeyM:'marker',KeyE:'eraser'};
 addEventListener('keydown',e=>{
   if(e.target.closest&&e.target.closest('textarea,input,select'))return;
   if((e.ctrlKey||e.metaKey)&&e.code==='KeyS'){e.preventDefault();if(!document.body.classList.contains('student'))$('#save').click();return}
   if((e.key==='Delete'||e.key==='Backspace')&&!e.ctrlKey&&!e.metaKey&&!e.altKey){const p=pages[cur];if(p&&p.sel&&!p.selT&&tool==='move'){e.preventDefault();selDelete(p);return}}
   if(e.ctrlKey||e.metaKey||e.altKey||!HK[e.code]||e.target.isContentEditable)return;
   /* P: звичайний олівець; ще раз P: розумний олівець, і назад */
-  e.preventDefault();pick(e.code==='KeyP'&&tool==='pencil'?'pen':HK[e.code]);
+  e.preventDefault();pick(HK[e.code]);
 });
 $('#fsbtn').onclick=()=>{
   try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}catch(x){toast('Цей браузер не дозволяє повний екран.')}
@@ -9447,10 +9447,10 @@ if(typeof dashShape==='function'){
       while(acc+d>=S){const k=(S-acc)/d;a={x:a.x+(b.x-a.x)*k,y:a.y+(b.y-a.y)*k};r.push(a);d=Math.hypot(b.x-a.x,b.y-a.y);acc=0}acc+=d}
     const L=pts[pts.length-1];r.push({x:L.x,y:L.y});
     if(r.length<5)return pts;
-    let q=r;for(let k=0;k<3;k++){const n=q.map(z=>({...z}));for(let i=1;i<q.length-1;i++){n[i].x=(q[i-1].x+2*q[i].x+q[i+1].x)/4;n[i].y=(q[i-1].y+2*q[i].y+q[i+1].y)/4}q=n}
+    let q=r;for(let k=0;k<5;k++){const n=q.map(z=>({...z}));for(let i=1;i<q.length-1;i++){n[i].x=(q[i-1].x+2*q[i].x+q[i+1].x)/4;n[i].y=(q[i-1].y+2*q[i].y+q[i+1].y)/4}q=n}
     const out=q.map(z=>({x:Math.round(z.x*10)/10,y:Math.round(z.y*10)/10}));if(pts[0].t!=null)out[0].t=pts[0].t;return out};
   ['pencil','ink'].forEach(t=>{const b=tools.querySelector('button[data-tool="'+t+'"]');if(b)b.classList.add('tg-hide')});
-  {const b=tools.querySelector('button[data-tool="pen"]');if(b){b.classList.remove('tg-hide');b.title='Олівець: пишіть від руки. Щоб фігура стала рівною — намалюйте її й притримайте на пів секунди. Двічі клацніть на кінці прямої — стрілка';const sp=b.querySelector('span');if(sp)sp.textContent='Олівець'}}
+  {const b=tools.querySelector('button[data-tool="pen"]');if(b){b.classList.remove('tg-hide');b.title='Олівець (P): пишіть від руки. Щоб фігура стала рівною — намалюйте її й притримайте на пів секунди. Двічі клацніть на кінці прямої — стрілка';const sp=b.querySelector('span');if(sp)sp.textContent='Олівець'}}
   setTimeout(()=>{try{if(tool==='pencil'||tool==='ink')pick('pen')}catch(e){}},0);
   const gOf=t=>GROUPS.find(g=>g.m.some(x=>x[0]===t));
   const gbtn=t=>tools.querySelector('button[data-tool="'+t+'"]');
