@@ -701,6 +701,12 @@ body.zoom #colors .sw,body.zoom #mcolors .sw{width:19px;height:19px}
 #dotnode{width:22px;height:18px;padding:0;border-radius:5px;display:grid;place-items:center;color:var(--mute);background:transparent;border:1px solid var(--line)}
 #dotnode.on{color:#fff;background:var(--accent,#5b5bd6);border-color:transparent}
 #dotnode svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.4}
+
+/* перемикачі «з буквами / без букв»: вимкнений стан теж добре видно */
+#figmenu .fg-t:not(.on) i{background:#7f8aa1}
+#figmenu .fg-t i::after{box-shadow:0 1px 2px rgba(0,0,0,.3)}
+#fbar button.lab3t:not(.on){background:#fff;color:#1d2433;border:2px solid #7f8aa1}
+.win header .ib[data-a="lab3"]:not(.act){color:#1d2433;box-shadow:inset 0 0 0 1.5px #7f8aa1}
 </style>
 <style>
 /* спільна робота */
@@ -1259,7 +1265,7 @@ button.anclr{position:relative}button.anclr.ask{background:#d93a2f!important;col
    <li>Щоб знову показати панель, оберіть Вказівник і клацніть на фігурі.</li>
    <li><b>Зафарбувати грані:</b> виділіть тіло Вказівником, на панелі під ним у розділі «Грані» оберіть колір і клацайте на потрібні грані. «✕» прибирає заливку, Esc закінчує зафарбовування.</li>
    <li><b>Невидимі (задні) грані:</b> у тому ж розділі натисніть «Невидимі грані», оберіть колір і клацніть усередині пунктирних ребер, де ця грань. Вона зафарбується напівпрозорою й просвічуватиме крізь переднє. Клацніть ще раз, щоб зафарбувати наступну задню грань у тому ж місці.</li>
-   <li>У меню фігур є перемикач «Розпізнавати тіла, намальовані олівцем»: накресліть розумним олівцем куб чи піраміду, і дошка замінить ескіз рівною фігурою з пунктиром невидимих ребер.</li>
+   <li>Накресліть олівцем куб чи піраміду, і дошка сама замінить ескіз рівною фігурою з пунктиром невидимих ребер.</li>
    <li>На лінійці, косинцях і циркулі 1 см завжди дорівнює двом клітинкам: відрізок у 4 клітинки має 2 см. Коли збільшуєте чи зменшуєте клітинку кнопками «+» і «−» унизу ліворуч, інструменти збільшуються чи зменшуються разом із нею й лишаються на тих самих місцях малюнка, тож 1 см і далі дорівнює двом клітинкам. На дуже великій клітинці лінійка коротша (менше сантиметрів), щоб уміщалася на екрані.</li>
   </ul>
 
@@ -1333,7 +1339,7 @@ button.anclr{position:relative}button.anclr.ask{background:#d93a2f!important;col
 
   <h3>Вікна на дошці</h3>
   <ul>
-   <li><b>GeoGebra</b> (кнопка зі значком): нове полотно. Маленька кнопка <b>.ggb</b> поруч відкриває вашу побудову з файлу.</li>
+   <li><b>GeoGebra</b> (кнопка зі значком): нове полотно. </li>
    <li><b>Посилання</b> (кнопка з ланцюжком, поруч із «Вбудувати»): вставте адресу сторінки й, якщо треба, напис. На дошці з'явиться кнопка з цим написом: натисніть на неї, і сторінка відкриється в новій вкладці. Кнопку можна пересувати за заголовок; олівець у заголовку змінює адресу чи напис. Посилання зберігається з уроком, а в «PDF для учня» на нього теж можна натиснути.</li>
    <li><b>Вбудувати</b> (кнопка зі значком &lt;/&gt;)<b>:</b> вставте посилання або код (GeoGebra, Google Презентації, YouTube, тест) чи завантажте свій HTML-файл.</li>
    <li><b>Зображення (скріншот):</b> кнопка з картинкою або вставка з буфера (Ctrl+V). Розмір можна змінити будь-коли: потягніть за будь-який куточок (пропорції зберігаються) або натисніть «−» чи «+» в заголовку вікна. Куточки працюють і коли тягнути швидко, і коли вибрана ручка. Закріплене вікно розмір не змінює.</li>
@@ -5304,7 +5310,7 @@ function buildFigMenu(){
   h+='<div class="fg-h">Креслення</div><div class="fg-g">'+Object.keys(DRWI).map(k=>'<button class="fg-i" data-d="'+k+'" role="menuitem">'+DRWI[k][1]+'<span>'+DRWI[k][0]+'</span></button>').join('')+'</div>';
   h+='<button class="fg-t'+(vecDef.p?' on':'')+'" data-t="vp" role="menuitemcheckbox"><i></i>Вектор на осях: координати початку й кінця</button><button class="fg-t'+(vecDef.c?' on':'')+'" data-t="vc" role="menuitemcheckbox"><i></i>Вектор на осях: координати вектора</button>';
   h+='<div class="fg-h">Таблиця</div><div class="fg-tb"><span>Стовпців</span><button data-q="c-">−</button><b id="tbc">'+tbl.c+'</b><button data-q="c+">+</button><span>Рядків</span><button data-q="r-">−</button><b id="tbr">'+tbl.r+'</b><button data-q="r+">+</button></div><button class="fg-i" data-f="table" role="menuitem">'+figIcon('table')+'<span>Поставити таблицю</span></button>';
-  h+='<div class="fg-sep"></div><button class="fg-t'+(figLabels?' on':'')+'" data-t="lab" role="menuitemcheckbox"><i></i>Підписи вершин A, B, C</button><button class="fg-t'+(solidAuto?' on':'')+'" data-t="auto" role="menuitemcheckbox"><i></i>Розпізнавати тіла, намальовані олівцем</button>';
+  h+='<div class="fg-sep"></div><button class="fg-t'+(figLabels?' on':'')+'" data-t="lab" role="menuitemcheckbox"><i></i>Підписи вершин A, B, C</button>';
   figMenu.innerHTML=h;
 }
 buildFigMenu();
@@ -6171,7 +6177,7 @@ function figBar(p){
     if(id==='axes')h+='<span class="sep"></span><span class="lb">Вісь x</span><button data-a="pi2" class="'+(sh.pi===2?'on':'')+'" title="Поділки осі x: π/2, π, 3π/2… (для графіків sin, cos, tg)">π/2</button><button data-a="pi4" class="'+(sh.pi===4?'on':'')+'" title="Поділки осі x: π/4, π/2, 3π/4…">π/4</button>';
     if(id==='axes'||id==='nline')h+='<span class="sep"></span><span class="lb">Поділка</span><button class="sq" data-a="u-" aria-label="Менша поділка">−</button><span class="lb">'+fmtU(sh.unit||1)+'</span><button class="sq" data-a="u+" aria-label="Більша поділка">+</button>';
     if(id==='table')h+='<span class="sep"></span><span class="lb">Стовпці</span><button class="sq" data-a="c-">\u2212</button><button class="sq" data-a="c+">+</button><span class="lb">Рядки</span><button class="sq" data-a="r-">\u2212</button><button class="sq" data-a="r+">+</button>';
-    if(figHasLab(id))h+='<span class="sep"></span><button data-a="lab" class="'+(sh.lab?'on':'')+'">Підписи A B C</button>';
+    if(figHasLab(id))h+='<span class="sep"></span><button data-a="lab" class="lab3t'+(sh.lab?' on':'')+'">'+(sh.lab?'☑':'☐')+' Підписи A B C</button>';
     if(SOLID[id])h+='<span class="sep"></span><button data-a="r3d" title="Відкрити це тіло у вікні, де його можна обертати">⟳ Обертати</button>';
   }
   /* вектори на осях координат: показувати координати початку й кінця та (або) координати вектора */
@@ -10674,26 +10680,9 @@ window.pgLines=function(c,p,sw,OH,y0){if(!p||p.pt!=='lines'||p.bg==='grid')retur
 /* ---- нова піктограма «PDF або Word» ---- */
 {const b=$('#pdfbtn');if(b){b.innerHTML='<svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 2.8h8l4.7 4.7v12.3a1.6 1.6 0 0 1-1.6 1.6H6.5a1.6 1.6 0 0 1-1.6-1.6V4.4a1.6 1.6 0 0 1 1.6-1.6z"/><path d="M14.4 2.9v4.7h4.7"/><path d="M8 11h5.5" opacity=".55"/><rect x="2.6" y="13.6" width="13.4" height="6.6" rx="1.6" fill="currentColor" stroke="none"/><text x="9.3" y="18.85" text-anchor="middle" font-family="Onest,system-ui,sans-serif" font-size="5.3" font-weight="800" fill="#fff" stroke="none" letter-spacing=".15">PDF</text></svg>'}}
 
-/* ---- одна кнопка GeoGebra: нове полотно або файл .ggb ---- */
+/* ---- кнопка GeoGebra: лише нове полотно (файли .ggb з комп'ютера на дошці не потрібні) ---- */
 (function(){
-  const gb=$('#newggb'),fb=$('#ggbfile');if(!gb||!fb)return;
-  const new0=gb.onclick,file0=fb.onclick;
-  fb.style.display='none';
-  const m=document.createElement('div');m.id='ggbmenu';m.hidden=true;m.setAttribute('role','menu');
-  m.innerHTML='<button data-g="new" role="menuitem"><svg viewBox="0 0 24 24"><path d="M4 20V4M4 20h16"/><path d="M6.5 16.5c3-7 6-8.5 12-10"/></svg><span><b>Нове полотно GeoGebra</b><small>графіки й побудови просто на дошці</small></span></button>'+
-    '<button data-g="file" role="menuitem"><svg viewBox="0 0 24 24"><path d="M3.5 7.5a2 2 0 0 1 2-2h4l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/></svg><span><b>Відкрити файл .ggb</b><small>готовий файл GeoGebra з комп’ютера</small></span></button>';
-  document.body.append(m);
-  gb.title='GeoGebra: нове полотно або файл .ggb';gb.setAttribute('aria-haspopup','menu');
-  gb.onclick=function(e){
-    if(!e||!e.isTrusted)return new0&&new0.apply(this,arguments);
-    if(!m.hidden){m.hidden=true;return}
-    const r=gb.getBoundingClientRect();m.style.top=Math.round(r.bottom+8)+'px';
-    const w=290;m.style.right='';m.style.left=Math.max(8,Math.min(innerWidth-w-8,Math.round(r.left)))+'px';m.hidden=false;
-  };
-  m.addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!b)return;m.hidden=true;
-    if(b.dataset.g==='new'){new0&&new0.call(gb)}else{file0&&file0.call(fb)}});
-  document.addEventListener('pointerdown',e=>{if(!m.hidden&&!e.target.closest('#ggbmenu,#newggb'))m.hidden=true},true);
-  addEventListener('keydown',e=>{if(e.key==='Escape')m.hidden=true});
+  const fb=$('#ggbfile');if(fb){fb.style.display='none';fb.hidden=true}
 })();
 
 /* ---- випадні меню самі ховаються, якщо ними не користуються (як віконця інструментів) ---- */
@@ -11351,7 +11340,6 @@ addEventListener('keydown',e=>{
   const gb=$('#newggb');if(!gb)return;
   const ITEMS=[
     ['newggb','GeoGebra','нове полотно для графіків і побудов',()=>gb.click()],
-    ['ggbfile','Файл GeoGebra (.ggb)','готовий файл з комп’ютера',()=>{const f=$('#ggbfile');f&&f.click()}],
     ['trnbtn','Тренажер з моєї папки','HTML-тренажери з комп’ютера',null],
     ['embed','Сторінка, відео, тест','вбудувати посилання чи код',()=>{const f=$('#embed');f&&f.click()}],
     ['linkbtn','Посилання-кнопка','відкриває сайт у новій вкладці',()=>{const f=$('#linkbtn');f&&f.click()}],
@@ -11598,6 +11586,25 @@ addEventListener('keydown',e=>{
   },true);
   /* інша сторінка — звичайний розмір */
   const go0=go;go=function(){if(Z!==1)setZ(1);return go0.apply(this,arguments)};
+})();
+
+/* ---- клітинки на старті великі: коли дошка відкрилася (своя, автозбережена чи дошка учня), порожні сторінки
+   з дрібною клітинкою отримують стартову (GS0). Сторінки з малюнками не чіпаємо, щоб нічого не з'їхало ---- */
+(function(){
+  let stu=false;try{stu=/[?&]r=/.test(location.search)&&!localStorage.getItem('doshka.tk')}catch(e){}
+  if(stu)return; /* учень бачить розмір, який поставив учитель */
+  function bump(){
+    let ch=false;
+    for(const p of pages){
+      if(!p||p.bg!=='grid'||(p.gs||24)>=GS0)continue;
+      let empty=false;try{empty=!visItems(p).length&&!(p.wins&&p.wins.length)}catch(e){}
+      if(empty){gsApply(p,GS0);ch=true}
+    }
+    if(ch)try{window.coKick&&window.coKick(300)}catch(e){}
+  }
+  const h0=gsHold;
+  gsHold=function(k,on){h0(k,on);if(!on&&GSH.size===0)setTimeout(bump,60)};
+  if(GSH.size===0)setTimeout(bump,60);
 })();
 </script>
 </body>
