@@ -3119,7 +3119,7 @@ async function handwrite(p,r,maxH,mode,quiet){
     p.strokes.push(tObj);p.redo=[];redraw(p);
     if(p===pages[cur]){p.selT=tObj;showSel(p)}
     if(!quiet)toast('Готово. Тягніть за рамку, щоб пересунути; за синій куточок — змінити розмір. Не так? «Назад».',5000);
-  }catch(e){CURP=true;if(navigator.onLine===false)silentDownload();if(!quiet||Date.now()-lastNet>30000){lastNet=Date.now();toast('Немає зв’язку із сервісом розпізнавання. Перевірте інтернет і спробуйте ще раз.',5000)}}finally{undoT()}
+  }catch(e){CURP=true;if(!quiet||Date.now()-lastNet>30000){lastNet=Date.now();toast('Немає зв’язку із сервісом розпізнавання. Перевірте інтернет і спробуйте ще раз.',5000)}}finally{undoT()}
 }
 let lastNet=0;
 
@@ -6798,8 +6798,7 @@ async function silentDownload(){
     setTimeout(()=>URL.revokeObjectURL(a.href),5000);
   }catch(e){offDone=false}
 }
-addEventListener('offline',silentDownload);
-addEventListener('online',()=>{offDone=false});
+/* 2026-12-19: файл «Автозбереження…» більше не завантажується сам (власниця не хоче); дошка й так зберігається в браузері */
 
 /* ===== v34: продовження листка, PDF уроку, підручник на всі сторінки, побудови, кут транспортиром ===== */
 const MAXEXT=8;
