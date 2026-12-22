@@ -1044,7 +1044,7 @@ button.anclr{position:relative}button.anclr.ask{background:#d93a2f!important;col
 #imgbtn{color:#c2386f;display:inline-grid;place-items:center}
 #imgbtn svg{display:block}
 #pdfbtn{color:#c0442b}
-#nmtbtn{position:fixed;right:18px;bottom:112px;z-index:2000009;width:56px;height:50px;border-radius:16px!important;border:1.5px solid #bfe3cf!important;background:#fff!important;box-shadow:0 4px 16px rgba(20,60,40,.18);cursor:pointer;touch-action:none;user-select:none;gap:3px!important;display:inline-flex!important;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1;background:rgba(33,163,102,.14);border-color:transparent;padding:0 6px;min-width:38px}
+#nmtbtn{position:fixed;right:16px;top:62px;z-index:2000009;width:56px;height:50px;border-radius:16px!important;border:1.5px solid #bfe3cf!important;background:#fff!important;box-shadow:0 4px 16px rgba(20,60,40,.18);cursor:pointer;touch-action:none;user-select:none;gap:3px!important;display:inline-flex!important;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1;background:rgba(33,163,102,.14);border-color:transparent;padding:0 6px;min-width:38px}
 #nmtbtn b{font:800 11px/1 Onest,system-ui,sans-serif;color:#167a4c;letter-spacing:.03em}
 #nmtbtn small{font:600 8.5px/1 Onest,system-ui,sans-serif;color:#167a4c;opacity:.85}
 #nmtbtn.on{background:#1f9d6b;box-shadow:0 2px 8px rgba(31,157,107,.35)}#nmtbtn.on b,#nmtbtn.on small{color:#fff}
@@ -10814,14 +10814,15 @@ window.pgLines=function(c,p,sw,OH,y0){if(!p||p.pt!=='lines'||p.bg==='grid')retur
     return new Blob([base,new TextEncoder().encode(t)],{type:'application/pdf'})};
   const own=()=>IDB.get('nmt-pdf2');
   const b=document.createElement('button');b.id='nmtbtn';b.setAttribute('aria-label',NM);
-  b.title='Формули НМТ (клавіша F): оберіть розділ — формули відкриються там, де ви працюєте. Кнопку можна перетягнути, подвійний клік — повернути в куток. Правий клік — інший файл';
+  b.title='Формули НМТ (клавіша F): оберіть розділ — формули відкриються там, де ви працюєте. Кнопку можна перетягнути, подвійний клік — повернути в правий верхній куток. Правий клік — інший файл';
   b.innerHTML='<b>НМТ</b><small>формули</small>';
   document.body.append(b);
-  /* плаваюча кнопка: стоїть унизу праворуч, її можна перетягнути — місце запам’ятовується */
-  const PK0='doshka.nmtpos';
+  /* плаваюча кнопка: стоїть угорі праворуч, під панеллю інструментів, її можна перетягнути — місце запам’ятовується */
+  const PK0='doshka.nmtpos2';try{localStorage.removeItem('doshka.nmtpos')}catch(e){}
   const place=()=>{let q=null;try{q=JSON.parse(localStorage.getItem(PK0)||'null')}catch(e){}
     if(q&&isFinite(q.x)&&isFinite(q.y)){b.style.left=Math.max(4,Math.min(innerWidth-b.offsetWidth-4,q.x*innerWidth))+'px';b.style.top=Math.max(4,Math.min(innerHeight-b.offsetHeight-4,q.y*innerHeight))+'px';b.style.right='auto';b.style.bottom='auto'}
-    else{b.style.left=b.style.top='';b.style.right='';b.style.bottom=''}};
+    else{const br=document.querySelector('.bar'),bt=br?Math.round(br.getBoundingClientRect().bottom):50;b.style.left='';b.style.bottom='';b.style.right='';b.style.top=Math.max(8,Math.min(innerHeight-60,bt+10))+'px'}};
+  setTimeout(place,600);
   place();addEventListener('resize',place);
   let drg=null,moved=false;
   b.addEventListener('pointerdown',e=>{if(e.button)return;const r=b.getBoundingClientRect();drg={x:e.clientX,y:e.clientY,dx:e.clientX-r.left,dy:e.clientY-r.top,id:e.pointerId};moved=false});
