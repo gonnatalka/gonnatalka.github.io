@@ -11140,38 +11140,49 @@ addEventListener('keydown',e=>{
   const SEEDRE=/<!--doshka-seed:([0-9a-z]+)-->/i;
   const hash=str=>{let h=2166136261>>>0;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)>>>0}return h};
   const AGENT=function(SEED,T0,OFF0){
+    var TOP=window,BOARD=parent,AEL=EventTarget.prototype.addEventListener;
     var S=SEED>>>0;function rnd(){S=S+0x6D2B79F5|0;var t=Math.imul(S^S>>>15,1|S);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}
     function mix(a,b){var h=(a^Math.imul(b|0,0x9E3779B1))>>>0;h=Math.imul(h^h>>>16,0x85EBCA6B)>>>0;h=Math.imul(h^h>>>13,0xC2B2AE35)>>>0;return(h^h>>>16)>>>0}
-    Math.random=rnd;
     /* спільний годинник: у вчителя й учня тренажер «живе» в одному часі (годинник сервера, відлік — від моменту вставки).
        Анімації, що залежать від часу, показують те саме; дія (натискання) відбувається в «той самий момент» в обох */
     var RD=Date.now.bind(Date),RP=performance.now.bind(performance),PB=RD()-RP(),OFF=+OFF0||0,FZ=null,FZn=0,VC=T0>0;
+    var ST0=window.setTimeout.bind(window);
     function VT(){if(FZ!=null){if(++FZn>20000)FZ=null;else return FZ}return RP()+PB+OFF}
-    if(VC){/* під час завантаження — момент вставки; якщо вставили давно (урок відкрили наступного дня) — теперішній момент */FZ=Math.abs(RD()+OFF-T0)<3*3600e3?T0:null;try{Date.now=function(){return Math.floor(VT())};performance.now=function(){return VT()-T0}}catch(e){VC=false;FZ=null}
-      var ST0=window.setTimeout,unf=function(){ST0(function(){if(FZ===T0)FZ=null},0)};if(document.readyState==='complete')unf();else addEventListener('load',unf)}
-    addEventListener('message',function(e){var d=e.data;if(d&&d.__dk==='off'&&e.source===parent&&isFinite(+d.v))OFF=+d.v});
+    /* під час завантаження — момент вставки; якщо вставили давно (урок відкрили наступного дня) — теперішній момент */
+    if(VC)FZ=Math.abs(RD()+OFF-T0)<3*3600e3?T0:null;
+    AEL.call(window,'message',function(e){var d=e.data;if(d&&d.__dk==='off'&&e.source===BOARD&&isFinite(+d.v))OFF=+d.v});
     /* «випадкові» числа однакові в учителя й учня не лише на початку, а й після кожної дії:
        кожна дія (натискання, введення) починає свою послідовність чисел з однакового місця,
        а таймери й анімації, запущені цією дією, продовжують саме її — незалежно від того,
        скільки кадрів анімації встиг показати кожен комп’ютер */
     var FAST=0,DUE=[];
     var nowR=function(){return((RD()*1000+Math.floor((RP()%1)*1000))^Math.floor(RP()*997))>>>0};
-    function reseed(r){S=mix(SEED,r>>>0)}
-    try{var sT=window.setTimeout,sI=window.setInterval,rAF=window.requestAnimationFrame;
-      window.setTimeout=function(fn){var a=[].slice.call(arguments);if(FAST&&a.length>1)a[1]=Math.round((+a[1]||0)*0.1);if(FAST)DUE.push(RD()+(+a[1]||0));if(typeof fn==='function'){var cs=(rnd()*4294967296)>>>0;a[0]=function(){S=cs;return fn.apply(this,arguments)}}return sT.apply(window,a)};
-      window.setInterval=function(fn){var a=[].slice.call(arguments);if(typeof fn==='function'){var cs=(rnd()*4294967296)>>>0,n=0;a[0]=function(){S=mix(cs,++n);return fn.apply(this,arguments)}}return sI.apply(window,a)};
-      if(rAF)window.requestAnimationFrame=function(fn){if(typeof fn!=='function')return rAF.call(window,fn);var cs=(rnd()*4294967296)>>>0;return rAF.call(window,function(t){S=cs;return fn(VC?VT()-T0:t)})};
-    }catch(e){}
-    /* сховище браузера — окреме й порожнє для кожного вставленого тренажера: у вчителя й учня однаковий початок, стан відновлюється з дзеркала */
-    try{var mk=function(){var d={};return{getItem:function(k){k=String(k);return k in d?d[k]:null},setItem:function(k,v){d[String(k)]=String(v)},removeItem:function(k){delete d[String(k)]},clear:function(){d={}},key:function(i){return Object.keys(d)[i]||null},get length(){return Object.keys(d).length}}};
-      Object.defineProperty(window,'localStorage',{value:mk(),configurable:true});Object.defineProperty(window,'sessionStorage',{value:mk(),configurable:true})}catch(e){}
-    try{crypto.getRandomValues=function(a){var m=a.BYTES_PER_ELEMENT===1?256:a.BYTES_PER_ELEMENT===2?65536:4294967296;for(var i=0;i<a.length;i++)a[i]=Math.floor(rnd()*m);return a}}catch(e){}
-    /* форма з кнопкою «Перевірити» не перезавантажує тренажер (інакше пропадають завдання й відповіді) */
-    addEventListener('submit',function(e){if(!e.defaultPrevented)e.preventDefault()});
-    var play=0,Q=[],busy=false;
-    function path(el){var p=[];while(el&&el.parentElement){var i=0,s=el;while((s=s.previousElementSibling))i++;p.unshift(i);el=el.parentElement}return p.join('.')}
-    function byPath(p){if(typeof p!=='string')return null;var a=p?p.split('.'):[],el=document.documentElement;for(var i=0;i<a.length&&el;i++)el=el.children[+a[i]];return el}
-    function send(o){if(play)return;if(VC){o.ts=Math.round(VT());o.vc=1;FZ=o.ts;FZn=0;ST0(function(){if(FZ===o.ts)FZ=null},0)}else o.ts=RD();try{parent.postMessage({__dk:'ev',ev:o},'*')}catch(e){}}
+    var LAST=0,CNT={};
+    function reseed(r){S=mix(SEED,r>>>0);LAST=r>>>0;CNT={}}
+    function th(t){var h=2166136261;t=String(t);for(var i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)>>>0}return h}
+    /* «оточення» (зміна розміру вікна, прокрутка, завантаження, наведення мишею, спостерігачі розміру…) у вчителя й учня
+       трапляється різну кількість разів. Такі обробники беруть свої «випадкові» числа окремо й не зсувають спільну
+       послідовність — інакше після кількох змін розміру в учня з’являлися інші завдання */
+    function iso(h,fn,self,args){var s0=S;S=mix(mix(LAST,h),(CNT[h]=(CNT[h]||0)+1));try{return fn.apply(self,args)}finally{S=s0}}
+    var ENV={resize:1,scroll:1,scrollend:1,wheel:1,load:1,DOMContentLoaded:1,readystatechange:1,hashchange:1,popstate:1,visibilitychange:1,pageshow:1,pagehide:1,beforeunload:1,unload:1,
+      focus:1,blur:1,focusin:1,focusout:1,orientationchange:1,fullscreenchange:1,transitionend:1,transitionstart:1,transitionrun:1,transitioncancel:1,animationend:1,animationstart:1,animationiteration:1,animationcancel:1,
+      mouseover:1,mouseout:1,mouseenter:1,mouseleave:1,pointerover:1,pointerout:1,pointerenter:1,pointerleave:1,error:1,message:1,selectionchange:1,loadingdone:1};
+    /* сховище браузера — окреме й порожнє для кожного вставленого тренажера (одне на тренажер і всі його вкладені сторінки) */
+    var mk=function(){var d={};return{getItem:function(k){k=String(k);return k in d?d[k]:null},setItem:function(k,v){d[String(k)]=String(v)},removeItem:function(k){delete d[String(k)]},clear:function(){d={}},key:function(i){return Object.keys(d)[i]||null},get length(){return Object.keys(d).length}}};
+    var LSM=mk(),SSM=mk();
+    var play=0,Q=[],busy=false,sT=ST0;
+    /* ---- шлях до елемента: «fN~» — N-те вбудоване вікно (iframe) всередині тренажера, далі номери дочірніх елементів ---- */
+    function epath(el){var p=[];while(el&&el.parentElement){var i=0,s=el;while((s=s.previousElementSibling))i++;p.unshift(i);el=el.parentElement}return p.join('.')}
+    function fpre(doc){if(!doc||doc===document)return '';var fe=null;try{fe=doc.defaultView&&doc.defaultView.frameElement}catch(x){}if(!fe)return '';var pd=fe.ownerDocument,l=pd.querySelectorAll('iframe'),i=[].indexOf.call(l,fe);return fpre(pd)+'f'+i+'~'}
+    function path(el){return fpre(el&&el.ownerDocument)+epath(el)}
+    function frOf(doc,n){var l=doc.querySelectorAll('iframe');return l[n]||null}
+    function docOf(p){var a=String(p).split('~'),doc=document;for(var i=0;i<a.length-1;i++){var fr=frOf(doc,+a[i].slice(1));if(!fr)return null;try{doc=fr.contentDocument}catch(x){return null}if(!doc||!doc.documentElement)return null}return{doc:doc,last:a[a.length-1]}}
+    function byPath(p){if(typeof p!=='string')return null;var r=docOf(p);if(!r)return null;if(r.last==='doc')return r.doc.scrollingElement||r.doc.documentElement;
+      var a=r.last?r.last.split('.'):[],el=r.doc.documentElement;for(var i=0;i<a.length&&el;i++)el=el.children[+a[i]];return el}
+    /* вкладене вікно ще вантажиться? тоді дія для нього почекає */
+    function pendOf(p){if(typeof p!=='string'||p.indexOf('~')<0)return false;var a=p.split('~'),doc=document;
+      for(var i=0;i<a.length-1;i++){var fr=frOf(doc,+a[i].slice(1));if(!fr)return true;if(fr.__dkPend)return true;var d=null;try{d=fr.contentDocument}catch(x){return false}if(!d||d.readyState!=='complete')return true;doc=d}return false}
+    function send(o){if(play)return;if(VC){o.ts=Math.round(VT());o.vc=1;FZ=o.ts;FZn=0;ST0(function(){if(FZ===o.ts)FZ=null},0)}else o.ts=RD();try{BOARD.postMessage({__dk:'ev',ev:o},'*')}catch(e){}}
     function tgt(e){var t=e.target;return t&&t.nodeType===1?t:t&&t.parentElement}
     /* кнопки, посилання, прапорці передаються як «яку кнопку натиснули», а не «куди клацнули»:
        так натискання доходить, навіть якщо в учителя й учня сторінка розкладена трохи інакше */
@@ -11181,83 +11192,127 @@ addEventListener('keydown',e=>{
       if(t.matches&&t.matches('input:not([type=button]):not([type=submit]):not([type=reset]):not([type=checkbox]):not([type=radio]):not([type=image]),textarea,select,option,[contenteditable]:not([contenteditable=false])'))return null;var b=t.closest(BTN);if(!b)return null;
       if(b.matches('input:not([type=button]):not([type=submit]):not([type=reset]):not([type=checkbox]):not([type=radio]):not([type=image])'))return null;return b}
     function isFld(t){return !!(t&&t.closest&&t.closest(FLD))}
-    /* натискання й перетягування решти (малюнки, перетягування фігур): місце відносно елемента, на якому почали */
-    var cap=null,capP='',lastClk=0,down=null,lastMv=0;
-    try{var EP=Element.prototype,spc=EP.setPointerCapture,rpc=EP.releasePointerCapture;var hpc=EP.hasPointerCapture;EP.setPointerCapture=function(i){if(play){cap=this;capP=path(this)}try{return spc.call(this,i)}catch(x){}};EP.releasePointerCapture=function(i){if(play&&cap===this)cap=null;try{return rpc.call(this,i)}catch(x){}};EP.hasPointerCapture=function(i){if(play&&cap&&(cap===this||(!cap.isConnected&&capP===path(this))))return true;try{return hpc.call(this,i)}catch(x){return false}}}catch(x){}
+    var cap=null,capP='',lastClk=0,down=null,lastMv=0,pend=null,pendT=0,tcB=null,tcT=0,rd=null,scSkip=0,scT={},anc=null,adoc=null;
+    /* у яке поле зараз пишуть (екранна клавіатура тренажера: кнопки «1», «,», «√» додають у поле, де стоїть курсор) */
+    function afOf(D,o){try{var a=D.activeElement;if(a&&a!==D.body&&a.matches&&a.matches('input:not([type=button]):not([type=submit]):not([type=checkbox]):not([type=radio]),textarea,[contenteditable]:not([contenteditable=false])')){o.af=path(a);
+      if(typeof a.selectionStart==='number'){o.ss=a.selectionStart;o.se=a.selectionEnd}}}catch(x){}}
+    /* поставити курсор у поле можна, лише якщо людина на цьому боці не пише саме зараз деінде на дошці */
+    function mayFocus(){try{var pa=BOARD.document.activeElement;return !pa||pa===BOARD.document.body||pa.tagName==='IFRAME'}catch(x){return true}}
+    var FDS='input:not([type=button]):not([type=submit]):not([type=checkbox]):not([type=radio]):not([type=range]),textarea,select,[contenteditable]:not([contenteditable=false])';
+    function afSet(o){if(typeof o.af!=='string')return;try{var a=byPath(o.af);if(!a||a.ownerDocument.activeElement===a&&!(typeof o.ss==='number'))return;
+      if(a.ownerDocument.activeElement!==a){if(!mayFocus())return;a.focus({preventScroll:true})}if(typeof o.ss==='number'&&a.setSelectionRange)try{a.setSelectionRange(o.ss,o.se)}catch(x){}}catch(x){}}
     function ptr(n,e){var o={t:n,x:Math.round(e.clientX*10)/10,y:Math.round(e.clientY*10)/10,b:e.buttons||0};if(e.pointerType==='touch')o.pt=1;return o}
-    addEventListener('pointerdown',function(e){if(!e.isTrusted||play||e.button>0||!e.isPrimary)return;var t=tgt(e);
-      if(btnOf(t)||isFld(t)){down=null;return}
-      down=1;var o=ptr('pd',e),r=nowR();o.r=r;reseed(r);
-      if(t){var rc=t.getBoundingClientRect();o.p=path(t);o.ox=Math.round((e.clientX-rc.left)*10)/10;o.oy=Math.round((e.clientY-rc.top)*10)/10}
-      send(o)},true);
-    var pend=null,pendT=0;addEventListener('pointermove',function(e){if(!e.isTrusted||play||!e.isPrimary)return;var n=RD();
-      /* рух без натиснутої кнопки передаємо лише кілька секунд після клацання (тренажери «клацни — веди — клацни») */
-      if(!down&&(n-lastClk>8000||!lastClk))return;var gap=down?35:80;if(n-lastMv<gap){pend=ptr('pm',e);clearTimeout(pendT);pendT=sT(function(){if(pend){lastMv=RD();send(pend);pend=null}},gap+20);return}lastMv=n;pend=null;send(ptr('pm',e))},true);
-    var pUp=function(e){if(!e.isTrusted||play||!down||!e.isPrimary)return;down=null;lastClk=RD();if(pend){send(pend);pend=null}var o=ptr('pu',e),r=nowR();o.r=r;if(e.type==='pointercancel')o.cn=1;reseed(r);send(o)};
-    addEventListener('pointerup',pUp,true);addEventListener('pointercancel',pUp,true);
-    /* дотик пальцем до кнопки, після якого тренажер сам скасував «клацання» (обробляє лише дотик):
-       тоді передаємо натискання цієї кнопки окремо, інакше в учителя нічого не змінюється */
-    var tcB=null,tcT=0;
-    addEventListener('touchend',function(e){if(!e.isTrusted||play)return;var b=btnOf(tgt(e));if(!b||b.tagName==='LABEL')return;var r=nowR();reseed(r);tcB=b;clearTimeout(tcT);
-      tcT=sT(function(){if(tcB!==b)return;tcB=null;send({t:'c',p:path(b),r:r,tc:1})},450)},true);
-    addEventListener('click',function(e){if(!e.isTrusted||play)return;tcB=null;var b=btnOf(tgt(e));if(!b)return;
-      /* клацання по підпису прапорця: передаємо клацання самого прапорця, яке браузер робить слідом */
-      if(b.tagName==='LABEL'&&b.control&&b.control!==b)return;
-      var r=nowR();reseed(r);send({t:'c',p:path(b),r:r})},true);
-    addEventListener('input',function(e){if(!e.isTrusted||play)return;var t=tgt(e);if(!t||t.type==='checkbox'||t.type==='radio')return;var r=nowR();reseed(r);send({t:'i',p:path(t),v:t.isContentEditable?t.innerHTML:t.value,r:r})},true);
-    addEventListener('change',function(e){if(!e.isTrusted||play)return;var t=tgt(e);if(t&&t.tagName==='SELECT'){var r=nowR();reseed(r);send({t:'s',p:path(t),v:t.value,r:r})}},true);
-    /* клавіші дошки (P, V, E…) працюють і після клацання в тренажері, якщо тренажер сам їх не використав */
-    addEventListener('keydown',function(e){if(!e.isTrusted||play||e.defaultPrevented||e.ctrlKey||e.metaKey||e.altKey||!/^Key[VHPDLRTME]$/.test(e.code))return;var t=e.target;if(t&&(t.isContentEditable||(t.closest&&t.closest('input,textarea,select,[contenteditable]'))))return;try{parent.postMessage({__dk:'key',c:e.code},'*')}catch(x){}});
-    addEventListener('keydown',function(e){if(!e.isTrusted||play||e.key!=='Enter')return;var t=tgt(e);if(!t||btnOf(t))return;var r=nowR();reseed(r);send({t:'k',p:path(t),ky:'Enter',r:r})},true);
-    var rd=null,scSkip=0,scT={},anc=null;
-    document.addEventListener('scroll',function(e){if(play||RD()<scSkip)return;var t=e.target,doc=(t===document||t===document.documentElement||(t===document.body&&!t.scrollTop&&!t.scrollLeft)),p=doc?'doc':path(t);
-      if(scT[p])return;scT[p]=sT(function(){scT[p]=0;if(RD()<scSkip)return;var el=doc?(document.scrollingElement||document.documentElement):t;
-        var o={__dk:'scr',p:p,x:Math.round(el.scrollLeft),y:Math.round(el.scrollTop)};try{var k=scAnc(el,doc);if(k){o.a=k.a;o.ay=k.ay}}catch(x){}
-        try{parent.postMessage(o,'*')}catch(x){}},120)},true);
+    /* ---- те саме для кожного вікна: і самого тренажера, і вкладених у нього сторінок ---- */
+    var INJ='<script>try{parent.__dkI&&parent.__dkI(window)}catch(e){}<\/script>';
+    function inj(h){h=String(h==null?'':h);if(h.indexOf('parent.__dkI')>=0)return h;
+      if(/<head[^>]*>/i.test(h))return h.replace(/<head[^>]*>/i,function(x){return x+INJ});
+      if(/<html[^>]*>/i.test(h))return h.replace(/<html[^>]*>/i,function(x){return x+INJ});
+      if(/^\s*<!doctype[^>]*>/i.test(h))return h.replace(/^\s*<!doctype[^>]*>/i,function(x){return x+INJ});return INJ+h}
+    function inst(W){
+      try{if(W.__dkOK)return;W.__dkOK=1}catch(x){return}
+      var D=W.document,top=W===TOP;
+      try{W.Math.random=rnd}catch(e){}
+      try{W.crypto.getRandomValues=function(a){var m=a.BYTES_PER_ELEMENT===1?256:a.BYTES_PER_ELEMENT===2?65536:4294967296;for(var i=0;i<a.length;i++)a[i]=Math.floor(rnd()*m);return a};
+        W.crypto.randomUUID=function(){var h='';for(var i=0;i<32;i++)h+=Math.floor(rnd()*16).toString(16);return h.slice(0,8)+'-'+h.slice(8,12)+'-4'+h.slice(13,16)+'-'+'89ab'[Math.floor(rnd()*4)]+h.slice(17,20)+'-'+h.slice(20,32)}}catch(e){}
+      if(VC)try{W.Date.now=function(){return Math.floor(VT())};W.performance.now=function(){return VT()-T0}}catch(e){}
+      try{var wsT=W.setTimeout,wsI=W.setInterval,wrAF=W.requestAnimationFrame;
+        W.setTimeout=function(fn){var a=[].slice.call(arguments);if(FAST&&a.length>1)a[1]=Math.round((+a[1]||0)*0.1);if(FAST)DUE.push(RD()+(+a[1]||0));if(typeof fn==='function'){var cs=(rnd()*4294967296)>>>0;a[0]=function(){S=cs;return fn.apply(this,arguments)}}return wsT.apply(W,a)};
+        W.setInterval=function(fn){var a=[].slice.call(arguments);if(typeof fn==='function'){var cs=(rnd()*4294967296)>>>0,n=0;a[0]=function(){S=mix(cs,++n);return fn.apply(this,arguments)}}return wsI.apply(W,a)};
+        if(wrAF)W.requestAnimationFrame=function(fn){if(typeof fn!=='function')return wrAF.call(W,fn);var cs=(rnd()*4294967296)>>>0;return wrAF.call(W,function(t){S=cs;return fn(VC?VT()-T0:t)})};
+        if(top)sT=wsT.bind(W)}catch(e){}
+      try{Object.defineProperty(W,'localStorage',{value:LSM,configurable:true});Object.defineProperty(W,'sessionStorage',{value:SSM,configurable:true})}catch(e){}
+      /* форма з кнопкою «Перевірити» не перезавантажує тренажер (інакше пропадають завдання й відповіді) */
+      W.addEventListener('submit',function(e){if(!e.defaultPrevented)e.preventDefault()});
+      /* вкладені сторінки (iframe всередині тренажера) отримують те саме ще до свого першого рядка */
+      try{W.__dkI=inst;var IP=W.HTMLIFrameElement.prototype,sd=Object.getOwnPropertyDescriptor(IP,'srcdoc');
+        if(sd&&sd.set)Object.defineProperty(IP,'srcdoc',{configurable:true,enumerable:sd.enumerable,get:function(){return sd.get.call(this)},set:function(v){this.__dkPend=1;wat(this);return sd.set.call(this,inj(v))}});
+        var EPs=W.Element.prototype,sa=EPs.setAttribute;EPs.setAttribute=function(n,v){if(this.tagName==='IFRAME'&&String(n).toLowerCase()==='srcdoc'){this.__dkPend=1;wat(this);v=inj(v)}return sa.call(this,n,v)}}catch(e){}
+      function wat(fr){if(fr.__dkW)return;fr.__dkW=1;fr.addEventListener('load',function(){fr.__dkPend=0;try{var cw=fr.contentWindow;if(cw&&cw.document&&!cw.__dkOK)inst(cw)}catch(x){}})}
+      function scanFr(){try{var l=D.querySelectorAll('iframe');for(var i=0;i<l.length;i++){var fr=l[i];wat(fr);if(!fr.__dkPend)try{var cw=fr.contentWindow;if(cw&&!cw.__dkOK&&cw.document)inst(cw)}catch(x){}}}catch(x){}}
+      try{new W.MutationObserver(function(){scanFr()}).observe(D,{childList:true,subtree:true})}catch(e){}
+      if(D.readyState!=='loading')scanFr();else D.addEventListener('DOMContentLoaded',scanFr);
+      try{var EP=W.Element.prototype,spc=EP.setPointerCapture,rpc=EP.releasePointerCapture,hpc=EP.hasPointerCapture;EP.setPointerCapture=function(i){if(play){cap=this;capP=path(this)}try{return spc.call(this,i)}catch(x){}};EP.releasePointerCapture=function(i){if(play&&cap===this)cap=null;try{return rpc.call(this,i)}catch(x){}};EP.hasPointerCapture=function(i){if(play&&cap&&(cap===this||(!cap.isConnected&&capP===path(this))))return true;try{return hpc.call(this,i)}catch(x){return false}}}catch(x){}
+      /* натискання й перетягування решти (малюнки, перетягування фігур): місце відносно елемента, на якому почали */
+      W.addEventListener('pointerdown',function(e){if(!e.isTrusted||play||e.button>0||!e.isPrimary)return;var t=tgt(e);
+        if(btnOf(t)||isFld(t)){down=null;return}
+        down=1;var o=ptr('pd',e),r=nowR();o.r=r;reseed(r);
+        if(t){var rc=t.getBoundingClientRect();o.p=path(t);o.ox=Math.round((e.clientX-rc.left)*10)/10;o.oy=Math.round((e.clientY-rc.top)*10)/10}else o.p=fpre(D)+'doc';
+        send(o)},true);
+      W.addEventListener('pointermove',function(e){if(!e.isTrusted||play||!e.isPrimary)return;var n=RD();
+        /* рух без натиснутої кнопки передаємо лише кілька секунд після клацання (тренажери «клацни — веди — клацни») */
+        if(!down&&(n-lastClk>8000||!lastClk))return;var gap=down?35:80;if(n-lastMv<gap){pend=ptr('pm',e);clearTimeout(pendT);pendT=sT(function(){if(pend){lastMv=RD();send(pend);pend=null}},gap+20);return}lastMv=n;pend=null;send(ptr('pm',e))},true);
+      var pUp=function(e){if(!e.isTrusted||play||!down||!e.isPrimary)return;down=null;lastClk=RD();if(pend){send(pend);pend=null}var o=ptr('pu',e),r=nowR();o.r=r;if(e.type==='pointercancel')o.cn=1;reseed(r);send(o)};
+      W.addEventListener('pointerup',pUp,true);W.addEventListener('pointercancel',pUp,true);
+      /* дотик пальцем до кнопки, після якого тренажер сам скасував «клацання» (обробляє лише дотик) */
+      W.addEventListener('touchend',function(e){if(!e.isTrusted||play)return;var b=btnOf(tgt(e));if(!b||b.tagName==='LABEL')return;var r=nowR();reseed(r);tcB=b;clearTimeout(tcT);
+        tcT=sT(function(){if(tcB!==b)return;tcB=null;send({t:'c',p:path(b),r:r,tc:1})},450)},true);
+      W.addEventListener('click',function(e){if(!e.isTrusted||play)return;tcB=null;var b=btnOf(tgt(e));if(!b)return;
+        /* клацання по підпису прапорця: передаємо клацання самого прапорця, яке браузер робить слідом */
+        if(b.tagName==='LABEL'&&b.control&&b.control!==b)return;
+        var r=nowR();reseed(r);var o={t:'c',p:path(b),r:r};afOf(D,o);send(o)},true);
+      W.addEventListener('input',function(e){if(!e.isTrusted||play)return;var t=tgt(e);if(!t||t.type==='checkbox'||t.type==='radio')return;var r=nowR();reseed(r);send({t:'i',p:path(t),v:t.isContentEditable?t.innerHTML:t.value,r:r})},true);
+      /* курсор поставили в поле — і на другому боці він у тому самому полі (тренажери запам’ятовують «останнє поле») */
+      var lastF=null;W.addEventListener('focusin',function(e){if(!e.isTrusted||play)return;var t=tgt(e);if(!t||!t.matches||!t.matches(FDS)||t===lastF)return;lastF=t;send({t:'f',p:path(t)})},true);
+      W.addEventListener('focusout',function(e){if(e.isTrusted&&!play&&tgt(e)===lastF)lastF=null},true);
+      W.addEventListener('change',function(e){if(!e.isTrusted||play)return;var t=tgt(e);if(t&&t.tagName==='SELECT'){var r=nowR();reseed(r);send({t:'s',p:path(t),v:t.value,r:r})}},true);
+      /* клавіші дошки (P, V, E…) працюють і після клацання в тренажері, якщо тренажер сам їх не використав */
+      W.addEventListener('keydown',function(e){if(!e.isTrusted||play||e.defaultPrevented||e.ctrlKey||e.metaKey||e.altKey||!/^Key[VHPDLRTME]$/.test(e.code))return;var t=e.target;if(t&&(t.isContentEditable||(t.closest&&t.closest('input,textarea,select,[contenteditable]'))))return;try{BOARD.postMessage({__dk:'key',c:e.code},'*')}catch(x){}});
+      W.addEventListener('keydown',function(e){if(!e.isTrusted||play||e.key!=='Enter')return;var t=tgt(e);if(!t||btnOf(t))return;var r=nowR();reseed(r);send({t:'k',p:path(t),ky:'Enter',r:r})},true);
+      D.addEventListener('scroll',function(e){if(play||RD()<scSkip)return;var t=e.target,isd=(t===D||t===D.documentElement||(t===D.body&&!t.scrollTop&&!t.scrollLeft)),p=isd?fpre(D)+'doc':path(t);
+        if(scT[p])return;scT[p]=sT(function(){scT[p]=0;if(RD()<scSkip)return;var el=isd?(D.scrollingElement||D.documentElement):t;
+          var o={__dk:'scr',p:p,x:Math.round(el.scrollLeft),y:Math.round(el.scrollTop)};try{var k=scAnc(el,isd,D);if(k){o.a=k.a;o.ay=k.ay}}catch(x){}
+          try{BOARD.postMessage(o,'*')}catch(x){}},120)},true);
+      try{var ET=W.EventTarget.prototype,ael=ET.addEventListener,rel=ET.removeEventListener,WM=new WeakMap();
+        var ck=function(o){return o===true||(o&&typeof o==='object'&&o.capture)?1:0};
+        ET.addEventListener=function(t,fn,o){if(ENV[t]&&fn&&(typeof fn==='function'||typeof fn.handleEvent==='function')){var m=WM.get(fn);if(!m){m={};WM.set(fn,m)}var k=t+'|'+ck(o),w=m[k];
+            if(!w){var h=th(t);w=m[k]=function(){return typeof fn==='function'?iso(h,fn,this,arguments):iso(h,fn.handleEvent,fn,arguments)}}return ael.call(this,t,w,o)}return ael.call(this,t,fn,o)};
+        ET.removeEventListener=function(t,fn,o){if(ENV[t]&&fn){var m=WM.get(fn),k=t+'|'+ck(o);if(m&&m[k])return rel.call(this,t,m[k],o)}return rel.call(this,t,fn,o)};
+        ['ResizeObserver','IntersectionObserver','MutationObserver','PerformanceObserver'].forEach(function(n){var O=W[n];if(typeof O!=='function')return;var h=th(n);
+          var P=function(cb,opt){if(!(this instanceof P))throw new TypeError(n);return new O(function(){return iso(h,cb,this,arguments)},opt)};P.prototype=O.prototype;try{W[n]=P}catch(x){}})}catch(e){}
+    }
     /* прокрутку передаємо «за вмістом»: який елемент угорі видимої частини і на якій він висоті.
        Якщо в учителя й учня шрифти чи ширина трохи різні, обоє все одно бачать те саме завдання на тому самому місці */
-    function scTop(el,doc){if(doc)return 0;var r=el.getBoundingClientRect();return r.top+el.clientTop}
-    function fixedIn(x,el){for(var i=0;x&&x!==el&&i<40;i++,x=x.parentElement){var ps=getComputedStyle(x).position;if(ps==='fixed'||ps==='sticky')return true}return false}
-    function scAnc(el,doc){var r=doc?{left:0,top:0,width:innerWidth,height:innerHeight}:el.getBoundingClientRect(),top=scTop(el,doc),h=doc?innerHeight:el.clientHeight,w=doc?innerWidth:el.clientWidth;
-      if(!(h>20&&w>20))return null;var L=doc?0:r.left+el.clientLeft;
-      for(var f=0.2;f<0.8;f+=0.15)for(var g=0.5;g>0.1;g-=0.2){var x=L+w*g,y=top+h*f,t=document.elementFromPoint(x,y);
-        if(!t||t===el||t===document.documentElement||t===document.body||(!doc&&!el.contains(t))||fixedIn(t,doc?null:el))continue;
+    function scTop(el,isd){if(isd)return 0;var r=el.getBoundingClientRect();return r.top+el.clientTop}
+    function fixedIn(x,el){for(var i=0;x&&x!==el&&i<40;i++,x=x.parentElement){var ps=x.ownerDocument.defaultView.getComputedStyle(x).position;if(ps==='fixed'||ps==='sticky')return true}return false}
+    function scAnc(el,isd,D){var W=D.defaultView,r=isd?{left:0,top:0}:el.getBoundingClientRect(),top=scTop(el,isd),h=isd?W.innerHeight:el.clientHeight,w=isd?W.innerWidth:el.clientWidth;
+      if(!(h>20&&w>20))return null;var L=isd?0:r.left+el.clientLeft;
+      for(var f=0.2;f<0.8;f+=0.15)for(var g=0.5;g>0.1;g-=0.2){var x=L+w*g,y=top+h*f,t=D.elementFromPoint(x,y);
+        if(!t||t===el||t===D.documentElement||t===D.body||t.tagName==='IFRAME'||(!isd&&!el.contains(t))||fixedIn(t,isd?null:el))continue;
         var tr=t.getBoundingClientRect();if(!(tr.height>0))continue;return{a:path(t),ay:Math.round((tr.top-top)*10)/10}}return null}
-    function applyScr(m){scSkip=RD()+400;for(var p in m){var v=m[p];if(!v)continue;var doc=p==='doc',el=doc?(document.scrollingElement||document.documentElement):byPath(p.replace(/_/g,'.'));if(!el)continue;
+    function applyScr(m){scSkip=RD()+400;for(var pk in m){var v=m[pk];if(!v)continue;var p=pk.replace(/_/g,'.'),r=docOf(p);if(!r)continue;var isd=r.last==='doc',D=r.doc,el=byPath(p);if(!el)continue;
       try{el.scrollTo({left:v.x||0,top:v.y||0,behavior:'instant'})}catch(x){try{el.scrollTo(v.x||0,v.y||0)}catch(y){}}
-      if(typeof v.a==='string'&&v.ay!=null)try{var t=byPath(v.a);if(t&&t!==el&&(doc||el.contains(t))){var d=(t.getBoundingClientRect().top-scTop(el,doc))-v.ay;
-        if(Math.abs(d)>1&&Math.abs(d)<Math.max(200,doc?innerHeight:el.clientHeight))el.scrollTo({left:el.scrollLeft,top:el.scrollTop+d,behavior:'instant'})}}catch(x){}}}
-    function fire(el,type,o,bt){var init={bubbles:true,cancelable:true,composed:true,view:window,clientX:o.x,clientY:o.y,screenX:o.x,screenY:o.y,button:0,buttons:bt,detail:1};
-      var ev=/^pointer/.test(type)&&window.PointerEvent?new PointerEvent(type,Object.assign({pointerId:1,pointerType:'mouse',isPrimary:true,width:1,height:1,pressure:bt?.5:0},init)):new MouseEvent(type,init);
+      if(typeof v.a==='string'&&v.ay!=null)try{var t=byPath(v.a);if(t&&t!==el&&t.ownerDocument===D&&(isd||el.contains(t))){var d=(t.getBoundingClientRect().top-scTop(el,isd))-v.ay;
+        if(Math.abs(d)>1&&Math.abs(d)<Math.max(200,isd?D.defaultView.innerHeight:el.clientHeight))el.scrollTo({left:el.scrollLeft,top:el.scrollTop+d,behavior:'instant'})}}catch(x){}}}
+    function winOf(el){return(el&&el.ownerDocument&&el.ownerDocument.defaultView)||window}
+    function fire(el,type,o,bt){var W=winOf(el),init={bubbles:true,cancelable:true,composed:true,view:W,clientX:o.x,clientY:o.y,screenX:o.x,screenY:o.y,button:0,buttons:bt,detail:1};
+      var ev=/^pointer/.test(type)&&W.PointerEvent?new W.PointerEvent(type,Object.assign({pointerId:1,pointerType:'mouse',isPrimary:true,width:1,height:1,pressure:bt?.5:0},init)):new W.MouseEvent(type,init);
       el.dispatchEvent(ev)}
     /* дотики пальцем відтворюємо й як дотики: тренажери, що слухають лише touchstart/touchend, теж оживають у вчителя.
        Повертає true — тренажер скасував дію (preventDefault), false — ні, null — браузер не вміє створювати дотики */
-    var tPrev=false;
-    function tch(el,type,q,on){try{if(!window.TouchEvent||!window.Touch)return null;
-      var t=new Touch({identifier:7,target:el,clientX:q.x,clientY:q.y,screenX:q.x,screenY:q.y,pageX:q.x+(window.scrollX||0),pageY:q.y+(window.scrollY||0),radiusX:1,radiusY:1,force:on?.5:0});
-      var ev=new TouchEvent(type,{bubbles:true,cancelable:true,composed:true,view:window,touches:on?[t]:[],targetTouches:on?[t]:[],changedTouches:[t]});
+    var tPrev=false,tEl=null,tMv=0,tStart=null;
+    function tch(el,type,q,on){try{var W=winOf(el);if(!W.TouchEvent||!W.Touch)return null;
+      var t=new W.Touch({identifier:7,target:el,clientX:q.x,clientY:q.y,screenX:q.x,screenY:q.y,pageX:q.x+(W.scrollX||0),pageY:q.y+(W.scrollY||0),radiusX:1,radiusY:1,force:on?.5:0});
+      var ev=new W.TouchEvent(type,{bubbles:true,cancelable:true,composed:true,view:W,touches:on?[t]:[],targetTouches:on?[t]:[],changedTouches:[t]});
       el.dispatchEvent(ev);return ev.defaultPrevented}catch(x){return null}}
-    function applyPtr(o){
-      if(o.pt&&window.TouchEvent&&window.Touch){applyTch(o);return}
-      if(o.t==='pd'){var a=byPath(o.p),X=o.x,Y=o.y;
-        if(a&&a!==document.documentElement){var rc=a.getBoundingClientRect();X=rc.left+(o.ox||0);Y=rc.top+(o.oy||0)}else a=null;
-        anc={dx:X-o.x,dy:Y-o.y};var q={x:X,y:Y},el=a||document.elementFromPoint(X,Y);if(!el)return;
-        if(o.r!=null)reseed(o.r);cap=null;rd=el;fire(el,'pointerdown',q,1);fire(el,'mousedown',q,1);return}
-      var d=anc||{dx:0,dy:0},q2={x:o.x+d.dx,y:o.y+d.dy},el2=document.elementFromPoint(q2.x,q2.y);
+    function pdStart(o){var a=byPath(o.p),X=o.x,Y=o.y,r=docOf(o.p||''),D=(a&&a.ownerDocument)||(r&&r.doc)||document;
+      if(a&&a!==D.documentElement&&a!==D.scrollingElement){var rc=a.getBoundingClientRect();X=rc.left+(o.ox||0);Y=rc.top+(o.oy||0)}else a=null;
+      anc={dx:X-o.x,dy:Y-o.y};adoc=D;var q={x:X,y:Y},el=a||D.elementFromPoint(X,Y);return el?{el:el,q:q}:null}
+    function pmTgt(o){var d=anc||{dx:0,dy:0},q2={x:o.x+d.dx,y:o.y+d.dy},D=adoc||document,el2=D.elementFromPoint(q2.x,q2.y);
       if(cap){if(!cap.isConnected){var c2=byPath(capP);if(c2)cap=c2}if(cap.isConnected)el2=cap}
-      if(!el2)el2=rd&&rd.isConnected?rd:null;if(!el2)return;
+      if(!el2)el2=rd&&rd.isConnected?rd:null;return{el2:el2,q2:q2}}
+    function applyPtr(o){
+      var W0=o.t==='pd'?winOf(byPath(o.p)):winOf(rd);
+      if(o.pt&&W0.TouchEvent&&W0.Touch){applyTch(o);return}
+      if(o.t==='pd'){var s=pdStart(o);if(!s)return;
+        if(o.r!=null)reseed(o.r);cap=null;rd=s.el;fire(s.el,'pointerdown',s.q,1);fire(s.el,'mousedown',s.q,1);return}
+      var m=pmTgt(o),el2=m.el2,q2=m.q2;if(!el2)return;
       if(o.t==='pm'){var bb=o.b?1:0;fire(el2,'pointermove',q2,bb);fire(el2,'mousemove',q2,bb)}
       else if(o.t==='pu'){if(o.r!=null)reseed(o.r);fire(el2,o.cn?'pointercancel':'pointerup',q2,0);if(!o.cn)fire(el2,'mouseup',q2,0);if(cap){fire(cap,'lostpointercapture',q2,0);cap=null}
-        var c=null;if(!o.cn&&rd){if(rd===el2||rd.contains(el2))c=el2;else if(el2.contains(rd))c=el2}if(c)fire(c,'click',q2,0);rd=null;anc=null}}
-    var tEl=null,tMv=0,tStart=null;
+        var c=null;if(!o.cn&&rd){if(rd===el2||rd.contains(el2))c=el2;else if(el2.contains(rd))c=el2}if(c)fire(c,'click',q2,0);rd=null;anc=null;adoc=null}}
     function applyTch(o){
-      if(o.t==='pd'){var a=byPath(o.p),X=o.x,Y=o.y;
-        if(a&&a!==document.documentElement){var rc=a.getBoundingClientRect();X=rc.left+(o.ox||0);Y=rc.top+(o.oy||0)}else a=null;
-        anc={dx:X-o.x,dy:Y-o.y};var q={x:X,y:Y},el=a||document.elementFromPoint(X,Y);if(!el)return;
-        if(o.r!=null)reseed(o.r);cap=null;rd=el;tEl=el;tMv=0;tStart=q;fire(el,'pointerdown',q,1);tPrev=!!tch(el,'touchstart',q,1);return}
-      var d=anc||{dx:0,dy:0},q2={x:o.x+d.dx,y:o.y+d.dy},el2=document.elementFromPoint(q2.x,q2.y);
-      if(cap){if(!cap.isConnected){var c2=byPath(capP);if(c2)cap=c2}if(cap.isConnected)el2=cap}
-      if(!el2)el2=rd&&rd.isConnected?rd:null;
+      if(o.t==='pd'){var s=pdStart(o);if(!s)return;
+        if(o.r!=null)reseed(o.r);cap=null;rd=s.el;tEl=s.el;tMv=0;tStart=s.q;fire(s.el,'pointerdown',s.q,1);tPrev=!!tch(s.el,'touchstart',s.q,1);return}
+      var m=pmTgt(o),el2=m.el2,q2=m.q2;
       var te=tEl&&tEl.isConnected?tEl:el2;
       if(tStart&&Math.abs(q2.x-tStart.x)+Math.abs(q2.y-tStart.y)>12)tMv=1;
       if(o.t==='pm'){if(el2)fire(el2,'pointermove',q2,o.b?1:0);if(te)tPrev=!!tch(te,'touchmove',q2,1)||tPrev}
@@ -11265,40 +11320,44 @@ addEventListener('keydown',e=>{
         if(cap){fire(cap,'lostpointercapture',q2,0);cap=null}
         /* як у браузері: після дотику без руху й без скасування — ще мишачі події й клацання */
         if(!o.cn&&!tPrev&&!tMv&&rd&&el2){fire(el2,'mousedown',q2,1);fire(el2,'mouseup',q2,0);var c=null;if(rd===el2||rd.contains(el2))c=el2;else if(el2.contains(rd))c=el2;if(c)fire(c,'click',q2,0)}
-        rd=null;anc=null;tEl=null;tStart=null;tPrev=false}}
+        rd=null;anc=null;adoc=null;tEl=null;tStart=null;tPrev=false}}
     function apply(o){if(o.t==='scr'){applyScr(o.m||{});return}
       if(VC&&o.vc&&isFinite(o.ts)){FZ=o.ts;FZn=0;try{apply0(o)}finally{FZ=null}return}apply0(o)}
     function apply0(o){
       if(o.t==='pd'||o.t==='pm'||o.t==='pu'){play++;try{applyPtr(o)}catch(x){}finally{play--}return}
-      var el=byPath(o.p);if(!el||el===document.documentElement)return;play++;try{
-      if(o.t==='c'){var rc=el.getBoundingClientRect(),q={x:rc.left+rc.width/2,y:rc.top+rc.height/2};
+      var el=byPath(o.p);if(!el||el===el.ownerDocument.documentElement)return;var W=winOf(el);play++;try{
+      if(o.t==='c'){afSet(o);var rc=el.getBoundingClientRect(),q={x:rc.left+rc.width/2,y:rc.top+rc.height/2};
         if(o.tc){if(o.r!=null)reseed(o.r);var pv=tch(el,'touchstart',q,1);pv=tch(el,'touchend',q,0)||pv;if(pv===null||!pv){if(el.click)el.click();else fire(el,'click',q,0)}return}
         fire(el,'pointerdown',q,1);fire(el,'mousedown',q,1);fire(el,'pointerup',q,0);fire(el,'mouseup',q,0);
         if(o.r!=null)reseed(o.r);if(el.click)el.click();else fire(el,'click',q,0)}
       else{if(o.r!=null)reseed(o.r);
-      if(o.t==='i'){if(el.isContentEditable)el.innerHTML=o.v;else{var d=Object.getOwnPropertyDescriptor(Object.getPrototypeOf(el),'value');if(d&&d.set)d.set.call(el,o.v);else el.value=o.v}el.dispatchEvent(new Event('input',{bubbles:true}))}
-      else if(o.t==='s'){el.value=o.v;el.dispatchEvent(new Event('change',{bubbles:true}))}
-      else if(o.t==='k'){/* назва клавіші — у ky (поле k зайняте ключем запису в кімнаті, через це Enter раніше не доходив) */var ky=o.ky||'Enter';['keydown','keypress','keyup'].forEach(function(n){el.dispatchEvent(new KeyboardEvent(n,{key:ky,code:ky==='Enter'?'Enter':ky,keyCode:13,which:13,bubbles:true,cancelable:true}))})}}
+      if(o.t==='f'){afSet({af:o.p})}
+      else if(o.t==='i'){if(el.isContentEditable)el.innerHTML=o.v;else{var d=Object.getOwnPropertyDescriptor(Object.getPrototypeOf(el),'value');if(d&&d.set)d.set.call(el,o.v);else el.value=o.v}el.dispatchEvent(new W.Event('input',{bubbles:true}))}
+      else if(o.t==='s'){el.value=o.v;el.dispatchEvent(new W.Event('change',{bubbles:true}))}
+      else if(o.t==='k'){/* назва клавіші — у ky (поле k зайняте ключем запису в кімнаті) */var ky=o.ky||'Enter';['keydown','keypress','keyup'].forEach(function(n){el.dispatchEvent(new W.KeyboardEvent(n,{key:ky,code:ky==='Enter'?'Enter':ky,keyCode:13,which:13,bubbles:true,cancelable:true}))})}}
     }catch(x){}finally{play--}}
-    /* догнати пропущене (тренажер щойно відкрився або перезавантажився): усі дії по черзі, у 10 разів швидше,
-       і таймери тренажера (наприклад «нове завдання через 1,5 с») теж у 10 разів швидші — порядок той самий */
-    /* пауза між діями під час наздоганяння — лише стільки, скільки треба таймерам самого тренажера
-       (раніше чекали десяту частку справжньої паузи, до 2 с на кожну дію: після довгого уроку тренажер
-       годинами «наздоганяв», а нові натискання учня стояли в черзі й не з’являлися) */
+    /* догнати пропущене (тренажер щойно відкрився або перезавантажився): усі дії по черзі, таймери тренажера в 10 разів швидші;
+       пауза між діями — лише стільки, скільки треба таймерам самого тренажера */
     function waitD(end){var t=RD(),w=0;DUE=DUE.filter(function(x){return x>t-5});for(var i=0;i<DUE.length;i++)if(DUE[i]-t>w)w=DUE[i]-t;return Math.max(0,Math.min(end-t,w+15))}
+    var pW=0;
     function pump(){if(busy)return;busy=true;
-      while(Q.length){var o=Q.shift();FAST=o.slow?1:0;apply(o);var n=Q[0],d=0;
+      while(Q.length){
+        /* дія для вкладеної сторінки, яка ще вантажиться (щойно відкрили вкладку) — чекаємо її, до 8 с */
+        var h=Q[0];if(pendOf(h.p)&&pW<200){pW++;busy=false;sT(pump,40);return}pW=0;
+        var o=Q.shift();FAST=o.slow?1:0;apply(o);var n=Q[0],d=0;
         if(n&&o.ts&&n.ts&&n.slow){var g=Math.min(2000,Math.max(0,n.ts-o.ts)*0.1);if(g>=1){var end=RD()+g;d=Math.min(g,Math.max(30,waitD(end)));
           if(d){(function(end){var go=function(){var r=waitD(end);if(r>0&&DUE.length){sT(go,r);return}busy=false;pump()};sT(go,d)})(end);return}}}}
       FAST=0;busy=false}
-    addEventListener('message',function(e){var d=e.data;if(!d||d.__dk!=='play'||!d.evs||e.source!==parent)return;for(var i=0;i<d.evs.length;i++)Q.push(d.evs[i]);pump()});
-    function ready(){sT(function(){try{parent.postMessage({__dk:'ready'},'*')}catch(e){}},60)}
-    if(document.readyState==='complete')ready();else addEventListener('load',ready);
+    inst(window);
+    if(VC&&FZ===T0){var unf=function(){ST0(function(){if(FZ===T0)FZ=null},0)};if(document.readyState==='complete')unf();else AEL.call(window,'load',unf)}
+    AEL.call(window,'message',function(e){var d=e.data;if(!d||d.__dk!=='play'||!d.evs||e.source!==BOARD)return;for(var i=0;i<d.evs.length;i++)Q.push(d.evs[i]);pump()});
+    function ready(){ST0(function(){try{BOARD.postMessage({__dk:'ready'},'*')}catch(e){}},60)}
+    if(document.readyState==='complete')ready();else AEL.call(window,'load',ready);
   };
   /* вбудований тренажер завжди світлий, навіть якщо в пристрої темна тема:
      тоді в учителя й учня однакові кольори і написане видно обом */
   const LIGHT='<meta name="color-scheme" content="only light"><style>:root{color-scheme:only light!important}</style><script>('+function(){
-    var D=/\(\s*prefers-color-scheme\s*:\s*dark\s*\)/gi,L=/\(\s*prefers-color-scheme\s*:\s*light\s*\)/gi;
+    /* свій таймер: таймери тренажера беруть «випадкові» числа, а цей не повинен зсувати їхню послідовність */var sT0=window.setTimeout;var D=/\(\s*prefers-color-scheme\s*:\s*dark\s*\)/gi,L=/\(\s*prefers-color-scheme\s*:\s*light\s*\)/gi;
     var fix=function(q){return String(q).replace(D,'(width < 0px)').replace(L,'(width >= 0px)')};
     try{var mm=window.matchMedia;if(mm)window.matchMedia=function(q){return mm.call(window,fix(q))}}catch(e){}
     var walk=function(rs){if(!rs)return;for(var i=0;i<rs.length;i++){var r=rs[i];try{
@@ -11308,7 +11367,7 @@ addEventListener('keydown',e=>{
       try{document.querySelectorAll('link[media],style[media],source[media]').forEach(function(n){var m=n.getAttribute('media');if(/prefers-color-scheme/i.test(m)){var t=fix(m);if(t!==m)n.setAttribute('media',t)}})}catch(e){}
       try{for(var i=0;i<document.styleSheets.length;i++){var sh=document.styleSheets[i],c=null;try{c=sh.cssRules}catch(e){}walk(c)}}catch(e){}};
     run();document.addEventListener('DOMContentLoaded',run);addEventListener('load',run);
-    try{new MutationObserver(function(ms){for(var i=0;i<ms.length;i++)for(var j=0;j<ms[i].addedNodes.length;j++){var n=ms[i].addedNodes[j];if(n.nodeName==='STYLE'||n.nodeName==='LINK'){setTimeout(run,0);if(n.nodeName==='LINK')n.addEventListener('load',run);return}}}).observe(document,{childList:true,subtree:true})}catch(e){}
+    try{new MutationObserver(function(ms){for(var i=0;i<ms.length;i++)for(var j=0;j<ms[i].addedNodes.length;j++){var n=ms[i].addedNodes[j];if(n.nodeName==='STYLE'||n.nodeName==='LINK'){sT0.call(window,run,0);if(n.nodeName==='LINK')n.addEventListener('load',run);return}}}).observe(document,{childList:true,subtree:true})}catch(e){}
   }.toString()+')();<\/script>';
   window.htmlPrep=function(html){
     html=String(html||'');const m=html.match(SEEDRE),seed=m?parseInt(m[1],36)>>>0:hash(html);
@@ -11492,20 +11551,33 @@ addEventListener('keydown',e=>{
     w._hAidSrc=c;w._hAid=id;return id};
   const winByHid=id=>{for(const p of pages)for(const w of p.wins)if(w._d&&w._d.kind==='html'&&hAid(w)===id)return w;return null};
   const hPath=el=>{const a=[];while(el&&el.parentElement){let i=0,x=el;while((x=x.previousElementSibling))i++;a.unshift(i);el=el.parentElement}return a.join('.')};
-  const hByPath=(doc,p)=>{if(p==='doc')return doc.scrollingElement||doc.documentElement;let el=doc.documentElement;for(const i of (p?p.split('.'):[])){if(!el)break;el=el.children[+i]}return el||null};
+  /* вкладені сторінки тренажера (iframe всередині нього): «fN~» у шляху — N-те iframe. hFr — документ цієї сторінки,
+     зсув її вікна від вікна тренажера (ox, oy) і межі, у яких її видно (clip) */
+  const frBox=(d,fr,ox,oy)=>{const r=fr.getBoundingClientRect(),cs=d.defaultView.getComputedStyle(fr),pl=parseFloat(cs.paddingLeft)||0,pt=parseFloat(cs.paddingTop)||0;
+    return{x:ox+r.left+fr.clientLeft+pl,y:oy+r.top+fr.clientTop+pt,w:fr.clientWidth-pl-(parseFloat(cs.paddingRight)||0),h:fr.clientHeight-pt-(parseFloat(cs.paddingBottom)||0)}};
+  const isect=(a,b)=>{if(!a)return b;const x0=Math.max(a.x,b.x),y0=Math.max(a.y,b.y);return{x:x0,y:y0,w:Math.max(0,Math.min(a.x+a.w,b.x+b.w)-x0),h:Math.max(0,Math.min(a.y+a.h,b.y+b.h)-y0)}};
+  const hFr=(doc,p)=>{const a=String(p).split('~');let d=doc,ox=0,oy=0,clip=null;
+    for(let i=0;i<a.length-1;i++){const fr=d.querySelectorAll('iframe')[+a[i].slice(1)];if(!fr)return null;const q=frBox(d,fr,ox,oy);clip=isect(clip,q);ox=q.x;oy=q.y;
+      try{d=fr.contentDocument}catch(e){return null}if(!d||!d.documentElement)return null}
+    return{doc:d,ox,oy,clip,last:a[a.length-1],nested:a.length>1}};
+  const hByPath=(doc,p)=>{const f=hFr(doc,p);if(!f)return null;if(f.last==='doc')return f.doc.scrollingElement||f.doc.documentElement;let el=f.doc.documentElement;for(const i of (f.last?f.last.split('.'):[])){if(!el)break;el=el.children[+i]}return el||null};
+  const hPre=(d,top)=>{if(d===top)return '';let fe=null;try{fe=d.defaultView&&d.defaultView.frameElement}catch(e){}if(!fe)return '';const pd=fe.ownerDocument;return hPre(pd,top)+'f'+[].indexOf.call(pd.querySelectorAll('iframe'),fe)+'~'};
   function hanc(w){if(!w)return null;const c=C.get(w);if(c&&c.f===F)return c.v;let v=null;
     try{const f=w.querySelector('.body>iframe'),p=pages.find(pg=>pg.el.contains(w)),doc=f&&f.contentDocument;
       if(f&&p&&doc&&doc.documentElement&&w.offsetParent!==null&&f.offsetWidth>0){const cr=p.cv.getBoundingClientRect(),fr=f.getBoundingClientRect(),b=w.querySelector('.body').getBoundingClientRect();
         v={Ox:fr.left-cr.left,Oy:fr.top-cr.top,k:fr.width/f.offsetWidth,x:b.left-cr.left,y:b.top-cr.top,w:b.width,h:b.height,doc}}}catch(e){}
     C.set(w,{f:F,v});return v}
   /* де зараз початок вмісту прокручуваної частини (усієї сторінки тренажера або окремого віконця в ній) */
-  const hScr=(v,e)=>{const el=hByPath(v.doc,e);if(!el)return null;if(e==='doc')return{x:-el.scrollLeft,y:-el.scrollTop};
-    const r=el.getBoundingClientRect(),o={x:r.left+el.clientLeft-el.scrollLeft,y:r.top+el.clientTop-el.scrollTop};
-    o.r={x:v.Ox+(r.left+el.clientLeft)*v.k,y:v.Oy+(r.top+el.clientTop)*v.k,w:el.clientWidth*v.k,h:el.clientHeight*v.k};return o};
+  const hScr=(v,e)=>{const f=hFr(v.doc,e);if(!f)return null;const el=hByPath(v.doc,e);if(!el)return null;if(e==='doc')return{x:-el.scrollLeft,y:-el.scrollTop};
+    const B=q=>({x:v.Ox+q.x*v.k,y:v.Oy+q.y*v.k,w:q.w*v.k,h:q.h*v.k});
+    if(f.last==='doc')return{x:f.ox-el.scrollLeft,y:f.oy-el.scrollTop,r:B(f.clip)};
+    const r=el.getBoundingClientRect(),o={x:f.ox+r.left+el.clientLeft-el.scrollLeft,y:f.oy+r.top+el.clientTop-el.scrollTop};
+    o.r=B(isect(f.clip,{x:f.ox+r.left+el.clientLeft,y:f.oy+r.top+el.clientTop,w:el.clientWidth,h:el.clientHeight}));return o};
   /* перетворення позначки: де вона зараз на дошці (множник m, зсув tx, ty) і в яких межах її видно */
   /* де зараз елемент тренажера, на якому намалювали (номер задачі, рядок, малюнок): 0 — сховався, null — немає такого */
   const hEl=(v,p)=>{const m=v._el||(v._el=new Map());if(m.has(p))return m.get(p);let q=null;
-    try{const el=hByPath(v.doc,p);if(el&&el.isConnected&&el!==v.doc.documentElement&&el!==v.doc.body){const r=el.getBoundingClientRect();q=(r.width>0||r.height>0)?{x:r.left,y:r.top}:0}}catch(e){}
+    try{const f=hFr(v.doc,p),el=f&&hByPath(v.doc,p);if(el&&el.isConnected&&el!==f.doc.documentElement&&el!==f.doc.body){const r=el.getBoundingClientRect();q=(r.width>0||r.height>0)?{x:f.ox+r.left,y:f.oy+r.top}:0}
+      else if(f===null&&p.indexOf('~')>=0)q=0}catch(e){}
     m.set(p,q);return q};
   const TR=s=>{
     if(s&&s.an){const t=A(s);if(!t)return null;const{a,v,c,k}=t;return{m:k,tx:v.ox-k*a.ox,ty:v.oy-k*a.oy,cx:c.x,cy:c.y,cw:c.w,ch:c.h}}
@@ -11521,15 +11593,19 @@ addEventListener('keydown',e=>{
     let b;try{b=ib0(s)}catch(e){}if(!b)return;const cx=(b.x0+b.x1)/2,cy=(b.y0+b.y1)/2,p=pages[cur];if(!p)return;
     for(let i=p.wins.length-1;i>=0;i--){const w=p.wins[i];
       if(w._d&&w._d.kind==='html'){const v=hanc(w);if(!v||!(cx>=v.x&&cx<=v.x+v.w&&cy>=v.y&&cy<=v.y+v.h))continue;
-        const id=hAid(w);if(!id)continue;let e='doc',el0=null,scEl=null;
-        try{let el=el0=v.doc.elementFromPoint((cx-v.Ox)/v.k,(cy-v.Oy)/v.k);
+        const id=hAid(w);if(!id)continue;let e='doc',el0=null,scEl=null,d=v.doc,pre='',oX=0,oY=0;
+        try{let X=(cx-v.Ox)/v.k,Y=(cy-v.Oy)/v.k,el=d.elementFromPoint(X,Y);
+          /* під пером — вкладена сторінка тренажера: шукаємо елемент у ній */
+          for(let g=0;g<6&&el&&el.tagName==='IFRAME';g++){let cd=null;try{cd=el.contentDocument}catch(x){}if(!cd||!cd.documentElement)break;
+            const q=frBox(d,el,0,0);pre+='f'+[].indexOf.call(d.querySelectorAll('iframe'),el)+'~';X-=q.x;Y-=q.y;oX+=q.x;oY+=q.y;d=cd;el=d.elementFromPoint(X,Y)}
+          el0=el;if(pre)e=pre+'doc';
           /* прокручувана частина; і сам body теж, якщо прокручується він, а не вся сторінка */
-          for(;el&&el!==v.doc.documentElement;el=el.parentElement){const cs=v.doc.defaultView.getComputedStyle(el);
-            if((el.scrollHeight>el.clientHeight+2&&/auto|scroll/.test(cs.overflowY))||(el.scrollWidth>el.clientWidth+2&&/auto|scroll/.test(cs.overflowX))){e=hPath(el);scEl=el;break}}}catch(x){}
+          for(;el&&el!==d.documentElement;el=el.parentElement){const cs=d.defaultView.getComputedStyle(el);
+            if((el.scrollHeight>el.clientHeight+2&&/auto|scroll/.test(cs.overflowY))||(el.scrollWidth>el.clientWidth+2&&/auto|scroll/.test(cs.overflowX))){e=pre+hPath(el);scEl=el;break}}}catch(x){}
         const sc=hScr(v,e);if(!sc)return;const R=x=>Math.round(x*100)/100;
         s.ah={h:id,e,Ox:R(v.Ox),Oy:R(v.Oy),K:Math.round(v.k*1e4)/1e4,px:R(sc.x),py:R(sc.y)};
         /* і до елемента під позначкою: вона їде разом з ним, навіть коли вміст зсувається чи в учня розкладений трохи інакше */
-        try{if(el0&&el0!==scEl&&el0!==v.doc.body&&el0!==v.doc.documentElement){const r=el0.getBoundingClientRect();if(r.width>0||r.height>0){s.ah.p=hPath(el0);s.ah.ex=R(r.left);s.ah.ey=R(r.top)}}}catch(x){}
+        try{if(el0&&el0!==scEl&&el0!==d.body&&el0!==d.documentElement&&el0.tagName!=='IFRAME'){const r=el0.getBoundingClientRect();if(r.width>0||r.height>0){s.ah.p=pre+hPath(el0);s.ah.ex=R(oX+r.left);s.ah.ey=R(oY+r.top)}}}catch(x){}
         return}
       if(!w._d||w._d.kind!=='pdf'||!w._d.content)continue;const v=anc(w);if(!v)continue;
       if(cx>=v.x&&cx<=v.x+v.w&&cy>=v.y&&cy<=v.y+v.h){
