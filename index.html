@@ -2302,11 +2302,21 @@ function newPage(){
     if(sw>W){W=sw;if(!p.extX)p.W0=W;[cv,lv].forEach(k=>cvSz(k,W,H));ch=true}
     if(sh>H0){H0=sh;p.H0=H0;if(!p.ext&&H<H0){H=H0;[cv,lv].forEach(k=>cvSz(k,W,H));sv.style.height=H+'px'}ch=true}
     if(ch&&!p.drawing){redraw(p);if(p.sel)try{drawSel(p)}catch(e){}if(p.fitC)p.fitC()}return ch};
-  p.setExt=n=>{n=Math.max(0,Math.min(8,n|0));const sch=stage.clientHeight||H0;if(!p.step)p.step=Math.round(sch*.75);const L=n?Math.max(H0,sch)+n*p.step:H0;p.ext=n;H=L;[cv,lv].forEach(k=>cvSz(k,W,L));sv.style.height=L+'px';el.classList.toggle('ext',n>0);redraw(p)};
+  p.setExt=n=>{n=Math.max(0,Math.min(8,n|0));const sch=stage.clientHeight||H0;if(!p.step)p.step=Math.round(sch*.75);const L=n?Math.max(H0,sch)+n*p.step:H0;p.ext=n;H=L;[cv,lv].forEach(k=>cvSz(k,W,L));sv.style.height=L+'px';el.classList.toggle('ext',n>0);redraw(p);p.fitT()};
   /* листок ширшає праворуч (дошка без меж по ширині) */
   p.setExtX=n=>{n=Math.max(0,Math.min(12,n|0));const sw=stage.clientWidth||p.W0;if(!p.stepX)p.stepX=Math.round(sw*.75);p.extX=n;W=n?Math.max(p.W0,sw)+n*p.stepX:p.W0;[cv,lv].forEach(k=>cvSz(k,W,H));sv.style.width=W+'px';el.classList.toggle('extx',n>0);redraw(p);p.fitC()};
   /* у співпраці екран учня може бути ширшим за екран учителя: якщо щось написано правіше за край листка, листок ширшає (лише тут, нікуди не передається) і його можна прокрутити */
-  p.wideX=0;p.fitC=()=>{let R=0;
+  /* по висоті: якщо тренажер (чи написане) нижче за край екрана — лист на цьому екрані можна прокрутити, і смугу прокрутки видно;
+     якщо все вміщається — лист завжди стоїть на самому верху. Інакше непомітний зсув листка ховав верх тренажера, а повернути його було нічим */
+  p.tallY=false;p.fitT=()=>{if(window.boardZoom&&boardZoom()!==1)return;
+    const sh=stage.clientHeight;if(!sh)return;let B=0;
+    if(!p.ext){for(const w of p.wins){const d=w._d;if(!d||(d.kind!=='html'&&d.kind!=='frame'))continue;const g=winGeo(w);if(g.y+g.h>B)B=g.y+g.h}
+      for(const t of p.strokes){if(t.tool==='eraser'||t.tool==='clear'||t.gone||t._orph||t.type==='objerase'||t.type==='xf')continue;let b=null;try{b=itemBox(t)}catch(e){}if(b&&isFinite(b.y1)&&b.y1>B)B=b.y1}}
+    const tall=!p.ext&&B>sh+8&&H>sh+8;
+    if(tall!==p.tallY){p.tallY=tall;el.classList.toggle('ext',tall||p.ext>0);try{if(p===pages[cur])navSync()}catch(e){}}
+    if(!tall&&!p.ext&&el.scrollTop)el.scrollTo({top:0,left:el.scrollLeft,behavior:'instant'})};
+  el.addEventListener('scroll',()=>{if(!p.ext&&!p.tallY&&el.scrollTop)p.fitT()},{passive:true});
+  p.wideX=0;p.fitC=()=>{let R=0;try{p.fitT()}catch(e){}
     for(const t of p.strokes){if(t.tool==='eraser'||t.tool==='clear'||t.gone||t._orph||t.type==='objerase'||t.type==='xf')continue;let b=null;try{b=itemBox(t)}catch(e){}if(b&&isFinite(b.x1)&&b.x1>R)R=b.x1}
     for(const w of p.wins){const r=(parseFloat(w.style.left)||w.offsetLeft||0)+(parseFloat(w.style.width)||w.offsetWidth||0);if(r>R)R=r}
     const need=Math.ceil((R+40)/50)*50;if(need<=W||R>2e4)return false;
@@ -6816,7 +6826,7 @@ FNAME.cons='Побудова';FNAME.section='Переріз';
 /* ---- продовження листка ---- */
 function navSync(){
   const p=pages[cur],v=$('#vnav');if(!v||!p)return;
-  v.classList.toggle('sc',!!p.ext);
+  v.classList.toggle('sc',!!(p.ext||p.tallY));
   $('#vext').disabled=p.ext>=MAXEXT;$('#vless').hidden=!p.ext;
   $('#vext').title=p.ext>=MAXEXT?'Далі місця вже досить: перейдіть на нову сторінку':'Продовжити листок: додати місце знизу. Усе, що написано вище, лишається на місці';
 }
@@ -9677,7 +9687,10 @@ function followNow(t){
   if(busy()){if(!fPend){fPend=true;setTimeout(()=>{fPend=false;const u=teacherHere();if(u&&CO.ctl.f)followNow(u)},400)}return}
   const i=pages.findIndex(p=>p._sid===t.pg);
   if(i>=0&&i!==cur)go(i);
-  const p=pages[cur];if(p&&t.st!=null&&(Math.abs(p.el.scrollTop-t.st)>4||(t.sl!=null&&Math.abs(p.el.scrollLeft-t.sl)>4)))p.el.scrollTo({top:t.st,left:t.sl!=null?t.sl:p.el.scrollLeft,behavior:'smooth'});
+  const p=pages[cur];
+  /* висоту повторюємо лише на продовженому листку: на звичайному вона залежить від розміру екрана */
+  const st=p&&p.ext?t.st:p?p.el.scrollTop:0;
+  if(p&&t.st!=null&&(Math.abs(p.el.scrollTop-st)>4||(t.sl!=null&&Math.abs(p.el.scrollLeft-t.sl)>4)))p.el.scrollTo({top:st,left:t.sl!=null?t.sl:p.el.scrollLeft,behavior:'smooth'});
 }
 /* учень у «лише перегляді» нічого не змінює: ні мишею, ні клавішами */
 ['keydown','paste','drop'].forEach(n=>addEventListener(n,e=>{
@@ -11228,6 +11241,11 @@ addEventListener('keydown',e=>{
       try{W.__dkI=inst;var IP=W.HTMLIFrameElement.prototype,sd=Object.getOwnPropertyDescriptor(IP,'srcdoc');
         if(sd&&sd.set)Object.defineProperty(IP,'srcdoc',{configurable:true,enumerable:sd.enumerable,get:function(){return sd.get.call(this)},set:function(v){this.__dkPend=1;wat(this);return sd.set.call(this,inj(v))}});
         var EPs=W.Element.prototype,sa=EPs.setAttribute;EPs.setAttribute=function(n,v){if(this.tagName==='IFRAME'&&String(n).toLowerCase()==='srcdoc'){this.__dkPend=1;wat(this);v=inj(v)}return sa.call(this,n,v)}}catch(e){}
+      /* тренажер прокручує лише себе: «показати завдання» (scrollIntoView) чи курсор у полі не зсувають увесь листок дошки */
+      try{var keep=function(fn){return function(){var L=[];try{for(var a=TOP.frameElement;a;a=a.parentElement)L.push([a,a.scrollLeft,a.scrollTop])}catch(x){}
+          try{return fn.apply(this,arguments)}finally{L.forEach(function(q){try{if(q[0].scrollHeight>q[0].clientHeight||q[0].scrollWidth>q[0].clientWidth)q[0].scrollTo({left:q[1],top:q[2],behavior:'instant'})}catch(x){}})}}};
+        var EPk=W.Element.prototype,HPk=W.HTMLElement.prototype;
+        EPk.scrollIntoView=keep(EPk.scrollIntoView);if(EPk.scrollIntoViewIfNeeded)EPk.scrollIntoViewIfNeeded=keep(EPk.scrollIntoViewIfNeeded);HPk.focus=keep(HPk.focus)}catch(e){}
       function wat(fr){if(fr.__dkW)return;fr.__dkW=1;fr.addEventListener('load',function(){fr.__dkPend=0;try{var cw=fr.contentWindow;if(cw&&cw.document&&!cw.__dkOK)inst(cw)}catch(x){}})}
       function scanFr(){try{var l=D.querySelectorAll('iframe');for(var i=0;i<l.length;i++){var fr=l[i];wat(fr);if(!fr.__dkPend)try{var cw=fr.contentWindow;if(cw&&!cw.__dkOK&&cw.document)inst(cw)}catch(x){}}}catch(x){}}
       try{new W.MutationObserver(function(){scanFr()}).observe(D,{childList:true,subtree:true})}catch(e){}
@@ -11757,6 +11775,7 @@ addEventListener('keydown',e=>{
     else{p.scrollLeft=ax-(cx-s.left)/Z;p.scrollTop=ay-(cy-s.top)/Z}
     b.hidden=Z===1;b.textContent=Math.round(Z*100)+'%  ✕';
     clearTimeout(hiT);if(Z===1)hi();else hiT=setTimeout(hi,250);
+    if(Z===1){const P=pgObj(p);if(P&&P.fitT)P.fitT()}
   }
   window.boardZoom=(z,x,y)=>{if(z!=null)setZ(z,x,y);return Z};
   const step=(f,cx,cy)=>setZ(Z*f,cx,cy);
@@ -11809,6 +11828,16 @@ addEventListener('keydown',e=>{
   const h0=gsHold;
   gsHold=function(k,on){h0(k,on);if(!on&&GSH.size===0)setTimeout(bump,60)};
   if(GSH.size===0)setTimeout(bump,60);
+})();
+
+/* ---- висота листка: після переміщення чи зміни розміру вікна, іншої сторінки або іншого розміру екрана перевіряємо, чи все вміщається ---- */
+(function(){
+  let t=0;const f=()=>{clearTimeout(t);t=setTimeout(()=>{const p=pages[cur];if(p&&p.fitT&&!p.drawing)p.fitT()},80)};
+  addEventListener('pointerup',f,true);addEventListener('resize',f);
+  const g0=go;go=function(){const r=g0.apply(this,arguments);f();return r};
+  const a0=addWin;addWin=function(){const r=a0.apply(this,arguments);f();return r};
+  const r0=removeWins;removeWins=function(){const r=r0.apply(this,arguments);f();return r};
+  try{new ResizeObserver(f).observe(stage)}catch(e){}
 })();
 </script>
 </body>
