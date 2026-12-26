@@ -874,6 +874,8 @@ body.zoom #colors .sw,body.zoom #mcolors .sw{width:19px;height:19px}
 #startscr .scard.on{border-color:#1f9d6b;box-shadow:0 0 0 3px rgba(31,157,107,.18)}
 #startscr .sload{grid-column:1/-1;color:#5b6478;margin:10px 0}
 #startscr .sin{grid-column:1/-1;text-align:center;padding:10px}
+#startscr .sinerr{color:#a32a20;font-weight:600;margin:12px auto 0;max-width:460px}
+#startscr .sinerr:empty{display:none}
 #startscr .sfoot{display:flex;gap:10px;justify-content:space-between;margin-top:20px;flex-wrap:wrap}
 #startscr .sfoot button,#startscr .sprim{font:600 14px Onest,system-ui,sans-serif;padding:11px 18px;border-radius:12px;border:1.5px solid #dfe4f2;background:#fff;cursor:pointer;color:#1d2a5c}
 #startscr .sfoot button:hover{border-color:#3550b8}
@@ -9822,18 +9824,33 @@ async function dbc(){const h=LS.get('doshka.fb');if(!h)throw new Error('nohost')
 function tkey(){let k=LS.get('doshka.tk');if(!k){k=rid(16);LS.set('doshka.tk',k)}return k}
 /* ---------- вхід учителя через Google ---------- */
 const authOn=()=>AUTH&&LS.get('doshka.fb')===DEFDB;
-async function auth(){const db=await dbc();return db.app&&db.app.auth?db.app.auth():null}
+let AU=null;
+async function auth(){const db=await dbc();return AU=db.app&&db.app.auth?db.app.auth():null}
 async function whoami(){
   const a=await auth();if(!a)return null;
   if(a.currentUser)return a.currentUser;
   return new Promise(ok=>{const un=a.onAuthStateChanged(u=>{un();ok(u)})});
 }
+/* Лише спливне вікно. Перехід на сторінку Google і назад (signInWithRedirect) тут не працює:
+   дошка лежить на іншій адресі, ніж authDomain, і Safari 16.1+/Chrome 115+/Firefox 109+ гублять результат входу —
+   учитель після пароля знову опинявся на стартовому екрані.
+   Вікно відкриваємо одразу в натисканні, без очікувань перед ним, інакше планшет його блокує. */
 async function signIn(){
-  const a=await auth(),pr=new window.firebase.auth.GoogleAuthProvider();
+  const a=AU||await auth(),pr=new window.firebase.auth.GoogleAuthProvider();
   try{pr.setCustomParameters({prompt:'select_account'})}catch(e){}
   try{await a.signInWithPopup(pr)}
-  catch(e){if(/popup-blocked|operation-not-supported|popup-closed-by-browser/.test(String(e&&e.code)))await a.signInWithRedirect(pr);else throw e}
+  catch(e){if(!a.currentUser||a.currentUser.isAnonymous)throw e}
   await syncTk();
+}
+function signErr(x){
+  const c=String(x&&x.code||'');console.warn('signin',c,x&&x.message);
+  if(/popup-blocked/.test(c))return 'Браузер заблокував віконце входу. Натисніть «Увійти через Google» ще раз. Якщо не допоможе, дозвольте спливні вікна для цього сайту в налаштуваннях браузера.';
+  if(/operation-not-supported|web-storage-unsupported/.test(c))return 'Цей браузер не дає увійти через Google. Відкрийте дошку в Safari або Chrome, у звичайній вкладці (не в приватній і не всередині Telegram чи Viber).';
+  if(/popup-closed|cancelled-popup/.test(c))return 'Віконце входу закрилося раніше, ніж дошка отримала відповідь. Спробуйте ще раз і не закривайте цю вкладку.';
+  if(/unauthorized-domain/.test(c))return 'Сайт ще не доданий у «Авторизовані домени» Firebase.';
+  if(/api-key|invalid-api/.test(c))return 'Firebase не приймає ключ дошки. Напишіть про це Claude.';
+  if(/network/.test(c))return 'Немає зв’язку з Google. Перевірте інтернет і спробуйте ще раз.';
+  return 'Не вдалося увійти ('+(c||'помилка')+'). Спробуйте ще раз.';
 }
 /* код учителя зберігається в базі під вашим акаунтом: на будь-якому пристрої після входу той самий список учнів */
 async function syncTk(){
@@ -10322,7 +10339,7 @@ dlg.addEventListener('click',async e=>{
   }else if(c==='add')addStudent();
   else if(c==='ava'&&r)pickAva(r);
   else if(c==='tpl')saveTpl();
-  else if(c==='signin'){b.disabled=true;try{await signIn();showList()}catch(x){b.disabled=false;showDlg('signin',/unauthorized-domain/.test(String(x&&x.code))?'Сайт ще не доданий у «Авторизовані домени» Firebase.':/api-key|invalid-api/.test(String(x&&x.code))?'Firebase не приймає ключ дошки. Напишіть про це Claude.':/popup-closed|cancelled-popup/.test(String(x&&x.code))?'Віконце входу закрилося. Спробуйте ще раз.':'Не вдалося увійти ('+String(x&&x.code||'помилка')+'). Спробуйте ще раз.')}}
+  else if(c==='signin'){b.disabled=true;try{await signIn();showList()}catch(x){b.disabled=false;showDlg('signin',signErr(x))}}
   else if(c==='signout'){try{if(CO.on&&CO.role==='t')backToOwn();await (await auth()).signOut()}catch(x){}SL.tkSynced=false;dlg.close()}
   else if(c==='rules'){const u=await whoami();showDlg('rules',u&&u.email)}
   else if(c==='copyrules'){const t=$('#crules');let ok=false;try{await navigator.clipboard.writeText(t.value);ok=true}catch(x){t.select();try{ok=document.execCommand('copy')}catch(y){}}const m=$('#crcop');m.hidden=false;m.textContent=ok?'Скопійовано. Тепер вставте у Firebase.':'Виділено: натисніть Cmd+C.'}
@@ -10377,11 +10394,11 @@ const startScr=function(){
     if(b.dataset.r){const r=b.dataset.r;close();openStudent(r,(SL.list[r]||{}).n||'');return}
     if(b.dataset.s==='own'){close();return}
     if(b.dataset.s==='list'){close();showList();return}
-    if(b.dataset.s==='in'){b.disabled=true;try{await signIn();await watchStudents();start()}catch(x){b.disabled=false}}
+    if(b.dataset.s==='in'){b.disabled=true;const m=el.querySelector('.sinerr');if(m)m.textContent='';try{await signIn();start()}catch(x){b.disabled=false;const t=signErr(x);if(m)m.textContent=t}}
   });
   async function start(){
     if(authOn()){let u=null;try{u=await whoami()}catch(e){}
-      if(!u){el.querySelector('.sgrid').innerHTML='<div class="sin"><p>Увійдіть у свій акаунт Google, щоб побачити своїх учнів.</p><button data-s="in" class="sprim">Увійти через Google</button></div>';return}}
+      if(!u){el.querySelector('.sgrid').innerHTML='<div class="sin"><p>Увійдіть у свій акаунт Google, щоб побачити своїх учнів.</p><button data-s="in" class="sprim">Увійти через Google</button><p class="sinerr" role="alert"></p></div>';return}}
     try{await watchStudents()}catch(e){}
     render();clearInterval(tm);tm=setInterval(render,1000);
   }
