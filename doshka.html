@@ -203,6 +203,9 @@ body.lock #lp,body.lock #sb{display:none}
 .bms .ic{width:34px;height:34px}
 .mt{margin:0 2px 10px;color:var(--mute);max-width:300px}
 .old .bt{display:inline-flex;align-items:center;gap:8px}
+.mt{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}
+.mt i{aspect-ratio:1.4;overflow:hidden}
+.mt img{width:100%;height:100%;object-fit:contain;display:block;background:#fff}
 </style>
 </head>
 <body>
@@ -217,6 +220,7 @@ body.lock #lp,body.lock #sb{display:none}
 <div id="hintb" class="card" hidden></div>
 <div id="toast" role="status" hidden></div>
 <input id="pickpdf" type="file" accept="application/pdf,.pdf" hidden>
+<input id="pickggb" type="file" hidden>
 <input id="pickhtml" type="file" accept=".html,.htm,text/html" hidden>
 <input id="pickimg" type="file" accept="image/*" multiple hidden>
 <script>
@@ -1234,7 +1238,7 @@ async function addImage(file,sx,sy){
 addEventListener('paste',e=>{if(typing()||!canEdit()||document.querySelector('.scr'))return;const f=[...(e.clipboardData||{}).files||[]].filter(f=>/^image\//.test(f.type));if(f.length){e.preventDefault();f.forEach((q,i)=>addImage(q,VW/2+i*24,VH/2+i*24));return}
   const s=(e.clipboardData&&e.clipboardData.getData('text')||'').trim();
   if(clip&&(s==='⁣дошка'||!s)){const b=unite(clip.map(bounds)),w=toW(VW/2,VH/2),h=hover||[w.x,w.y],o=dupItems(clip,h[0]-(b.x0+b.x1)/2,h[1]-(b.y0+b.y1)/2);addItems(o);setTool('sel');sel=o.filter(t=>!t.h).map(t=>t.id);overlay();return}
-  if(/^https?:\/\/\S+$/i.test(s)){addLink(s);return}
+  if(/^https?:\/\/\S+$/i.test(s)||s.length<3000&&/^(<iframe|\S+$)/i.test(s)&&ggbId(s)){addLink(s);return}
   if(s){const w=toW(VW/2,VH/2),t=add({k:'t',x:r1(w.x-120),y:r1(w.y-20),t:s.slice(0,4000),s:r1(24/cam.z),c:S.c});setTool('sel');sel=[t.id];overlay()}});
 addEventListener('dragover',e=>e.preventDefault());addEventListener('drop',e=>{e.preventDefault();[...(e.dataTransfer||{}).files||[]].forEach((f,i)=>takeFile(f,e.clientX+i*24,e.clientY+i*24))});
 $('#pickimg').addEventListener('change',e=>{[...e.target.files].forEach((f,i)=>addImage(f,VW/2+i*24,VH/2+i*24));e.target.value=''});
@@ -1287,7 +1291,7 @@ const POP={
   ang:()=>'<h4>Кут: торкніться вершини</h4><div class="seg">'+['n1','n2','n3','sq','v','la','lb','lg'].map(k=>'<button data-v="'+k+'" class="'+(S.ang===k?'on':'')+'">'+angIc(k)+(k==='v'?'градуси':k==='sq'?'прямий':'')+'</button>').join('')+'</div><h4>Рівні сторони: торкніться сторони</h4><div class="seg">'+['t1','t2','t3'].map(k=>'<button data-v="'+k+'" class="'+(S.ang===k?'on':'')+'" aria-label="'+ANG[k][0]+'"><svg class="i" viewBox="0 0 24 24"><path d="M2 12h20'+(k==='t1'?'M12 7v10':k==='t2'?'M10 7v10M14 7v10':'M8 7v10M12 7v10M16 7v10')+'"/></svg></button>').join('')+'</div>',
   cn:()=>'<h4>Оберіть і торкніться вершини</h4><div class="lst one">'+['h','m','b','l'].map(cnB).join('')+'</div><h4>Оберіть і торкніться фігури</h4><div class="lst one">'+['i','o','d'].map(cnB).join('')+'</div>',
   er:()=>'<h4>Товщина гумки</h4><div class="szs">'+ERS.map(n=>'<button data-es="'+n+'" class="'+(S.er==='part'&&S.es===n?'on':'')+'" aria-label="Гумка '+n+'"><i style="width:'+Math.min(46,n)+'px;height:'+Math.min(46,n)+'px"></i></button>').join('')+'</div><div class="lst one" style="margin-top:8px"><button data-v="obj" class="'+(S.er==='obj'?'on':'')+'">'+ic('del')+'Стирати цілим об\'єктом</button></div><h4>Очистити</h4><div class="lst one"><button data-x="ink">'+ic('pen')+'Тільки написане від руки</button><button class="bad" data-x="all">'+ic('del')+'Усю дошку</button></div>',
-  add:()=>'<div class="lst one"><button data-x="pdf">'+ic('pdf')+'Підручник PDF</button><button data-x="html">'+ic('html')+'Вставити тренажер</button><button data-x="img">'+ic('img')+'Картинка</button><button data-x="clip">'+ic('copy')+'Знімок екрана з буфера (Ctrl+V)</button></div>'+'<form class="fx" id="gg" style="margin-top:8px"><input id="gm" placeholder="Посилання: YouTube, сайт" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Посилання на відео або сайт"><button class="bt">Додати</button></form><div class="err" id="ge2" hidden></div>'+(recent.length?'<h4>Останні підручники</h4><div class="lst one">'+recent.map(r=>'<button data-pdf="'+esc(r.id)+'">'+ic('pdf')+'<span class="nm">'+esc(r.n)+'</span></button>').join('')+'</div>':'')+'<h4>GeoGebra</h4><div class="seg">'+Object.keys(GGB).map(k=>'<button data-ggb="'+k+'">'+ic({graphing:IC.gr,geometry:'<path d="M4 19L12 4l8 15z"/><circle cx="4" cy="19" r="1.500" fill="currentColor"/><circle cx="12" cy="4" r="1.500" fill="currentColor"/><circle cx="20" cy="19" r="1.500" fill="currentColor"/>','3d':IC.sol}[k])+GGB[k]+'</button>').join('')+'</div>',
+  add:()=>'<div class="lst one"><button data-x="pdf">'+ic('pdf')+'Підручник PDF</button><button data-x="html">'+ic('html')+'Вставити тренажер</button><button data-x="img">'+ic('img')+'Картинка</button><button data-x="clip">'+ic('copy')+'Знімок екрана з буфера (Ctrl+V)</button></div>'+'<form class="fx" id="gg" style="margin-top:8px"><input id="gm" placeholder="Посилання: YouTube, сайт" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Посилання на відео або сайт"><button class="bt">Додати</button></form><div class="err" id="ge2" hidden></div>'+(recent.length?'<h4>Останні підручники</h4><div class="lst one">'+recent.map(r=>'<button data-pdf="'+esc(r.id)+'">'+ic('pdf')+'<span class="nm">'+esc(r.n)+'</span></button>').join('')+'</div>':'')+'<h4>GeoGebra</h4><form class="fx" id="gh" style="margin-bottom:8px"><input id="gn" placeholder="Посилання на завдання" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Посилання на готове завдання GeoGebra"><button class="bt p">Показати</button></form><div class="err" id="ge3" hidden></div><div class="seg">'+Object.keys(GGB).map(k=>'<button data-ggb="'+k+'">'+ic({graphing:IC.gr,geometry:'<path d="M4 19L12 4l8 15z"/><circle cx="4" cy="19" r="1.500" fill="currentColor"/><circle cx="12" cy="4" r="1.500" fill="currentColor"/><circle cx="20" cy="19" r="1.500" fill="currentColor"/>','3d':IC.sol}[k])+GGB[k]+'</button>').join('')+'</div><div class="lst one" style="margin-top:6px"><button data-x="ggb">'+ic('add')+'Мій файл GeoGebra (.ggb)</button></div>',
   more:()=>'<div class="lst one"><button data-x="nm">'+ic('nm')+'Формули НМТ (F)</button>'+(CO.role==='s'?'':'<button data-x="tm">'+ic('tm')+'Таймер</button><button data-x="bg">'+ic('bg')+'Фон дошки</button><button data-x="bak">'+ic('again')+'Попередні копії дошки</button>')+'<button data-x="text">'+ic('text')+'Текст (T)</button><button data-x="help">'+ic('help')+'Підказка</button></div>',
   gr:()=>(grEd?'':'<div class="seg two"><button data-x="axes">'+ic('<path d="M12 21V3M3 12h18M9.500 5.500L12 3l2.500 2.500M18.500 9.500L21 12l-2.500 2.500"/>')+'Координатна площина</button><button data-x="nline">'+ic('<path d="M2 12h20M19 9l3 3-3 3M6 9v6M11 9v6M16 9v6"/>')+'Числова пряма</button></div>')+'<h4>'+(grEd?'Змінити графік':'Графік функції')+'</h4><form class="fx"><input id="gf" value="'+esc(grEd?grEd.e:'')+'" placeholder="y = x^2 − 3" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Формула"><button class="bt p">'+(grEd?'Змінити':'Додати')+'</button></form><div class="err" id="ge" hidden></div><div class="chips">'+['²','³','^','√(','|','π','sin ','cos ','tg ','ctg ','log_2 ','lg ','ln ','x','y','='].map(c=>'<button data-i="'+esc(c)+'">'+esc(c.trim().replace('√(','√').replace('log_2','log₂'))+'</button>').join('')+'</div><h4>Приклади</h4><div class="chips">'+['y=2x+1','y=x²−4','y=1/x','y=√x','y=|x|','y=sin x','y=2^x','x²+y²=9'].map(c=>'<button data-g="'+c+'">'+c+'</button>').join('')+'</div>'};
 const cnB=k=>'<button data-v="'+k+'" class="'+(S.cn===k?'on':'')+'">'+ic({h:'<path d="M3 19L11 4l10 15z"/><path d="M11 4v15M11 16h3v3"/>',m:'<path d="M3 19L9 4l12 15zM9 4l3 15"/><path d="M7 17v4M17 17v4"/>',b:'<path d="M3 19L9 4l12 15z"/><path d="M3 19l11-8"/>',l:'<path d="M3 19L11 4l10 15zM7 11.500h9"/>',i:'<path d="M3 19L12 4l9 15z"/><circle cx="12" cy="14" r="4.800"/>',o:'<circle cx="12" cy="12" r="9"/><path d="M12 3l7.500 14h-15z"/>',d:'<path d="M3 18L7 6h14l-4 12zM7 6l10 12M3 18L21 6"/>'}[k])+CNS[k]+'</button>';
@@ -1318,14 +1322,14 @@ pop.addEventListener('click',e=>{
   if(d.i){const i=$('#gf')||$('#nli');i.focus();i.setRangeText(d.i,i.selectionStart,i.selectionEnd,'end');return}
   if(d.g){$('#gf').value=d.g;tryGraph();return}
   if(d.v){const k=popK;if(k==='ins'){addIns(d.v);closePop();return}S[{line:'ln',fig:'fig',sol:'sol',ang:'ang',cn:'cn',er:'er'}[k]]=d.v;save();closePop();if(k==='ang'||k==='cn')toast(k==='ang'?(d.v[0]==='t'?'Торкніться сторони. Ще раз туди ж, щоб прибрати.':'Торкніться вершини кута. Ще раз туди ж, щоб прибрати.'):('iod'.includes(d.v)?'Торкніться фігури.':'Торкніться вершини фігури.'),2200);return}
-  if(d.pdf){closePop();openPdf(null,d.pdf)}else if(d.ggb){closePop();addGgb(d.ggb)}else if(d.x==='pdf'||d.x==='html'){closePop();$('#pick'+d.x).click()}
+  if(d.pdf){closePop();openPdf(null,d.pdf)}else if(d.ggb){closePop();addGgb(d.ggb)}else if(d.x==='pdf'||d.x==='html'||d.x==='ggb'){closePop();$('#pick'+d.x).click()}
   else if(d.x==='img'){closePop();$('#pickimg').click()}else if(d.x==='text'){closePop();setTool('text');toast('Торкніться місця, де писати.',1800)}else if(d.x==='help'){closePop();helpScr()}
   else if(d.x==='sec'){closePop();startSec()}else if(d.x==='clip'){closePop();fromClip()}else if(d.x==='nline'){const a=add(newLine());setTool('sel');sel=[a.id];overlay();openPop('nl',lb('gr'),true)}else if(d.iv){const i=$('#nli');i.value=d.iv;addIvs(d.iv)}
   else if(d.x==='axes'){const a=add(newAxes());closePop();setTool('sel');sel=[a.id];overlay()}
   else if(d.x==='ink'||d.x==='all'){const L=[...items.values()].filter(t=>d.x==='all'?true:t.k==='p'&&!t.s&&!t.lk).map(t=>t.id);closePop();if(!L.length){toast('Тут нічого стирати.');return}keepCopy();removeIds(L);toast('Стерто. Повернути можна стрілкою «Скасувати».')}
 });
 pop.addEventListener('input',e=>{if(e.target.type!=='range')return;const v=+e.target.value;if(popK==='mark')S.mw=v;else S.w=v;const b=pop.querySelector('.rng b');b.style.width=b.style.height=Math.min(26,v)+'px';save()});
-pop.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='gg'){const m=/^\s*(?:https?:\/\/)?(?:www\.)?geogebra\.org\/(?:[a-z0-9]+\/)*?(?:m\/|material\/show\/id\/|calculator\/|geometry\/|graphing\/|3d\/|classic\/)([a-z0-9]{4,16})/i.exec($('#gm').value);if(m){closePop();addGgb('graphing',m[1])}else if(/^\S+\.\S{2,}$/.test($('#gm').value.trim())){const v=$('#gm').value.trim();closePop();addLink(v)}else{$('#ge2').textContent='Скопіюйте сюди адресу сайту або відео.';$('#ge2').hidden=false}return}
+pop.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='gg'||e.target.id==='gh'){const g=e.target.id==='gh',v=(g?$('#gn'):$('#gm')).value.trim(),er=g?$('#ge3'):$('#ge2');if(ggbId(v)||!g&&/^\S+\.\S{2,}$/.test(v)){closePop();addLink(v)}else if(g&&/^[a-z0-9]{8}$/i.test(v)){closePop();addMat(v)}else{er.textContent=g?'Відкрийте завдання на geogebra.org і скопіюйте сюди його адресу.':'Скопіюйте сюди адресу сайту або відео.';er.hidden=false}return}
   if(e.target.id==='nlf'){addIvs($('#nli').value);return}if(e.target.id==='lnf'){const t=actItems()[0],v=$('#lni').value.trim().slice(0,120);closePop();if(t&&t.k==='u'&&v)commit([[t.id,t,{...t,t:v}]]);return}
   tryGraph()});
 function tryGraph(){const v=$('#gf').value.trim(),m=$('#ge');try{if(!canEdit())return;drawGraph(v,grEd&&items.get(grEd.id));m.hidden=true;{const g=undoS[undoS.length-1].map(o=>o[2]).find(t=>t&&t.k==='g');if(g){sel=[g.id];overlay()}}if(grEd)closePop();else $('#gf').select()}catch(e){m.textContent=/[A-Za-z]{6}/.test(e.message)?'Перевірте формулу':e.message;m.hidden=false}}
@@ -1345,7 +1349,7 @@ function barSync(){
     if(t&&t.k==='ax'&&t.one)L.push(btn('iv','Додати проміжок','Проміжок'));
     if(t&&t.k==='ax')L.push(btn('pi','Підписи через π','π',t.pi?' class="on"':''));
     if(t&&t.k==='w'&&t.ty==='html')L.push(btn('again','Почати тренажер спочатку'));
-    if(t&&t.k==='u')L.push(btn('open','Відкрити посилання',ic('out')+'Відкрити'),btn('ln','Змінити назву',ic('edit')));
+    if(t&&t.k==='u'&&ggbId(t.u))L.push(btn('gg','Показати об\'єкт GeoGebra на дошці',ic('sol')+'Показати тут'));if(t&&t.k==='u')L.push(btn('open','Відкрити посилання',ic('out')+'Відкрити'),btn('ln','Змінити назву',ic('edit')));
     if(!fr&&(t?!t.h:true))L.push(btn('copy','Копія (Ctrl+D)'))}
   if(!fr&&a.every(q=>['i','w','u','n','t','ax','p','f','e'].includes(q.k)))L.push(btn('pin',pin?'Відкріпити':'Закріпити, щоб не зсунути',null,pin?' class="on"':''));if(!pin)L.push(btn('del','Видалити (Delete)'));
   const h=L.join('');if(h!==sbKey){sbKey=h;sb.innerHTML=h}sb.hidden=false;
@@ -1354,7 +1358,7 @@ function barSync(){
 }
 sb.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.a,t=actItems()[0];if(!t)return;
   const tog=(key,v)=>commit(actItems().map(q=>[q.id,q,{...q,[key]:q[key]?0:v||1}]));
-  if(k==='col')openPop('col',b);else if(k==='open')openLink(t);else if(k==='ln')openPop('ln',b);else if(k==='iv')openPop('nl',b);else if(k==='sec')startSec(t.id);else if(k==='par')commit([[t.id,items.get(t.id),{...t,y:0}]]);else if(k==='axi'){const {y,...o}=items.get(t.id);commit([[t.id,items.get(t.id),{...o,a:t.a||0}]])}else if(k==='orb'){const h=hostOf(t);rotM=rotM?null:h.id;if(rotM)toast('Тягніть за тіло в будь-який бік.',2200);overlay()}else if(k==='spin'){const h=items.get(rotM);commit([[h.id,h,h.sp?still(h):{...h,sp:Math.round(stime())}]],true)}else if(k==='edit')t.k==='g'?openGraph(t):edit(t.id);else if(k==='abc')commit([[t.id,t,{...t,lb:t.lb?0:t.k==='f'?1:letters(t.p.length/2)}]]);else if(k==='again'){if(CO.R)CO.R.child('d/e/'+logKey(t)).remove().catch(()=>{});commit([[t.id,t,{...t,z:'_'+rid(5)}]],true)}else if(k==='copy')duplicate();else if(k==='del')removeIds(actIds());
+  if(k==='col')openPop('col',b);else if(k==='open')openLink(t);else if(k==='gg')addMat(ggbId(t.u));else if(k==='ln')openPop('ln',b);else if(k==='iv')openPop('nl',b);else if(k==='sec')startSec(t.id);else if(k==='par')commit([[t.id,items.get(t.id),{...t,y:0}]]);else if(k==='axi'){const {y,...o}=items.get(t.id);commit([[t.id,items.get(t.id),{...o,a:t.a||0}]])}else if(k==='orb'){const h=hostOf(t);rotM=rotM?null:h.id;if(rotM)toast('Тягніть за тіло в будь-який бік.',2200);overlay()}else if(k==='spin'){const h=items.get(rotM);commit([[h.id,h,h.sp?still(h):{...h,sp:Math.round(stime())}]],true)}else if(k==='edit')t.k==='g'?openGraph(t):edit(t.id);else if(k==='abc')commit([[t.id,t,{...t,lb:t.lb?0:t.k==='f'?1:letters(t.p.length/2)}]]);else if(k==='again'){if(CO.R)CO.R.child('d/e/'+logKey(t)).remove().catch(()=>{});commit([[t.id,t,{...t,z:'_'+rid(5)}]],true)}else if(k==='copy')duplicate();else if(k==='del')removeIds(actIds());
   else if(k==='pin'){const on=!selItems().some(q=>q.lk);commit(selItems().map(q=>[q.id,q,{...q,lk:on?1:0}]));if(on)toast('Закріплено: тепер не зсунеться й не зітреться.',2200)}else tog(k)});
 /* ---- масштаб ---- */
 zb.innerHTML=btn('bm','Закладки уроків',ic('mk'))+btn('fit','Показати все, що є на дошці')+'<button data-a="z1" id="zp" title="Повернути 100%">100%</button>';
@@ -1693,10 +1697,10 @@ function ggbAgent(cfg){
   const soon=()=>{if(!t)t=setTimeout(push,250)};
   const put=()=>{if(!api||want==null)return;if(down){setTimeout(put,200);return}const x=want;want=null;if(x===last)return;mute=Date.now()+900;try{api.setXML(x);last=api.getXML()}catch(e){console.error(e)}};
   addEventListener('message',e=>{if(e.source===parent&&e.data&&e.data.y==='x'){want=e.data.x;put()}});
-  addEventListener('pointerdown',()=>down=true,true);for(const k of ['pointerup','pointercancel'])addEventListener(k,()=>{down=false;soon()},true);
+  addEventListener('pointerdown',()=>down=true,true);/* поворот 3D чи зсув графіка видно другому ще під час руху */addEventListener('pointermove',()=>{if(down)soon()},true);for(const k of ['pointerup','pointercancel'])addEventListener(k,()=>{down=false;soon()},true);
   addEventListener('wheel',e=>{if(e.ctrlKey)e.preventDefault()},{passive:false});
-  window.ggbStart=()=>{const p={id:'ggb',width:innerWidth,height:innerHeight,showToolBar:true,showAlgebraInput:true,showMenuBar:false,showResetIcon:false,enableShiftDragZoom:true,enableRightClick:true,language:'uk',borderColor:'#ffffff',scaleContainerClass:'',allowUpscale:false,appletOnLoad(a){api=a||window.ggb;for(const k of ['registerAddListener','registerRemoveListener','registerUpdateListener','registerRenameListener','registerClearListener','registerStoreUndoListener','registerClientListener'])try{api[k](soon)}catch(e){}put();post({y:'ready'})}};
-    if(cfg.m)p.material_id=cfg.m;else p.appName=cfg.g;const a=new GGBApplet(p,true);if(cfg.base)a.setHTML5Codebase(cfg.base);a.inject('g');
+  window.ggbStart=()=>{const p={id:'ggb',width:innerWidth,height:innerHeight,/* готове завдання показуємо таким, як його зробив автор */...(cfg.m||cfg.s?{}:{showToolBar:true,showAlgebraInput:true,showResetIcon:false,enableRightClick:true}),...(cfg.s||{}),showMenuBar:false,enableShiftDragZoom:true,language:'uk',borderColor:'#ffffff',scaleContainerClass:'',allowUpscale:false,appletOnLoad(a){api=a||window.ggb;for(const k of ['registerAddListener','registerRemoveListener','registerUpdateListener','registerRenameListener','registerClearListener','registerStoreUndoListener','registerClientListener'])try{api[k](soon)}catch(e){}put();post({y:'ready'})}};
+    /* скрипти JavaScript із чужих файлів не запускаємо: вони дісталися б до дошки */p.disableJavaScript=true;if(cfg.b)p.ggbBase64=cfg.b;if(cfg.b)p.appName='classic';else if(cfg.m)p.material_id=cfg.m;else p.appName=cfg.g;const a=new GGBApplet(p,true);if(cfg.base)a.setHTML5Codebase(cfg.base);a.inject('g');
     let rt=0;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>api&&api.setSize(innerWidth,innerHeight),200)})};
 }
 
@@ -1704,14 +1708,14 @@ function ggbAgent(cfg){
 const winL=$('#win'),WN=new Map(),HEAD=34,GGB={graphing:'Графіки',geometry:'Геометрія','3d':'3D'},GGBURL='https://www.geogebra.org/apps/deployggb.js',GGBBASE='';
 const seedOf=s=>{let h=7;for(const c of s)h=Math.imul(h,31)+c.charCodeAt(0)|0;return h>>>0};
 const b64=s=>{const b=new TextEncoder().encode(s);let o='';for(let i=0;i<b.length;i+=32766)o+=btoa(String.fromCharCode.apply(null,b.subarray(i,i+32766)));return o};
-const reN={},winKey=t=>t.f+t.g+t.m+(t.z||'')+(t.v||'');
+const reN={},winKey=t=>t.f+t.g+t.m+(t.gi||'')+(t.z||'')+(t.v||'');
 const logKey=t=>t.id+(t.z||'');
 /* вікна живуть у справжніх координатах полотна, а рухається весь шар */
 function winSync(){
   winL.style.transform='translate('+-cam.x*cam.z+'px,'+-cam.y*cam.z+'px) scale('+cam.z+')';winL.classList.toggle('live',S.tool==='sel'&&!locked()&&!spaceOn);
   for(const t of items.values())if(t.k==='w'){let w=WN.get(t.id);if(w&&w.key!==winKey(t)){winDrop(t.id);w=null}
     if(!w){const b=bounds(t),m=300/cam.z;if(b.x1<cam.x-m||b.y1<cam.y-m||b.x0>cam.x+VW/cam.z+m||b.y0>cam.y+VH/cam.z+m)continue;w=winMake(t)}
-    const q=get(t.id),s=w.el.style;if(!q){s.display='none';continue}s.display='';const key=[q.x,q.y,q.w,q.h].join();if(w.pos!==key){w.pos=key;s.left=q.x+'px';s.top=q.y+'px';s.width=q.w+'px';s.height=q.h+'px'}if(w.tt!==q.t){w.tt=q.t;w.el.firstChild.textContent=q.t||''}}
+    const q=get(t.id),s=w.el.style;if(!q){s.display='none';continue}s.display='';const key=[q.x,q.y,q.w,q.h].join();if(w.pos!==key){w.pos=key;s.left=q.x+'px';s.top=q.y+'px';s.width=q.w+'px';s.height=q.h+'px';if(q.ty==='ggb'&&q.gw>0){const k=(q.w-2)/q.gw,f=w.fr.style;f.width=q.gw+'px';f.height=(q.h-HEAD-2)/k+'px';f.transformOrigin='0 0';f.transform='scale('+k+')'}}if(w.tt!==q.t){w.tt=q.t;w.el.firstChild.textContent=q.t||''}}
   for(const id of [...WN.keys()])if(!items.has(id))winDrop(id);
 }
 function winDrop(id){const w=WN.get(id);if(!w)return;WN.delete(id);w.off.forEach(f=>f());w.el.remove()}
@@ -1720,7 +1724,7 @@ function winMake(t){
   const fr=document.createElement('iframe');w.fr=fr;fr.title=t.t||'';
   const put=html=>{if(WN.get(t.id)!==w)return;if(t.ty==='ggb')fr.srcdoc=html;else fr.src='data:text/html;charset=utf-8;base64,'+b64(html);el.lastChild.append(fr)};
   if(t.ty==='vid')vidMake(t,w,fr);
-  else if(t.ty==='ggb')put('<!DOCTYPE html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><style>html,body{margin:0;height:100%;overflow:hidden}</style><div id="g"></div><script>('+ggbAgent+')('+JSON.stringify({g:GGB[t.g]?t.g:'graphing',m:/^[a-z0-9]{4,16}$/i.test(t.m||'')?t.m:'',base:GGBBASE})+')<\/script><script src="'+GGBURL+'" onload="ggbStart()" onerror="document.body.textContent=\'GeoGebra не завантажилася. Перевірте інтернет.\'"><\/script>');
+  else if(t.ty==='ggb'){const go=(b,s)=>put('<!DOCTYPE html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><style>html,body{margin:0;height:100%;overflow:hidden}</style><div id="g"></div><script>('+ggbAgent+')('+JSON.stringify({g:GGB[t.g]?t.g:'graphing',m:/^[a-z0-9]{4,16}$/i.test(t.m||'')?t.m:'',b,s,base:GGBBASE})+')<\/script><script src="'+GGBURL+'" onload="ggbStart()" onerror="document.body.textContent=\'GeoGebra не завантажилася. Перевірте інтернет.\'"><\/script>');if(t.m&&t.gi>0){let n=0;const g=()=>matGet(t.m).then(async M=>{const e=M.els[t.gi];if(!e)throw 0;const r=await fetch(e.u);if(!r.ok)throw 0;go(b64u(new Uint8Array(await r.arrayBuffer())),e.s)}).catch(()=>{if(WN.get(t.id)!==w)return;if(++n<4)setTimeout(g,1500*n);else el.querySelector('.wb p').textContent='Не вдалося завантажити завдання з GeoGebra.'});g()}else if(!t.f)go('');else{let n=0;const g=()=>imgLoad(t.f).then(s=>{if(/^ggb:[A-Za-z0-9+/=]+$/.test(s))go(s.slice(4))},()=>{if(WN.get(t.id)===w)setTimeout(g,Math.min(6000,1000*++n))});g()}}
   else{/* сторінка з адресою data: має власне, чуже для дошки джерело: до входу вчителя й пам'яті дошки вона не дістане,
        а її вкладені сторінки можуть працювати між собою */
     fr.setAttribute('sandbox','allow-scripts allow-same-origin allow-forms allow-modals allow-popups allow-popups-to-escape-sandbox');
@@ -1762,7 +1766,7 @@ async function addTrainer(file){
 }
 /* ---------- відео й посилання ---------- */
 function vidOf(u){let m=/(?:youtube(?:-nocookie)?\.com\/(?:watch\?(?:\S*&)?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([\w-]{11})/i.exec(u);if(m){const s=/[?&#](?:t|start)=(?:(\d+)m)?(\d+)/.exec(u);return{v:'yt:'+m[1],s:s?(+s[1]||0)*60+ +s[2]:0}}m=/vimeo\.com\/(?:video\/|channels\/\w+\/)?(\d{6,12})/i.exec(u);return m?{v:'vm:'+m[1],s:0}:null}
-function addLink(u){if(!canEdit())return;if(!/^https?:\/\//i.test(u))u='https://'+u;try{u=new URL(u).href}catch(e){toast('Перевірте посилання.');return}const v=vidOf(u);
+function addLink(u,plain){if(!canEdit())return;const gm=plain?'':ggbId(u);if(gm){addMat(gm,/^\S+$/.test(u)?u:'');return}if(!/^https?:\/\//i.test(u))u='https://'+u;try{u=new URL(u).href}catch(e){toast('Перевірте посилання.');return}const v=vidOf(u);
   if(v){placeWin({ty:'vid',v:v.v,...(v.s?{s0:v.s}:{}),t:'Відео',w:800,h:450+HEAD});return}
   const p=freeSpot(320,56),q=new URL(u);let n='';try{n=decodeURIComponent(q.pathname.split('/').filter(Boolean).pop()||'').replace(/\.\w{2,5}$/,'').replace(/[-_+]+/g,' ').trim()}catch(e){}const t=add({k:'u',x:p[0],y:p[1],w:320,h:56,u,t:(/[a-zа-яіїєґ]{3}/i.test(n)?n:q.hostname.replace(/^www\./,'')).slice(0,120)});setTool('sel');sel=[t.id];const b=bounds(t),c=camRect();if(!inB({x0:c.x,y0:c.y,x1:c.x+c.w,y1:c.y+c.h},b.x0,b.y0,0)||!inB({x0:c.x,y0:c.y,x1:c.x+c.w,y1:c.y+c.h},b.x1,b.y1,0))fitRect(b,260,1);overlay()}
 const openLink=t=>{if(/^https?:/i.test(t.u))window.open(t.u,'_blank','noopener')};
@@ -1778,7 +1782,7 @@ addEventListener('message',e=>{if(e.origin!==YT||typeof e.data!=='string')return
   const jump=i.currentTime!=null&&q.pt!=null&&Math.abs(q.t-(q.pt+(q.s===1?(performance.now()-q.pn)/1000:0)))>2.5;if(performance.now()<q.mute){q.pt=q.t;q.pn=performance.now();return}
   if(s===q.s&&!jump)return;q.s=s;q.pt=q.t;q.pn=performance.now();const R=E_(w);if(R)R.child('v').set({b:CO.me,s,t:Math.round(q.t*10)/10,at:Math.round(stime())}).catch(()=>{})}});
 /* знімок екрана з буфера: для планшета, де немає Ctrl+V */
-async function fromClip(){try{for(const i of await navigator.clipboard.read()){const y=i.types.find(t=>/^image\//.test(t));if(y){addImage(new File([await i.getType(y)],'clip',{type:y}));return}if(i.types.includes('text/plain')){const s=(await(await i.getType('text/plain')).text()).trim();if(/^https?:\/\/\S+$/i.test(s)){addLink(s);return}}}toast('У буфері немає картинки. Спершу скопіюйте знімок екрана.')}catch(e){toast('Браузер не дав доступу до буфера. Збережіть знімок і вставте його як картинку.')}}
+async function fromClip(){try{for(const i of await navigator.clipboard.read()){const y=i.types.find(t=>/^image\//.test(t));if(y){addImage(new File([await i.getType(y)],'clip',{type:y}));return}if(i.types.includes('text/plain')){const s=(await(await i.getType('text/plain')).text()).trim();if(/^https?:\/\/\S+$/i.test(s)||ggbId(s)){addLink(s);return}}}toast('У буфері немає картинки. Спершу скопіюйте знімок екрана.')}catch(e){toast('Браузер не дав доступу до буфера. Збережіть знімок і вставте його як картинку.')}}
 /* ---------- числова пряма ---------- */
 function newLine(){const c=toW(VW/2+20,VH/2),k=v=>Math.round(v/CELL)*CELL,n=clamp(Math.floor((VW/cam.z/2-90)/CELL),3,10);return mk({k:'ax',one:1,x:k(c.x),y:k(c.y),u:CELL,l:n,r:n,tp:0,b:0})}
 function parseIv(s){
@@ -1796,7 +1800,39 @@ function addIvs(s){const e=$('#nle');let L;try{L=parseIv(s)}catch(x){e.textConte
   const q=actItems().find(t=>t.k==='ax'&&t.one||t.k==='iv');let h=q&&(q.k==='iv'?items.get(q.h):q),ops=[];if(!h){h=[...items.values()].filter(t=>t.one).sort((a,b)=>b.o-a.o)[0]}if(!h)h=add(newLine());
   const far=Math.max(0,...L.flatMap(i=>[i.a,i.b]).filter(v=>v!=null).map(v=>Math.abs(v)));if(far+1>Math.min(h.l,h.r)){const k=Math.min(60,Math.ceil(far)+2),n={...h,l:Math.max(h.l,k),r:Math.max(h.r,k)};ops.push([h.id,h,n]);h=n}
   const n=[...items.values()].filter(t=>t.k==='iv'&&t.h===h.id).length,c=['#2f5bd8','#d92d20','#1a9a5b','#e08a00','#8b3fd1'][n%5];for(const i of L){const t=mk({k:'iv',h:h.id,c,...i});ops.push([t.id,null,t])}commit(ops);setTool('sel');sel=[h.id];$('#nli').select();overlay()}
-function addGgb(g,m){placeWin({ty:'ggb',g,...(m?{m}:{}),t:'GeoGebra'+(m?'':': '+GGB[g]),w:960,h:640})}
+async function addGgbFile(file){
+  if(!file||!canEdit())return;if(file.size>15e6){toast('Файл завеликий: понад 15 МБ.');return}
+  const b=new Uint8Array(await file.arrayBuffer());if(b[0]!==80||b[1]!==75){toast('Це не схоже на файл GeoGebra (.ggb).');return}
+  const f=await imgSave('ggb:'+b64u(b));placeWin({ty:'ggb',f,t:'GeoGebra: '+file.name.replace(/\.ggb$/i,'').slice(0,66),w:960,h:640});
+}
+function addGgb(g){placeWin({ty:'ggb',g,t:'GeoGebra: '+GGB[g],w:960,h:640})}
+/* ---------- готові завдання з geogebra.org ---------- */
+/* код завдання з будь-якої адреси GeoGebra або з коду для вбудовування */
+function ggbId(s){s=String(s||'');if(!/\b(geogebra\.org|ggbm\.at)\//i.test(s))return'';
+  const id='([a-z0-9]{8}|\\d{1,8})(?![a-z0-9])';let m=new RegExp('#material/'+id,'i').exec(s);if(m)return m[1];
+  m=new RegExp('geogebra\\.org/(?:[a-z-]{2,5}/)?(?:m/m?|(?:material|materials)/(?:(?:show|iframe|edit|download|simple)/)?(?:id/)?|resource/|student/m|calculator/|geometry/|graphing/|classic/|3d/|cas/|suite/|notes/|o/)'+id,'i').exec(s)||new RegExp('ggbm\\.at/'+id,'i').exec(s);
+  return m&&!/^(geometry|graphing)$/i.test(m[1])?m[1]:''}
+const GOK=u=>/^https:\/\/([\w-]+\.)*geogebra\.org\//i.test(u||''),MATC=new Map();
+const GSET=['showToolBar','showAlgebraInput','showResetIcon','enableRightClick','enableLabelDrags','allowStyleBar','showZoomButtons','enableUndoRedo','appName','customToolBar','algebraInputPosition','randomSeed','errorDialogsActive','buttonShadows','buttonRounding'];
+function matGet(id){let p=MATC.get(id);if(!p){p=(async()=>{const c=new AbortController(),T=setTimeout(()=>c.abort(),12000);try{
+    const r=await fetch('https://www.geogebra.org/api/proxy.php?path='+encodeURIComponent('/materials/'+id+'?scope=basic'),{signal:c.signal,credentials:'omit'});if(r.status===403||r.status===404)return{gone:true,els:[],pages:[]};if(!r.ok)throw new Error('net');
+    const j=await r.json(),el=e=>{const q=e.settings||{},s={};for(const k of GSET)if(q[k]!==undefined)s[k]=q[k];return{u:e.url,t:String(e.title||''),p:GOK(e.previewUrl)?e.previewUrl:GOK(e.thumbUrl)?e.thumbUrl.replace('$1',''):'',w:+q.width||0,h:+q.height||0,s}};
+    const pages=[];for(const c of j.chapters||[])for(const g of c.pages||[])if(g&&/^[a-z0-9]{1,16}$/i.test(g.id))pages.push({id:String(g.id),t:String(g.title||''),p:GOK(g.thumbUrl)?g.thumbUrl:''});
+    return{t:String(j.title||''),book:!!j.chapters,pages,els:(j.elements?j.elements.filter(e=>e.type==='G'||e.type==='E'):j.url?[j]:[]).filter(e=>GOK(e.url)).map(el)}}finally{clearTimeout(T)}})();MATC.set(id,p);p.catch(()=>MATC.delete(id))}return p}
+/* розмір вікна: пропорції автора, але великим планом */
+function matPlace(id,gi,e,ti){const W=e&&e.w>=100?Math.min(e.w,2400):960,H=e&&e.h>=100?Math.min(e.h,2400):606,k=clamp(Math.min(1080/W,680/H),.3,2.5);
+  return placeWin({ty:'ggb',g:'graphing',m:id,...(gi?{gi}:{}),gw:W,t:('GeoGebra'+(ti?': '+ti:'')).slice(0,80),w:Math.round(W*k)+2,h:Math.round(H*k)+HEAD+2})}
+async function addMat(id,from){
+  if(!canEdit())return;const room=CO.room;toast('Відкриваю завдання GeoGebra…',15000);let M=null;try{M=await matGet(id)}catch(e){}if(CO.room!==room||!canEdit())return;$('#toast').hidden=true;
+  if(!M){matPlace(id,0,null,'');return}
+  if(M.gone){toast('Це завдання закрите або видалене. У GeoGebra увімкніть для нього доступ за посиланням.',6000);return}
+  if(M.book){if(!M.pages.length){toast('У цій книзі немає сторінок.');return}matPick('Що взяти з книги?',M.t,M.pages.map((p,i)=>({p:p.p,t:p.t||'Сторінка '+(i+1)})),i=>addMat(M.pages[i].id));return}
+  if(!M.els.length){toast('На цій сторінці немає об\'єкта GeoGebra, лише текст або питання.',5000);if(from)addLink(from,true);return}
+  if(M.els.length===1){matPlace(id,0,M.els[0],M.t);return}
+  matPick('Що показати на дошці?',M.t,M.els.map((e,i)=>({p:e.p,t:e.t||'Об\'єкт '+(i+1)})),i=>matPlace(id,i,M.els[i],M.els[i].t||M.t));
+}
+function matPick(h,ti,L,f){const d=scr('<h2>'+h+'</h2><p>'+esc(ti)+'</p><div class="pgs mt">'+L.map((e,i)=>'<button data-p="'+i+'"><i>'+(e.p?'<img alt="" loading="lazy" referrerpolicy="no-referrer" src="'+esc(e.p)+'">':'')+'</i><span>'+esc(e.t)+'</span></button>').join('')+'</div><div class="row"><span class="sp"></span><button class="bt">Скасувати</button></div>');
+  d.querySelector('.box').classList.add('wide');d.querySelectorAll('img').forEach(i=>i.addEventListener('error',()=>i.remove()));d.addEventListener('click',e=>{const p=e.target.closest('[data-p]');if(p){closeScr();f(+p.dataset.p)}else if(e.target.closest('.bt'))closeScr()})}
 /* ---------- PDF: обираємо сторінки, кожна стає картинкою ---------- */
 const PDFV='3.11.174',PDFURL='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/'+PDFV+'/',PDFX='https://cdn.jsdelivr.net/npm/pdfjs-dist@'+PDFV+'/';let PJ=null;
 const script=u=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=()=>no(new Error('net'));document.head.append(s)});
@@ -1832,7 +1868,8 @@ async function putPages(doc,L){
       const t=mk({k:'i',f,x,y,w:W0,h,lk:1,pg:L[i]});commit([[t.id,null,t]],true);done.push([t.id,null,t]);x+=W0+GAP;rowH=Math.max(rowH,h);if(done.length===1)fitRect(bounds(t),260,1.2)}catch(e){console.error(e)}
   }
   doc.destroy();if(done.length&&CO.room===room){undoS.push(done);redoS=[];histSync();setTool('pen');toast(done.length===L.length?'Готово. Пишіть просто на сторінках.':'Вставлено '+done.length+' з '+L.length+'. Решту не вдалося відкрити.')}else toast('Не вдалося вставити сторінки.')}
-function takeFile(f,x,y){if(!f)return;if(f.type==='application/pdf'||/\.pdf$/i.test(f.name))openPdf(f);else if(/html/.test(f.type)||/\.html?$/i.test(f.name))addTrainer(f);else if(/^image\//.test(f.type))addImage(f,x,y);else toast('Можна вставити картинку, PDF або тренажер (.html).')}
+function takeFile(f,x,y){if(!f)return;if(f.type==='application/pdf'||/\.pdf$/i.test(f.name))openPdf(f);else if(/html/.test(f.type)||/\.html?$/i.test(f.name))addTrainer(f);else if(/\.ggb$/i.test(f.name))addGgbFile(f).catch(()=>toast('Не вдалося відкрити файл.'));else if(/^image\//.test(f.type))addImage(f,x,y);else toast('Можна вставити картинку, PDF, файл GeoGebra (.ggb) або тренажер (.html).')}
+$('#pickggb').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(f)addGgbFile(f).catch(()=>toast('Не вдалося відкрити файл.'))});
 $('#pickpdf').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(f)openPdf(f)});
 $('#pickhtml').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(f)addTrainer(f).catch(()=>toast('Не вдалося відкрити файл.'))});
 
