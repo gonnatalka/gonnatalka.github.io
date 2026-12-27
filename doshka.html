@@ -128,21 +128,11 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 .pin{height:38px;border:1px solid var(--line);border-radius:10px;padding:0 12px;width:210px;font-size:16px;-webkit-user-select:text;user-select:text}
 .row{display:flex;gap:8px;align-items:center;margin-top:16px;flex-wrap:wrap}
 .row .sp{flex:1}
-.studs{display:flex;flex-direction:column;gap:6px;margin:14px 0 0}
-.st{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:12px;padding:4px 6px 4px 4px;flex-wrap:wrap}
-.st:hover{border-color:#b9c6f7}
-.st .go{flex:1;display:flex;align-items:center;gap:11px;text-align:left;padding:6px;border-radius:9px;font-weight:600;min-width:150px}
-.st small{font-weight:500;color:var(--mute)}
-.st .on{color:#1f7a55}
-.av{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:13px;font-weight:700;flex:none}
 .ic{width:36px;height:36px;border-radius:9px;display:grid;place-items:center;color:var(--mute)}
 .ic:hover{background:#f0f2f8;color:var(--ink)}
 .ic svg.i{width:19px;height:19px}
 .st .more{flex-basis:100%;display:flex;gap:6px;padding:4px 4px 6px;flex-wrap:wrap}
 .st .more input{flex:1;min-width:180px;height:36px;border:1px solid var(--line);border-radius:9px;padding:0 9px;font-size:12.5px;-webkit-user-select:text;user-select:text}
-.add{display:flex;gap:8px;margin-top:12px}
-.add input{flex:1;min-width:0;height:38px;border:1px solid var(--line);border-radius:10px;padding:0 12px;-webkit-user-select:text;user-select:text}
-.old{margin-top:16px;border-top:1px solid var(--line);padding-top:10px}
 .help{margin:10px 0 0;padding:0;list-style:none;display:grid;gap:8px}
 .help b{color:var(--ink)}
 .help li{color:var(--mute)}
@@ -202,12 +192,78 @@ body.lock #lp,body.lock #sb{display:none}
 .bms .nm:hover{background:#f0f2f8}
 .bms .ic{width:34px;height:34px}
 .mt{margin:0 2px 10px;color:var(--mute);max-width:300px}
-.old .bt{display:inline-flex;align-items:center;gap:8px}
-.mt{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}
-.mt i{aspect-ratio:1.4;overflow:hidden}
-.mt img{width:100%;height:100%;object-fit:contain;display:block;background:#fff}
 #hits{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;overflow:hidden}
 #hits path,#hits circle{cursor:move}
+.mts{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}
+.mts i{aspect-ratio:1.4;overflow:hidden}
+.mts img{width:100%;height:100%;object-fit:contain;display:block;background:#fff}
+/* початок */
+.home{display:block;padding:0;background:#fff linear-gradient(#e6ebf7 1px,transparent 1px) 0 -1px/32px 32px;background-image:linear-gradient(#e9edf8 1px,transparent 1px),linear-gradient(90deg,#e9edf8 1px,transparent 1px);background-size:32px 32px}
+.home .box{width:100%;min-height:100%;max-height:none;padding:0;border:0;border-radius:0;box-shadow:none;background:none;overflow:visible}
+.home header{position:relative;overflow:hidden;background:#2f49d1;color:#fff}
+.home header .in,.home main{max-width:1240px;margin:0 auto;padding:0 max(clamp(16px,4vw,48px),env(safe-area-inset-right,0px)) 0 max(clamp(16px,4vw,48px),env(safe-area-inset-left,0px))}
+.home header .in{position:relative;z-index:1;padding-top:calc(clamp(24px,4.5vh,44px) + env(safe-area-inset-top,0px));padding-bottom:clamp(24px,4.5vh,44px)}
+.home h2{font-size:clamp(32px,5vw,50px);line-height:1.05;letter-spacing:-.02em;font-weight:700;margin:0 0 10px}
+.home header p{color:#fff;font-size:17px;line-height:1.45;margin:0;max-width:min(30em,50%)}
+.home header .row .bt{height:46px;padding:0 20px;font-size:16px;border-color:transparent;background:#fff;color:#2338ab}
+.home header .row .bt.p{background:#ffc53d;color:#1d2433}
+.wire{position:absolute;right:max(8px,calc(50vw - 612px));bottom:0;display:flex;align-items:flex-end;pointer-events:none}
+.wire svg{width:auto;height:186px;margin:0 -10px -22px 0;flex:none}
+.wire svg:nth-child(2){height:142px;margin-bottom:14px}
+.wire svg:nth-child(3){height:172px}
+.wire path{stroke-width:1.3}
+.sol{display:block;overflow:visible}
+.sol path{stroke:#1d2433;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}
+.sol .l{fill:#fff}.sol .m{fill:#e3e6ee}.sol .d{fill:#b9c0d0}.sol .o{fill:none}
+.sol .n{stroke:none}
+.sol .h{fill:none;stroke-width:1.1;stroke-dasharray:3.5 3.5;opacity:.5}
+.sol .s{fill:#1d2433;opacity:.17}
+.home main{padding-top:24px;padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))}
+.home .studs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(196px,calc(50% - 7px)),1fr));gap:14px;margin:0}
+.home .st{position:relative;display:block;padding:0;border:0;border-radius:18px;background:var(--c);min-width:0}
+.home .go{display:flex;flex-direction:column;align-items:flex-start;gap:0;width:100%;height:100%;min-width:0;padding:16px 16px 14px;border-radius:18px;font-weight:500;text-align:left}
+.home .go .sol{width:min(132px,82%);align-self:center;margin:0 0 12px;transition:transform .22s cubic-bezier(.3,1.5,.6,1)}
+.home .go:hover .sol,.home .go:focus-visible .sol{transform:translateY(-7px) rotate(-3deg)}
+.home .go b{font-size:20px;line-height:1.2;font-weight:700;max-width:100%;overflow-wrap:anywhere}
+.home .st small{font-size:14px;color:#1d2433;margin-top:3px}
+.home .live small{font-weight:700;display:flex;align-items:center;gap:7px}
+.home .live small::before{content:"";width:10px;height:10px;border-radius:50%;background:#0c7a4b;box-shadow:0 0 0 3px #fff}
+.home .live .go{box-shadow:0 0 0 3px #fff,0 0 0 6px #0c7a4b}
+.home .st .ic{position:absolute;right:6px;top:6px;width:44px;height:44px;color:#1d2433;border-radius:12px}
+.home .st .ic:hover{background:rgba(255,255,255,.45)}
+.home .go.busy small{font-size:0}.home .go.busy small::before{display:none}.home .go.busy small::after{content:"Відкриваю дошку…";font-size:14px;font-weight:600}
+.home .open{grid-column:1/-1;display:flex;flex-wrap:wrap}
+.home .open .go{flex:0 1 210px}
+.home .open .more{flex:1 1 300px;align-content:center;align-items:center;gap:8px;padding:16px 56px 16px 16px}
+.home .more input,.home .add input{height:44px;font-size:16px;background:#fff;border:1px solid rgba(29,36,51,.35);border-radius:10px;padding:0 12px}
+.home .more input{flex:1 1 100%}
+.home .more .bt,.home footer .bt{height:44px;border-color:transparent}
+.home footer .bt{border-color:#c9d1e6;display:inline-flex;align-items:center;gap:8px}
+.home .bt.p{border-color:transparent}
+.home .add{display:flex;flex-direction:column;justify-content:flex-end;gap:8px;margin:0;padding:16px;border:2px dashed #93a1d8;border-radius:18px;background:#fff;min-height:196px}
+.home .add label{font-size:20px;line-height:1.2;font-weight:700;margin-bottom:auto}
+.home .add input{flex:none;width:100%}
+.home .add .bt{height:44px;background:#2f49d1;border-color:#2f49d1;color:#fff}
+.home .add .bt:hover{background:#2338ab}
+.home .wait{background:#e6eaf6;min-height:214px}
+.home section{margin-top:28px}
+.home h3{margin:0;font-size:18px}
+.home section p{margin:2px 0 8px}
+.home .chips{gap:8px}
+.home .chips button{min-height:44px;padding:0 14px;font-size:15px;font-weight:600;border-radius:12px;background:#fff;border-color:#c9d1e6}
+.home .chips button:hover{background:var(--soft)}
+.home footer{display:flex;flex-wrap:wrap;gap:8px;margin-top:28px}
+.home footer .sp{flex:1}
+@media (max-width:700px){.home header p{max-width:none}.wire{right:8px;bottom:auto;top:14px}.wire svg{display:none}.wire svg:nth-child(3){display:block;height:72px;margin:0}.home h2{font-size:30px}.home .go b,.home .add label{font-size:18px}}
+@media (prefers-reduced-motion:no-preference){.home .live .sol{animation:bob 2.6s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-6px)}}}
+@media (prefers-reduced-motion:reduce){.home .go .sol{transition:none}}
+.home .chips span{display:inline-flex;border:1px solid #c9d1e6;border-radius:12px;background:#fff;overflow:hidden}
+.home .chips span button{border:0;border-radius:0}
+.home .chips .x{width:40px;padding:0;font-size:19px;font-weight:500;color:var(--mute);border-left:1px solid #e3e8f4}
+.home .un{min-height:40px;margin-top:6px;color:#2338ab;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.shelf .st{display:grid;place-items:center;padding:26px 0}
+.shelf .sol{width:min(150px,76%)}
+@media (min-width:701px) and (max-width:1080px){.wire svg:first-child{display:none}}
 </style>
 </head>
 <body>
@@ -1459,7 +1515,7 @@ async function openRoom(room,role,name){
   let first=true;
   hook(R.child('u'),'value',s=>{const v=s.val()||{};delete v[CO.me];const had=CO.users;CO.users=v;for(const id of rem.keys())if(!v[id])rem.delete(id);
     const o=other();if(first&&o&&o.cam&&role==='s'){first=false;camShow(o.cam)}else if(o&&o.cam&&followOn()){const a=JSON.stringify(o.cam);if(a!==flast){flast=a;if(Date.now()-movedAt>2500)camShow(o.cam,160)}}
-    if(role==='t'&&Object.keys(v).length>Object.keys(had).length)toast(name+' на дошці.');trSync();redrawR()});
+    if(role==='t'&&Object.keys(v).length>Object.keys(had).length)toast(name+' на дошці.'+(Date.now()-cpAt<6000?' Посилання скопійовано.':''),Date.now()-cpAt<6000?5500:0);trSync();redrawR()});
   hook(R.child('cur'),'value',s=>{const v=s.val()||{};for(const id in v)if(id!==CO.me)rem.set(id,v[id]);for(const id of [...rem.keys()])if(!v[id])rem.delete(id);redrawR()});
   hook(R.child('d/bg'),'value',s=>bgSet(s.val()));hook(R.child('d/bm'),'value',s=>bmGot(s.val()));let ct=true;
   hook(R.child('ctl'),'value',s=>{const v=s.val()||{},o=CO.ctl;CO.ctl=v;floatGot(v,o,ct);ct=false;if(role==='s'){if(v.go&&v.go.t&&(!o.go||o.go.t!==v.go.t)&&Date.now()-(+v.go.t)<20000){movedAt=0;camShow(v.go)}
@@ -1524,48 +1580,39 @@ const linkOf=r=>location.origin+location.pathname+'?r='+r;
 async function copyLink(r){const u=linkOf(r);try{await navigator.clipboard.writeText(u);toast('Посилання скопійовано. Надішліть його учневі.')}catch(e){const d=scr('<h2>Посилання для учня</h2><div class="st"><div class="more"><input readonly value="'+esc(u)+'" aria-label="Посилання"></div></div><div class="row"><span class="sp"></span><button class="bt p">Готово</button></div>',true);d.querySelector('.bt').onclick=closeScr;d.querySelector('input').select()}}
 
 /* ---------- учні ---------- */
-const SL={list:{},old:{},on:{},w:{},ok:false,refs:[]};let sErr='',sOpen='',sDel='',sBusy=false;
+const SL={list:{},old:{},hid:{},on:{},w:{},ok:false,refs:[]};let sErr='',sOpen='',sDel='',sBusy=false;
 async function watchStudents(){
   const u=await whoami();if(!isTeacher(u)){return}await syncTk().catch(()=>{});if(SL.ok===TK())return;SL.refs.forEach(f=>f());SL.refs=[];SL.w={};SL.ok=TK();
-  const R=DB.ref('rooms/'+TK()),f=s=>{SL.list=s.val()||{};for(const r in SL.list)if(!SL.w[r]&&Object.keys(SL.w).length<80){const q=DB.ref('rooms/'+r+'/u');SL.w[r]=1;const g=s=>{SL.on[r]=Object.values(s.val()||{}).some(u=>u&&u.r==='s');startUpd()};q.on('value',g,()=>{});SL.refs.push(()=>q.off('value',g))}startUpd()};
+  const R=DB.ref('rooms/'+TK()),f=s=>{SL.list=s.val()||{};SL.got=true;for(const r in SL.list)if(!SL.w[r]&&Object.keys(SL.w).length<80){const q=DB.ref('rooms/'+r+'/u');SL.w[r]=1;const g=s=>{SL.on[r]=Object.values(s.val()||{}).some(u=>u&&u.r==='s');startUpd()};q.on('value',g,()=>{});SL.refs.push(()=>q.off('value',g))}startUpd()};
   R.child('list2').on('value',f,e=>{sErr=errText(e);SL.ok=false;startUpd()});SL.refs.push(()=>R.child('list2').off('value',f));
+  /* імена зі старої дошки, прибрані з цього списку: саму стару дошку не чіпаємо */const hf=s=>{SL.hid=s.val()||{};startUpd()};R.child('hid2').on('value',hf,()=>{});SL.refs.push(()=>R.child('hid2').off('value',hf));
   R.child('list').once('value').then(s=>{SL.old=s.val()||{};startUpd()}).catch(()=>{});
 }
-const AVC=['#3b5bdb','#1f9d6b','#c2570c','#8b3fd1','#c11574','#0e7490','#7a6100'];
-const ini=n=>n.trim().split(/\s+/).slice(0,2).map(w=>w[0]||'').join('').toUpperCase();
 let stEl=null;
-function startUpd(){if(stEl&&stEl.isConnected){const i=stEl.querySelector('#ns'),v=i&&i.value,fc=i&&document.activeElement===i,rn=stEl.querySelector('#rn');if(rn&&document.activeElement===rn)return;stEl.querySelector('.box').innerHTML=startHtml();const j=stEl.querySelector('#ns');if(j&&v){j.value=v}if(j&&fc)j.focus()}}
-function startHtml(){
-  const teach=AU&&isTeacher(AU.currentUser),L=Object.entries(SL.list).filter(([,v])=>v&&v.n).sort((a,b)=>(SL.on[b[0]]?1:0)-(SL.on[a[0]]?1:0)||(b[1].t||0)-(a[1].t||0)),have=new Set(L.map(([,v])=>v.n.trim().toLowerCase())),old=Object.values(SL.old).filter(v=>v&&v.n&&!have.has(String(v.n).trim().toLowerCase()));
-  let h='<h2>Мої учні</h2>';if(sErr)h+='<p class="note" role="alert">'+esc(sErr)+'</p>';
-  if(!teach)h+='<p>'+(AU?'Увійдіть, щоб бачити своїх учнів і писати з ними разом. Писати самостійно можна й без входу.':'Підключаюся…')+'</p>'+(AU?'<div class="row"><button class="bt p" data-s="in"'+(sBusy?' disabled':'')+'>Увійти через Google</button><button class="bt" data-s="solo">Писати без учня</button></div>':'');
-  else{h+='<div class="studs">'+L.map(([r,v],i)=>'<div class="st" data-r="'+esc(r)+'"><button class="go" data-s="go"><span class="av" style="background:'+AVC[[...v.n].reduce((s,c)=>s+c.charCodeAt(0),0)%7]+'">'+esc(ini(v.n))+'</span><span>'+esc(v.n)+'<br><small class="'+(SL.on[r]?'on':'')+'">'+(SL.on[r]?'зараз на дошці':v.t?'востаннє '+new Date(v.t).toLocaleDateString('uk-UA',{day:'numeric',month:'long'}):'ще не було занять')+'</small></span></button><button class="ic" data-s="link" title="Скопіювати посилання для учня" aria-label="Скопіювати посилання">'+ic('link')+'</button><button class="ic" data-s="more" title="Ще" aria-label="Ще">'+ic('more')+'</button>'+(sOpen===r?'<div class="more"><input id="rn" value="'+esc(v.n)+'" maxlength="40" aria-label="Ім\'я учня"><button class="bt" data-s="ren">Зберегти ім\'я</button><button class="bt" data-s="dev" title="Дозволити відкрити дошку на ще одному пристрої">Новий пристрій учня</button><button class="bt d" data-s="del">'+(sDel===r?'Точно видалити дошку?':'Видалити')+'</button></div>':'')+'</div>').join('')+(L.length?'':'<p>Додайте першого учня, і тут з\'явиться його дошка з посиланням.</p>')+'</div><form class="add"><input id="ns" placeholder="Ім\'я нового учня" maxlength="40" autocomplete="off" aria-label="Ім\'я нового учня"><button class="bt">Додати</button></form>';
-    h+='<div class="old"><button class="bt" data-s="tpl">'+ic('copy')+'Дошка-зразок</button><p>Підготуйте її один раз, і кожен новий учень почне з її копії.</p></div>';
-    if(old.length)h+='<div class="old"><p>Є у старій дошці. Торкніться імені, щоб створити нову дошку:</p><div class="chips">'+old.map(v=>'<button data-s="old" data-n="'+esc(v.n)+'">+ '+esc(v.n)+'</button>').join('')+'</div></div>'}
-  return h+'<div class="row">'+(teach||!AU?'<button class="bt" data-s="solo">Писати без учня</button>':'')+'<span class="sp"></span>'+(CO.R?'<button class="bt p" data-s="back">Назад на дошку</button>':'')+(teach?'<button class="bt" data-s="out">Вийти</button>':'')+'</div>';
-}
+function startUpd(){if(stEl&&stEl.isConnected){const i=stEl.querySelector('#ns'),v=i&&i.value,fc=i&&document.activeElement===i,rn=stEl.querySelector('#rn');if(rn&&document.activeElement===rn)return;const h=startHtml();if(stEl._h===h)return;stEl._h=h;stEl.querySelector('.box').innerHTML=h;const j=stEl.querySelector('#ns');if(j&&v){j.value=v}if(j&&fc)j.focus()}}
 /* дошка-зразок: нова дошка учня починається з її копії */
 async function tplRoom(make){/* tpl2, бо в tpl свій зразок тримає стара дошка: його не чіпаємо */const r=DB.ref('rooms/'+TK()+'/tpl2');let v=(await r.once('value')).val();if(typeof v!=='string'||!/^[a-z0-9]{16}$/.test(v))v=null;if(!v&&make){v=rid(16);await DB.ref().update({['rooms/'+v]:{d:{v:1},meta:{n:TPLN,t:TS()}},['rooms/'+TK()+'/tpl2']:v})}return v}
-async function newStudent(n){n=n.trim().slice(0,40);if(!n)return;const room=rid(16),up={},d={v:1};up['rooms/'+room]={d,meta:{n,t:TS()}};
+async function newStudent(n){n=n.trim().slice(0,40);if(!n)return;const room=rid(16),up={},d={v:1},cp=copyNow(linkOf(room));up['rooms/'+room]={d,meta:{n,t:TS()}};
   /* зі зразком негаразд — учень однаково має додатися */try{const tp=await tplRoom();if(tp){const v=(await DB.ref('rooms/'+tp+'/d').once('value')).val()||{},fr=(await DB.ref('rooms/'+tp+'/fr').once('value')).val()||{},F={};if(v.bg)d.bg=v.bg;if(v.bm)d.bm=v.bm;if(v.i){d.i=v.i;for(const k in v.i)try{const f=JSON.parse(v.i[k]).f;if(f&&fr[f]){F[f]=fr[f];up['rooms/f'+f+'/r/'+room]=true}}catch(e){}}if(Object.keys(F).length)up['rooms/'+room].fr=F}}catch(e){console.warn(e)}
-up['rooms/'+TK()+'/list2/'+room]={n,t:0};await DB.ref().update(up);toast(n+': дошку створено. Скопіюйте посилання й надішліть учневі.')}
+up['rooms/'+TK()+'/list2/'+room]={n,t:0};await DB.ref().update(up);toast(n+': дошку створено.'+(await cp?' Посилання вже скопійовано, вставте його учневі в чат.':' Торкніться учня, щоб відкрити її.'),5500)}
 async function delStudent(r){const v=(await DB.ref('rooms/'+r+'/d/i').once('value')).val()||{},fs=new Set(Object.keys((await DB.ref('rooms/'+r+'/fr').once('value')).val()||{}));for(const k in v)try{const t=JSON.parse(v[k]);if(t.f)fs.add(t.f)}catch(e){}
   if(CO.room===r){leaveRoom();await soloLoad();trSync()}await DB.ref().update({['rooms/'+r]:null,['rooms/'+TK()+'/list2/'+r]:null});
   for(const f of fs)await dropFile(f,r).catch(()=>{})}
 function startScr(){
-  sErr='';sOpen=sDel='';closePop();stEl=scr(startHtml());const w=stEl;
+  sErr='';sOpen=sDel='';closePop();stEl=scr(startHtml());stEl.classList.add('home');const w=stEl;
   loadFb().then(()=>whoami()).then(()=>{startUpd();return watchStudents()}).then(startUpd).catch(e=>{sErr=errText(e);startUpd()});
   w.addEventListener('submit',e=>{e.preventDefault();const i=$('#ns'),n=i.value;i.value='';newStudent(n).catch(x=>{sErr=errText(x);startUpd()})});
-  w.addEventListener('click',async e=>{const b=e.target.closest('[data-s]');if(!b)return;const s=b.dataset.s,row=b.closest('.st'),r=row&&row.dataset.r;sErr='';
+  w.addEventListener('click',async e=>{const b=e.target.closest('[data-s]');if(!b)return;const s=b.dataset.s,row=b.closest('.st'),r=row&&row.dataset.r;sErr='';w._h='';
     try{
       if(s==='in'){sBusy=true;b.disabled=true;try{await signIn()}finally{sBusy=false}await watchStudents();startUpd()}
       else if(s==='solo'){if(CO.R){leaveRoom();await soloLoad()}trSync();closeScr()}else if(s==='back')closeScr();
-      else if(s==='out'){if(CO.R){leaveRoom();await soloLoad()}SL.refs.forEach(f=>f());SL.refs=[];SL.ok=false;SL.list={};SL.old={};SL.w={};await AU.signOut();LS.set('doshka.tk',null);trSync();startUpd()}
-      else if(s==='go'){b.disabled=true;await openRoom(r,'t',SL.list[r].n);closeScr()}else if(s==='tpl'){b.disabled=true;await openRoom(await tplRoom(true),'t',TPLN);closeScr();toast('Це зразок. Усе, що тут поставите, побачать нові учні.')}else if(s==='link')copyLink(r);
+      else if(s==='out'){if(CO.R){leaveRoom();await soloLoad()}SL.refs.forEach(f=>f());SL.refs=[];SL.ok=false;SL.list={};SL.old={};SL.hid={};SL.w={};SL.got=false;await AU.signOut();LS.set('doshka.tk',null);trSync();startUpd()}
+      else if(s==='go'){const cp=copyNow(linkOf(r));b.disabled=true;b.classList.add('busy');await openRoom(r,'t',SL.list[r].n);const k=await cp;closeScr();toast(k?'Посилання на дошку скопійовано. Вставте його учневі в чат.':'Посилання не скопіювалося. Натисніть кнопку з ланцюжком угорі праворуч.',5500)}else if(s==='tpl'){b.disabled=true;await openRoom(await tplRoom(true),'t',TPLN);closeScr();toast('Це зразок. Усе, що тут поставите, побачать нові учні.')}else if(s==='link')copyLink(r);
       else if(s==='more'){sOpen=sOpen===r?'':r;sDel='';startUpd()}
       else if(s==='ren'){const n=$('#rn').value.trim().slice(0,40);if(n){$('#rn').blur();await DB.ref().update({['rooms/'+TK()+'/list2/'+r+'/n']:n,['rooms/'+r+'/meta/n']:n});if(CO.room===r){CO.name=n;document.title=n;trSync()}sOpen='';startUpd()}}
       else if(s==='dev'){await DB.ref('rooms/'+r+'/claim').set(true);toast('Нехай учень відкриє своє посилання на новому пристрої.')}
       else if(s==='del'){if(sDel!==r){sDel=r;startUpd()}else{sDel=sOpen='';await delStudent(r)}}
+      else if(s==='hide'){await DB.ref('rooms/'+TK()+'/hid2/'+b.dataset.r).set(true);toast('Прибрано зі списку. У старій дошці все лишилося.')}else if(s==='unhide')await DB.ref('rooms/'+TK()+'/hid2').remove();
       else if(s==='old')await newStudent(b.dataset.n);
     }catch(x){sErr=errText(x);startUpd()}});
 }
@@ -1860,7 +1907,7 @@ async function addMat(id,from){
   if(M.els.length===1){matPlace(id,0,M.els[0],M.t);return}
   matPick('Що показати на дошці?',M.t,M.els.map((e,i)=>({p:e.p,t:e.t||'Об\'єкт '+(i+1)})),i=>matPlace(id,i,M.els[i],M.els[i].t||M.t));
 }
-function matPick(h,ti,L,f){const d=scr('<h2>'+h+'</h2><p>'+esc(ti)+'</p><div class="pgs mt">'+L.map((e,i)=>'<button data-p="'+i+'"><i>'+(e.p?'<img alt="" loading="lazy" referrerpolicy="no-referrer" src="'+esc(e.p)+'">':'')+'</i><span>'+esc(e.t)+'</span></button>').join('')+'</div><div class="row"><span class="sp"></span><button class="bt">Скасувати</button></div>');
+function matPick(h,ti,L,f){const d=scr('<h2>'+h+'</h2><p>'+esc(ti)+'</p><div class="pgs mts">'+L.map((e,i)=>'<button data-p="'+i+'"><i>'+(e.p?'<img alt="" loading="lazy" referrerpolicy="no-referrer" src="'+esc(e.p)+'">':'')+'</i><span>'+esc(e.t)+'</span></button>').join('')+'</div><div class="row"><span class="sp"></span><button class="bt">Скасувати</button></div>');
   d.querySelector('.box').classList.add('wide');d.querySelectorAll('img').forEach(i=>i.addEventListener('error',()=>i.remove()));d.addEventListener('click',e=>{const p=e.target.closest('[data-p]');if(p){closeScr();f(+p.dataset.p)}else if(e.target.closest('.bt'))closeScr()})}
 /* ---------- PDF: обираємо сторінки, кожна стає картинкою ---------- */
 const PDFV='3.11.174',PDFURL='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/'+PDFV+'/',PDFX='https://cdn.jsdelivr.net/npm/pdfjs-dist@'+PDFV+'/';let PJ=null;
@@ -2054,6 +2101,43 @@ async function bakScr(){
 }
 pop.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.dataset.x==='bak'){closePop();bakScr()}});
 bmGot(LS.get('nd.bm'));
+
+/* ===== початок: полиця з геометричними тілами, у кожного учня своє ===== */
+const HF=(()=>{const p=(c,d)=>'<path class="'+c+'" d="'+d+'"/>',sh=(x,y,r)=>'<ellipse class="s" cx="'+x+'" cy="'+y+'" rx="'+r+'" ry="'+r*.17+'"/>';return[
+  /* куб */sh(70,88,46)+p('m','M26 40H72V86H26z')+p('l','M26 40L46 24H92L72 40z')+p('d','M72 40L92 24V70L72 86z')+p('h','M26 86L46 70H92M46 70V24'),
+  /* піраміда */sh(72,88,44)+p('l','M60 12L22 80L74 93z')+p('d','M60 12L74 93L102 73z')+p('h','M22 80L50 62L102 73M50 62L60 12'),
+  /* циліндр */sh(72,88,42)+p('m','M30 28V82a30 10 0 0 0 60 0V28z')+p('d n','M70 37.4V91.4Q89 89 90 82V28Q89 35 70 37.4z')+p('l','M30 28a30 10 0 0 0 60 0a30 10 0 0 0-60 0z')+p('h','M30 82a30 10 0 0 1 60 0'),
+  /* конус */sh(74,89,44)+p('l','M60 10L26 84a34 11 0 0 0 68 0z')+p('d n','M60 10L72 94Q92 92 94 84z')+p('h','M26 84a34 11 0 0 1 68 0M60 10V84'),
+  /* куля */sh(70,95,38)+p('l','M98 56a38 38 0 1 1-76 0a38 38 0 1 1 76 0z')+p('d n','M84 26.500A38 38 0 1 1 30 79.500A46 46 0 0 0 84 26.500z')+p('o','M22 56a38 11 0 0 0 76 0')+p('h','M22 56a38 11 0 0 1 76 0'),
+  /* призма */sh(68,90,46)+p('l','M18 90H68L43 36z')+p('d','M68 90L102 74L77 20L43 36z')+p('h','M18 90L52 74H102M52 74L77 20'),
+  /* октаедр */sh(68,101,30)+p('l','M60 8L22 52L70 65z')+p('m','M60 8L70 65L98 50z')+p('m','M60 102L22 52L70 65z')+p('d','M60 102L70 65L98 50z')+p('h','M22 52L50 41L98 50M60 8L50 41L60 102'),
+  /* шестикутна призма */sh(72,88,42)+p('l','M28 28L45 38V93L28 83z')+p('m','M45 38H76V93H45z')+p('d','M76 38L93 28V83L76 93z')+p('l','M28 28L45 18H76L93 28L76 38H45z')+p('h','M28 83L45 73H76L93 83M45 73V18M76 73V18')]})();
+const HC=['#ffc53d','#ff8d6b','#7ab8ff','#ff94bd','#4cc9c4','#b59cff','#ffa94d','#a5d65a'];
+const fig=i=>'<svg class="sol" viewBox="0 0 120 110" aria-hidden="true">'+HF[i]+'</svg>';
+/* фігура й колір учня сталі, а сусіди не повторюються, поки вистачає */
+function looks(ids){const o={},uf=new Set(),uc=new Set();for(const r of [...ids].sort()){const h=seedOf(r);let f=h%8,c=(h>>>5)%8;if(uf.size>7)uf.clear();if(uc.size>7)uc.clear();while(uf.has(f))f=(f+1)%8;while(uc.has(c))c=(c+3)%8;uf.add(f);uc.add(c);o[r]=[f,HC[c]]}return o}
+const when=t=>{if(!t)return'ще не було занять';const d=new Date(t),n=new Date(),k=Math.round((new Date(n.getFullYear(),n.getMonth(),n.getDate())-new Date(d.getFullYear(),d.getMonth(),d.getDate()))/864e5);return k<=0?'сьогодні':k===1?'учора':d.toLocaleDateString('uk-UA',{day:'numeric',month:'long'})};
+const hello=()=>{const h=new Date().getHours();return h<5||h>=18?'Доброго вечора!':h<11?'Доброго ранку!':'Доброго дня!'};
+
+/* копіюємо просто в дотику, до будь-якого очікування: інакше Safari не дозволить */
+let cpAt=0;
+function copyNow(u){
+  const old=()=>{const a=document.createElement('textarea'),f=document.activeElement;a.value=u;a.readOnly=true;a.style.cssText='position:fixed;left:0;top:0;opacity:0;font-size:16px';document.body.append(a);a.select();a.setSelectionRange(0,u.length);let k=false;try{k=document.execCommand('copy')}catch(e){}a.remove();if(f&&f.focus)f.focus();return k};
+  let p;try{p=navigator.clipboard.writeText(u).then(()=>true,old)}catch(e){p=Promise.resolve(old())}
+  return p.then(k=>{cpAt=k?Date.now():0;return k})}
+
+function startHtml(){
+  const teach=AU&&isTeacher(AU.currentUser),L=Object.entries(SL.list).filter(([,v])=>v&&v.n).sort((a,b)=>(SL.on[b[0]]?1:0)-(SL.on[a[0]]?1:0)||(b[1].t||0)-(a[1].t||0)),have=new Set(L.map(([,v])=>v.n.trim().toLowerCase())),olds=Object.entries(SL.old).filter(([,v])=>v&&v.n&&!have.has(String(v.n).trim().toLowerCase())),old=olds.filter(([r])=>!SL.hid[r]),lk=looks(L.map(l=>l[0]));
+  let h='<header><div class="in"><h2>'+hello()+'</h2><p>'+(teach?'З ким сьогодні урок? Торкніться учня: дошка відкриється, а посилання на неї скопіюється.':AU?'Увійдіть, щоб відкрити дошки своїх учнів. Писати самостійно можна й без входу.':'Підключаюся…')+'</p>'+(teach||!AU?'':'<div class="row"><button class="bt p" data-s="in"'+(sBusy?' disabled':'')+'>Увійти через Google</button><button class="bt" data-s="solo">Писати без учня</button></div>')+'</div><div class="wire" aria-hidden="true">'+fig(3)+fig(6)+fig(0)+'</div></header><main>';
+  if(sErr)h+='<p class="note" role="alert">'+esc(sErr)+'</p>';
+  if(teach){
+    h+='<div class="studs">'+(SL.got?L.map(([r,v])=>{const on=SL.on[r],op=sOpen===r;return'<div class="st'+(on?' live':'')+(op?' open':'')+'" data-r="'+esc(r)+'" style="--c:'+lk[r][1]+'"><button class="go" data-s="go">'+fig(lk[r][0])+'<b>'+esc(v.n)+'</b><small>'+(on?'зараз на дошці':when(v.t))+'</small></button><button class="ic" data-s="more" title="Змінити ім\'я, видалити" aria-label="Ще: '+esc(v.n)+'" aria-expanded="'+op+'">'+ic('more')+'</button>'+(op?'<div class="more"><input id="rn" value="'+esc(v.n)+'" maxlength="40" aria-label="Ім\'я учня"><button class="bt" data-s="ren">Зберегти ім\'я</button><button class="bt" data-s="link">Скопіювати посилання</button><button class="bt" data-s="dev" title="Дозволити відкрити дошку на ще одному пристрої">Новий пристрій учня</button><button class="bt d" data-s="del">'+(sDel===r?'Точно видалити дошку?':'Видалити')+'</button></div>':'')+'</div>'}).join('')+
+      '<form class="add"><label for="ns">'+(L.length?'Новий учень':'Додайте першого учня')+'</label><input id="ns" placeholder="Ім\'я" maxlength="40" autocomplete="off"><button class="bt">Додати</button></form>':'<div class="st wait"></div>'.repeat(4))+'</div>';
+    if(SL.got&&olds.length)h+='<section>'+(old.length?'<h3>Є у старій дошці</h3><p>Торкніться імені, щоб створити для учня нову дошку. Хрестик прибирає ім\'я лише звідси.</p><div class="chips">'+old.map(([r,v])=>'<span><button data-s="old" data-n="'+esc(v.n)+'">+ '+esc(v.n)+'</button><button class="x" data-s="hide" data-r="'+esc(r)+'" title="Прибрати зі списку" aria-label="Прибрати зі списку: '+esc(v.n)+'">×</button></span>').join('')+'</div>':'')+(old.length<olds.length?'<button class="un" data-s="unhide">Показати прибрані зі старої дошки: '+(olds.length-old.length)+'</button>':'')+'</section>';
+    h+='<footer><button class="bt" data-s="solo">Писати без учня</button><button class="bt" data-s="tpl" title="Кожен новий учень почне з копії цієї дошки">'+ic('copy')+'Зразок для нових учнів</button><span class="sp"></span>'+(CO.R?'<button class="bt p" data-s="back">Назад на дошку</button>':'')+'<button class="bt" data-s="out">Вийти</button></footer>'}
+  else if(AU)h+='<div class="studs shelf" aria-hidden="true">'+HC.map((c,i)=>'<div class="st" style="--c:'+c+'">'+fig((i*5+4)%8)+'</div>').join('')+'</div>';
+  return h+'</main>';
+}
 
 /* ---------- запуск ---------- */
 resize();setCur();trSync();
