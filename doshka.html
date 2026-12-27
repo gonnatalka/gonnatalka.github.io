@@ -90,6 +90,9 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 .pd.on{background:#1f9d6b;box-shadow:0 0 0 3px rgba(31,157,107,.18)}
 .pd.off{background:#e5484d}
 #net{color:#b42318;font-size:13px;padding:0 8px}
+#upc{color:#4a5672;font-size:13px;padding:0 8px;white-space:nowrap}
+.pgr{flex-wrap:wrap}
+.bk{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
 #zb{position:fixed;right:calc(10px + env(safe-area-inset-right,0px));bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:18;display:flex;gap:2px;padding:4px}
 #zb button{height:34px;min-width:34px;padding:0 7px;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-weight:600;font-size:13px}
@@ -298,7 +301,7 @@ const hyp=Math.hypot,r1=v=>Math.round(v*10)/10,clamp=(v,a,b)=>Math.max(a,Math.mi
 /* ---- камера: x,y — точка полотна в лівому верхньому куті екрана, z — масштаб ---- */
 const cam={x:-90,y:-60,z:1};
 let VW=innerWidth,VH=innerHeight,DPR=1;
-const ZMIN=.05,ZMAX=8;
+const ZMIN=.025,ZMAX=8;
 const toW=(sx,sy)=>({x:cam.x+sx/cam.z,y:cam.y+sy/cam.z});
 const toS=(x,y)=>({x:(x-cam.x)*cam.z,y:(y-cam.y)*cam.z});
 let dirtyS=true,dirtyL=true,rafOn=false,camHooks=[];
@@ -375,6 +378,7 @@ function clean(id,s){
     else if(!t.h&&!(isFinite(t.x)&&isFinite(t.y)))return null;
     if(t.c&&!colOK(t.c))t.c='#1d2433';
     if((t.k==='w'||t.k==='i'||t.k==='n'||t.k==='u')&&!(t.w>0&&t.h>0))return null;
+    if(t.k==='i'&&t.pd&&!(PDK.test(t.f||'')&&t.pd>0&&t.pd<=PDMAX&&Number.isInteger(t.pg)&&t.pg>0))return null;if(t.k==='i'&&t.nm)t.nm=String(t.nm).slice(0,60);
     if(t.k==='w'){t.t=String(t.t||'').slice(0,80);if(!['html','ggb','vid'].includes(t.ty)||t.ty==='vid'&&!/^(yt|vm):[\w-]{5,20}$/.test(t.v||''))return null}
     if(t.k==='u'){if(!/^https?:\/\/\S{3,2000}$/i.test(t.u||''))return null;t.t=String(t.t||'').slice(0,120)}
     if(t.k==='sc'||t.k==='sg'){const v3=v=>Array.isArray(v)&&v.length===3&&v.every(k=>typeof k==='number'&&isFinite(k)&&Math.abs(k)<9);if(!t.h||(t.k==='sg'?!v3(t.a)||t.b&&!v3(t.b):t.P&&!(Array.isArray(t.P)&&t.P.length===3&&t.P.every(v3))))return null}
@@ -864,7 +868,7 @@ function drawItem(c,t){
     case't':{c.fillStyle=t.c;c.font='500 '+t.s+'px '+FONT;c.textAlign='left';c.textBaseline='middle';t.t.split('\n').forEach((l,i)=>c.fillText(l,t.x,t.y+t.s*1.3*(i+.5)));break}
     case'w':break;
     case'n':{c.save();c.shadowColor='rgba(30,40,70,.22)';c.shadowBlur=10*cam.z*DPR;c.shadowOffsetY=3*cam.z*DPR;c.fillStyle=t.c;c.fillRect(t.x,t.y,t.w,t.h);c.restore();if(t.t&&edId!==t.id){const f=noteFit(t);c.fillStyle='#1d2433';c.font='500 '+f.s+'px '+FONT;c.textAlign='center';c.textBaseline='middle';const lh=f.s*1.25,y=t.y+t.h/2-lh*(f.L.length-1)/2;f.L.forEach((l,i)=>c.fillText(l,t.x+t.w/2,y+i*lh))}break}
-    case'i':{const im=image(t.f,t.w*cam.z*DPR);if(im)c.drawImage(im,t.x,t.y,t.w,t.h);else{c.fillStyle='#e6e9f1';c.fillRect(t.x,t.y,t.w,t.h);c.fillStyle='#667085';c.font='500 16px '+FONT;c.textAlign='center';c.textBaseline='middle';c.fillText('Зображення завантажується',t.x+t.w/2,t.y+t.h/2,t.w-10)}break}
+    case'i':{if(t.pd){drawPage(c,t);break}const im=image(t.f,t.w*cam.z*DPR);if(im)c.drawImage(im,t.x,t.y,t.w,t.h);else{c.fillStyle='#e6e9f1';c.fillRect(t.x,t.y,t.w,t.h);c.fillStyle='#667085';c.font='500 16px '+FONT;c.textAlign='center';c.textBaseline='middle';c.fillText('Зображення завантажується',t.x+t.w/2,t.y+t.h/2,t.w-10)}break}
     case'f':drawSolid(c,t);c.setLineDash([]);break;
     case'ax':drawAxes(c,t);break;
     case'iv':drawIv(c,t);break;
@@ -901,7 +905,7 @@ function frame(){
   if(dirtyS){grid(bx);winSync()}
   if(dirtyS&&slow>900&&now-camAt<60&&!ghost&&snapC.width===cv.width){if(!snapOk){snapOk=true;const s=snapC.getContext('2d');s.setTransform(1,0,0,1,0,0);s.clearRect(0,0,cv.width,cv.height);s.drawImage(cv,0,0)}
     const k=cam.z/snapCam.z;cx.setTransform(1,0,0,1,0,0);cx.clearRect(0,0,cv.width,cv.height);cx.drawImage(snapC,(snapCam.x-cam.x)*cam.z*DPR,(snapCam.y-cam.y)*cam.z*DPR,cv.width*k,cv.height*k);dirtyS=false;clearTimeout(setT);setT=setTimeout(()=>{camAt=0;redraw()},130)}
-  if(dirtyS){snapOk=false;Object.assign(snapCam,cam);if(snapC.width!==cv.width||snapC.height!==cv.height){snapC.width=cv.width;snapC.height=cv.height}slow=0;dirtyS=false;cx.setTransform(1,0,0,1,0,0);cx.clearRect(0,0,cv.width,cv.height);world(cx);const x0=cam.x-30,y0=cam.y-30,x1=cam.x+VW/cam.z+30,y1=cam.y+VH/cam.z+30;
+  if(dirtyS){snapOk=false;Object.assign(snapCam,cam);if(snapC.width!==cv.width||snapC.height!==cv.height){snapC.width=cv.width;snapC.height=cv.height}slow=0;FR++;dirtyS=false;cx.setTransform(1,0,0,1,0,0);cx.clearRect(0,0,cv.width,cv.height);world(cx);const x0=cam.x-30,y0=cam.y-30,x1=cam.x+VW/cam.z+30,y1=cam.y+VH/cam.z+30;
     for(const t of list()){const b=bounds(t);if(b.x1<x0||b.x0>x1||b.y1<y0||b.y0>y1)continue;slow++;cx.save();try{drawItem(cx,t)}catch(e){}cx.restore()}}
   if(dirtyL){dirtyL=false;lx.setTransform(DPR,0,0,DPR,0,0);lx.clearRect(0,0,VW,VH);world(lx);drawLive(lx)}
 }
@@ -1486,15 +1490,15 @@ function upImg(k,u){const room=CO.room,R=CO.R,id=room+k;if(upl.has(id)||!R)retur
       await Promise.all([F.child('r/'+room).set(true),R.child('fr/'+k).set(u.length)]);return}catch(e){if(i>5){toast('Файл не передано. Перевірте інтернет і вставте ще раз.');upl.delete(id);return}await new Promise(ok=>setTimeout(ok,3000))}}).finally(()=>upN--)}
 addEventListener('beforeunload',e=>{if(upN)e.preventDefault()});
 /* прибираємо з бази файли, яких на цій дошці вже немає й які не потрібні іншим */
-async function dropFile(k,room){const F=DB.ref('rooms/f'+k);await F.child('r/'+room).remove();const q=await F.child('r').once('value');if(!q.val())await F.remove()}
-async function tidy(){const room=CO.room,R=CO.R;if(!R||CO.role!=='t')return;const v=(await R.child('fr').once('value')).val()||{};if(CO.R!==R)return;const kept=(await R.child('bakx').once('value')).val()||{};if(CO.R!==R)return;const used=new Set([...items.values()].map(t=>t.f).filter(Boolean));for(const k in kept)for(const f in kept[k].fs||{})used.add(f);for(const k in v)if(!used.has(k)){await dropFile(k,room);await R.child('fr/'+k).remove()}}
+async function dropFile(k,room,size){const F=DB.ref('rooms/f'+k);await F.child('r/'+room).remove();const q=await F.child('r').once('value');if(!q.val()){if(PDK.test(k))await DB.ref('rooms/f'+k+'x').remove();for(let i=100;PDK.test(k)&&i<pcN(size||0);i+=100)await DB.ref(pcNode(k,i)).remove();await F.remove()}}
+async function tidy(){const room=CO.room,R=CO.R;if(!R||CO.role!=='t')return;const v=(await R.child('fr').once('value')).val()||{};if(CO.R!==R)return;const kept=(await R.child('bakx').once('value')).val()||{};if(CO.R!==R)return;const used=new Set([...items.values()].map(t=>t.f).filter(Boolean));for(const k in kept)for(const f in kept[k].fs||{})used.add(f);for(const k in v)if(!used.has(k)){await dropFile(k,room,v[k]);await R.child('fr/'+k).remove()}/* підручник, який минулого разу не встигли передати */for(const t of items.values())if(t.pd&&!v[t.f]&&await pcHave(t.f))upPdf(t.f,t.pd)}
 imgLoad=async k=>{if(!/^[a-z0-9]{6,40}$/.test(k))throw 0;const c=await IDB.get('f'+k);if(c)return c;if(!DB)throw 0;const F=DB.ref('rooms/f'+k),n=(await F.child('n').once('value')).val();if(!n)throw 0;let s='';for(let i=0;i<n;i++){const v=(await F.child('c'+i).once('value')).val();if(typeof v!=='string')throw 0;s+=v}IDB.put('f'+k,s);return s};
 
 /* ---------- зміни дошки ---------- */
 const str=t=>{const {id,hd,...o}=t;return JSON.stringify(o)};
 const sent=new Map(),PK=()=>'nd.pend.'+CO.room;let pend={};
 function savePend(){if(CO.room)LS.set(PK(),Object.keys(pend).length?pend:null)}
-outHook=L=>{if(!CO.R){soloSave();return}const up={};for(const [id,t] of L){const s=t?str(t):null;up['d/i/'+id]=s;pend[id]=s;if(t&&t.f)IDB.get('f'+t.f).then(u=>u&&upImg(t.f,u))}send(up)};
+outHook=L=>{if(!CO.R){soloSave();return}const up={};for(const [id,t] of L){const s=t?str(t):null;up['d/i/'+id]=s;pend[id]=s;if(t&&t.pd)upPdf(t.f,t.pd);else if(t&&t.f)IDB.get('f'+t.f).then(u=>u&&upImg(t.f,u))}send(up)};
 function send(up){const R=CO.R;if(!CO.on)savePend();R.update(up).then(()=>{if(CO.R!==R)return;for(const k in up){const id=k.slice(4);if(pend[id]===up[k])delete pend[id]}if(LS.get(PK()))savePend()}).catch(e=>{if(CO.R!==R)return;for(const k in up)delete pend[k.slice(4)];if(CO.room)toast(denied(e)?'База не прийняла зміну. Оновіть сторінку.':'Зміну не передано: немає зв\'язку.')})}
 addEventListener('pagehide',()=>{savePend();soloSave(true)});document.addEventListener('visibilitychange',()=>{if(document.hidden){savePend();soloSave(true)}});
 function gotItem(id,s){
@@ -1564,7 +1568,7 @@ remote=c=>{for(const [id,v] of rem){if(!v)continue;const l=v.l;
 /* ---------- верхній рядок ---------- */
 function trSync(){
   const o=other(),t=CO.role==='t',off=CO.R&&!CO.on;let h='';
-  if(off)h+='<span id="net">Немає зв\'язку, пишемо далі</span>';
+  if(off)h+='<span id="net">Немає зв\'язку, пишемо далі</span>';else if(pdPc)h+='<span id="upc">Передаю підручник: '+pdPc+'</span>';
   if(CO.role==='s')h+='<button id="who" data-a="none" style="cursor:default"><i class="pd'+(o?' on':'')+'"></i><span class="tx">'+(o?'Вчитель на дошці':'Чекаємо на вчителя')+'</span></button>'+(o?btn('tos','Перейти туди, де вчитель',ic('eye')):'');
   else if(t)h+='<button id="who" data-a="home" title="Учні"><i class="pd'+(o?' on':'')+'"></i><span class="tx">'+esc(CO.name)+'</span></button>'+(CO.name===TPLN?'':btn('link','Скопіювати посилання для учня')+btn('view','Екран учня',ic('eye'),CO.ctl.f||CO.ctl.l||watch?' class="on"':''));
   else h+='<button id="who" data-a="home">'+ic('home')+'<span class="tx">Учні</span></button>';
@@ -1595,9 +1599,9 @@ async function tplRoom(make){/* tpl2, бо в tpl свій зразок трим
 async function newStudent(n){n=n.trim().slice(0,40);if(!n)return;const room=rid(16),up={},d={v:1},cp=copyNow(linkOf(room));up['rooms/'+room]={d,meta:{n,t:TS()}};
   /* зі зразком негаразд — учень однаково має додатися */try{const tp=await tplRoom();if(tp){const v=(await DB.ref('rooms/'+tp+'/d').once('value')).val()||{},fr=(await DB.ref('rooms/'+tp+'/fr').once('value')).val()||{},F={};if(v.bg)d.bg=v.bg;if(v.bm)d.bm=v.bm;if(v.i){d.i=v.i;for(const k in v.i)try{const f=JSON.parse(v.i[k]).f;if(f&&fr[f]){F[f]=fr[f];up['rooms/f'+f+'/r/'+room]=true}}catch(e){}}if(Object.keys(F).length)up['rooms/'+room].fr=F}}catch(e){console.warn(e)}
 up['rooms/'+TK()+'/list2/'+room]={n,t:0};await DB.ref().update(up);toast(n+': дошку створено.'+(await cp?' Посилання вже скопійовано, вставте його учневі в чат.':' Торкніться учня, щоб відкрити її.'),5500)}
-async function delStudent(r){const v=(await DB.ref('rooms/'+r+'/d/i').once('value')).val()||{},fs=new Set(Object.keys((await DB.ref('rooms/'+r+'/fr').once('value')).val()||{}));for(const k in v)try{const t=JSON.parse(v[k]);if(t.f)fs.add(t.f)}catch(e){}
+async function delStudent(r){const v=(await DB.ref('rooms/'+r+'/d/i').once('value')).val()||{},fz=(await DB.ref('rooms/'+r+'/fr').once('value')).val()||{},fs=new Set(Object.keys(fz));for(const k in v)try{const t=JSON.parse(v[k]);if(t.f)fs.add(t.f)}catch(e){}
   if(CO.room===r){leaveRoom();await soloLoad();trSync()}await DB.ref().update({['rooms/'+r]:null,['rooms/'+TK()+'/list2/'+r]:null});
-  for(const f of fs)await dropFile(f,r).catch(()=>{})}
+  for(const f of fs)await dropFile(f,r,fz[f]).catch(()=>{})}
 function startScr(){
   sErr='';sOpen=sDel='';closePop();stEl=scr(startHtml());stEl.classList.add('home');const w=stEl;
   loadFb().then(()=>whoami()).then(()=>{startUpd();return watchStudents()}).then(startUpd).catch(e=>{sErr=errText(e);startUpd()});
@@ -1909,45 +1913,130 @@ async function addMat(id,from){
 }
 function matPick(h,ti,L,f){const d=scr('<h2>'+h+'</h2><p>'+esc(ti)+'</p><div class="pgs mts">'+L.map((e,i)=>'<button data-p="'+i+'"><i>'+(e.p?'<img alt="" loading="lazy" referrerpolicy="no-referrer" src="'+esc(e.p)+'">':'')+'</i><span>'+esc(e.t)+'</span></button>').join('')+'</div><div class="row"><span class="sp"></span><button class="bt">Скасувати</button></div>');
   d.querySelector('.box').classList.add('wide');d.querySelectorAll('img').forEach(i=>i.addEventListener('error',()=>i.remove()));d.addEventListener('click',e=>{const p=e.target.closest('[data-p]');if(p){closeScr();f(+p.dataset.p)}else if(e.target.closest('.bt'))closeScr()})}
-/* ---------- PDF: обираємо сторінки, кожна стає картинкою ---------- */
+/* ---------- PDF: обираємо сторінки, показує їх pdf.js (файл) ---------- */
 const PDFV='3.11.174',PDFURL='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/'+PDFV+'/',PDFX='https://cdn.jsdelivr.net/npm/pdfjs-dist@'+PDFV+'/';let PJ=null;
 const script=u=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=()=>no(new Error('net'));document.head.append(s)});
 const loadPdf=()=>PJ||(PJ=(async()=>{let b=PDFURL;try{await script(b+'pdf.min.js')}catch(e){b=PDFX+'build/';await script(b+'pdf.min.js')}window.pdfjsLib.GlobalWorkerOptions.workerSrc=b+'pdf.worker.min.js';return window.pdfjsLib})().catch(e=>{PJ=null;throw e}));
 const parseR=(s,n)=>{const o=new Set();for(const m of String(s).matchAll(/(\d+)\s*(?:[-–—]\s*(\d+))?/g)){let a=+m[1],b=m[2]?+m[2]:a;if(a>b)[a,b]=[b,a];for(let i=Math.max(1,a);i<=Math.min(n,b);i++)o.add(i)}return o};
 const fmtR=S0=>{const a=[...S0].sort((x,y)=>x-y),o=[];for(let i=0;i<a.length;i++){let j=i;while(a[j+1]===a[j]+1)j++;o.push(j>i?a[i]+'-'+a[j]:''+a[i]);i=j}return o.join(', ')};
 let recent=[];IDB.get('pdfs').then(v=>{if(Array.isArray(v))recent=v});
-const PMAX=40;
 async function openPdf(file,id){
-  if(!canEdit())return;let d=scr('<h2>Відкриваю підручник…</h2>'),doc=null,shut=false;
+  if(!canEdit())return;let d=scr('<h2>Відкриваю підручник…</h2>'),H=null,shut=false,key=null,size=0,nm='';
   try{
-    const buf=file?await file.arrayBuffer():await IDB.get('pdf.'+id);if(!buf)throw new Error('gone');
-    if(file){const k=rid(8);recent=[{id:k,n:file.name.replace(/\.pdf$/i,'').slice(0,80),s:file.size},...recent.filter(r=>!(r.n===file.name.replace(/\.pdf$/i,'').slice(0,80)&&r.s===file.size))].slice(0,6);IDB.put('pdf.'+k,buf.slice(0)).then(()=>IDB.put('pdfs',recent))}
-    const L=await loadPdf();doc=await L.getDocument({data:buf,cMapUrl:PDFX+'cmaps/',cMapPacked:true,standardFontDataUrl:PDFX+'standard_fonts/'}).promise;
-  }catch(e){scr('<h2>Не вдалося відкрити PDF</h2><p>'+(e&&e.name==='PasswordException'?'Файл захищено паролем.':e&&e.message==='net'?'Немає зв\'язку. Перевірте інтернет і спробуйте ще раз.':'Можливо, файл пошкоджений.')+'</p><div class="row"><span class="sp"></span><button class="bt p">Зрозуміло</button></div>',true).querySelector('.bt').onclick=closeScr;return}
-  const n=doc.numPages;let pick=new Set(n<=8?Array.from({length:n},(_,i)=>i+1):[]);
-  d=scr('<h2>Які сторінки вставити?</h2><p>Торкніться потрібних або впишіть номери. За раз до '+PMAX+' сторінок.</p><div class="pgs">'+Array.from({length:n},(_,i)=>'<button data-p="'+(i+1)+'" aria-label="Сторінка '+(i+1)+'"><i></i><span>'+(i+1)+'</span></button>').join('')+'</div><div class="row"><input class="pin" placeholder="наприклад 12-15, 20" inputmode="text" autocomplete="off" aria-label="Номери сторінок"><span class="sp"></span><button class="bt" data-x="no">Скасувати</button><button class="bt p" data-x="ok">Вставити</button></div>');
-  const bx=d.querySelector('.box'),inp=d.querySelector('.pin'),ok=d.querySelector('[data-x=ok]');bx.classList.add('wide');
-  const sync=k=>{d.querySelectorAll('[data-p]').forEach(b=>{const o=pick.has(+b.dataset.p);b.classList.toggle('on',o);b.setAttribute('aria-pressed',o)});if(!k)inp.value=fmtR(pick);ok.disabled=!pick.size||pick.size>PMAX;ok.textContent=pick.size>PMAX?'Забагато: '+pick.size:pick.size?'Вставити: '+pick.size:'Вставити'};sync();
-  const Q=[];let run=false;const work=async()=>{if(run)return;run=true;while(Q.length&&!shut){const b=Q.shift();try{const p=await doc.getPage(+b.dataset.p),v=p.getViewport({scale:1}),c=document.createElement('canvas'),k=220/v.width;c.width=220;c.height=Math.round(v.height*k);await p.render({canvasContext:c.getContext('2d'),viewport:p.getViewport({scale:k})}).promise;b.firstChild.replaceWith(c)}catch(e){}}run=false};
-  const io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){io.unobserve(e.target);Q.unshift(e.target)}work()},{root:d.querySelector('.pgs'),rootMargin:'200px'});d.querySelectorAll('[data-p]').forEach(b=>io.observe(b));
-  inp.addEventListener('input',()=>{pick=parseR(inp.value,n);sync(true);const f=Math.min(...pick);if(isFinite(f))d.querySelector('[data-p="'+f+'"]').scrollIntoView({block:'nearest'})});
+    if(file&&file.size>PDMAX)throw new Error('big');let b=file;if(file)nm=file.name.replace(/\.pdf$/i,'').slice(0,60);
+    else{const r=recent.find(q=>q.id===id);if(!r)throw new Error('gone');nm=r.n.slice(0,60);size=r.s;if(PDK.test(id)){if(!DB&&!PB.has(id)&&!await IDB.get('q'+id+'.0'))throw new Error('gone');key=Promise.resolve(id)}else{const a=await IDB.get('pdf.'+id);if(!a)throw new Error('gone');b=new Blob([a])}}
+    if(b){size=b.size;H=await pdfDoc(size,i=>pcBlob(b,i));key=pdfKey(b).then(async k=>{PB.set(k,b);if(!await IDB.get('q'+k+'.'+(pcN(size)-1)))await IDB.put('pb'+k,b);recent=[{id:k,n:nm,s:size},...recent.filter(r=>r.id!==k&&r.id!==id&&!(r.n===nm&&r.s===size))].slice(0,6);IDB.put('pdfs',recent);pdfKeep(k,b);return k});key.catch(()=>{})}
+    else H=await pdfDoc(size,i=>pcRead(id,size,i));
+  }catch(e){scr('<h2>Не вдалося відкрити PDF</h2><p>'+(e&&e.name==='PasswordException'?'Файл захищено паролем.':e&&e.message==='big'?'Файл завеликий: понад '+PDMAX/1e6+' МБ.':e&&e.message==='net'?'Немає зв\'язку. Перевірте інтернет і спробуйте ще раз.':e&&e.message==='gone'?'Цього файлу вже немає на пристрої. Виберіть його ще раз.':'Можливо, файл пошкоджений.')+'</p><div class="row"><span class="sp"></span><button class="bt p">Зрозуміло</button></div>',true).querySelector('.bt').onclick=closeScr;return}
+  const doc=H.d,n=doc.numPages;let pick=new Set(n<=8?Array.from({length:n},(_,i)=>i+1):[]);
+  d=scr('<h2>Які сторінки вставити?</h2><p>Візьміть усі, торкніться потрібних або впишіть номери.</p><div class="pgs">'+Array.from({length:n},(_,i)=>'<button data-p="'+(i+1)+'" aria-label="Сторінка '+(i+1)+'"><i></i><span>'+(i+1)+'</span></button>').join('')+'</div><div class="row pgr"><button class="bt" data-x="all"></button><input class="pin" placeholder="або номери: 12-15, 20" inputmode="text" autocomplete="off" aria-label="Номери сторінок"><span class="sp"></span><button class="bt" data-x="no">Скасувати</button><button class="bt p" data-x="ok">Вставити</button></div>');
+  const bx=d.querySelector('.box'),inp=d.querySelector('.pin'),ok=d.querySelector('[data-x=ok]'),al=d.querySelector('[data-x=all]');bx.classList.add('wide');
+  const sync=k=>{d.querySelectorAll('[data-p]').forEach(b=>{const o=pick.has(+b.dataset.p);b.classList.toggle('on',o);b.setAttribute('aria-pressed',o)});if(!k)inp.value=fmtR(pick);ok.disabled=!pick.size;ok.textContent=pick.size?'Вставити: '+pick.size:'Вставити';al.textContent=pick.size===n?'Зняти вибір':'Усі сторінки: '+n};sync();
+  const Q=[];let run=false;const work=async()=>{if(run)return;run=true;while(Q.length&&!shut){const b=Q.shift();try{const p=await doc.getPage(+b.dataset.p),v=p.getViewport({scale:1}),c=document.createElement('canvas'),k=160/v.width;c.width=160;c.height=Math.round(v.height*k);await p.render({canvasContext:c.getContext('2d'),viewport:p.getViewport({scale:k})}).promise;p.cleanup();b.firstChild.replaceWith(c)}catch(e){}}run=false};
+  const io=new IntersectionObserver(es=>{for(const e of es){const b=e.target;if(e.isIntersecting){if(b.firstChild.tagName==='I'){Q.push(b);Q.sort((a,b)=>a.dataset.p-b.dataset.p)}}else{const i=Q.indexOf(b);if(i>=0)Q.splice(i,1)}}work()},{root:d.querySelector('.pgs'),rootMargin:'200px'});d.querySelectorAll('[data-p]').forEach(b=>io.observe(b));
+  inp.addEventListener('input',()=>{pick=parseR(inp.value,n);sync(true);let f=Infinity;for(const v of pick)f=Math.min(f,v);if(isFinite(f))d.querySelector('[data-p="'+f+'"]').scrollIntoView({block:'nearest'})});
   d.addEventListener('click',e=>{const p=e.target.closest('[data-p]');if(p){const i=+p.dataset.p;pick.has(i)?pick.delete(i):pick.add(i);sync();return}
-    const x=e.target.closest('[data-x]');if(!x)return;shut=true;io.disconnect();closeScr();if(x.dataset.x==='ok')putPages(doc,[...pick].sort((a,b)=>a-b));else doc.destroy()});
+    const x=e.target.closest('[data-x]');if(!x)return;if(x.dataset.x==='all'){pick=pick.size===n?new Set():new Set(Array.from({length:n},(_,i)=>i+1));sync();return}shut=true;io.disconnect();closeScr();if(x.dataset.x==='ok')putPages(H,key,size,nm,[...pick].sort((a,b)=>a-b));else H.end()});
 }
-async function putPages(doc,L){
-  const room=CO.room,W0=800,GAP=32,cols=L.length<=4?L.length:Math.min(5,Math.ceil(Math.sqrt(L.length*1.6)));let spot=null,x=0,y=0,rowH=0,done=[];
-  for(let i=0;i<L.length;i++){
-    toast('Вставляю сторінки: '+(i+1)+' з '+L.length,60000);
-    try{const p=await doc.getPage(L[i]),v=p.getViewport({scale:1}),k=Math.min(1500/v.width,2200/v.height),vp=p.getViewport({scale:k}),c=document.createElement('canvas');c.width=Math.round(vp.width);c.height=Math.round(vp.height);const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);await p.render({canvasContext:g,viewport:vp}).promise;
-      const u=c.toDataURL('image/jpeg',.82);c.width=c.height=0;const h=r1(W0*v.height/v.width);if(CO.room!==room)break;const f=await imgSave(u);if(CO.room!==room)break;
-      if(!spot){spot=freeSpot(cols*(W0+GAP)-GAP,h);[x,y]=spot}else if(i%cols===0){x=spot[0];y+=Math.ceil((rowH+GAP)/CELL)*CELL;rowH=0}
-      const t=mk({k:'i',f,x,y,w:W0,h,lk:1,pg:L[i]});commit([[t.id,null,t]],true);done.push([t.id,null,t]);x+=W0+GAP;rowH=Math.max(rowH,h);if(done.length===1)fitRect(bounds(t),260,1.2)}catch(e){console.error(e)}
-  }
-  doc.destroy();if(done.length&&CO.room===room){undoS.push(done);redoS=[];histSync();setTool('pen');toast(done.length===L.length?'Готово. Пишіть просто на сторінках.':'Вставлено '+done.length+' з '+L.length+'. Решту не вдалося відкрити.')}else toast('Не вдалося вставити сторінки.')}
+/* сторінки кладемо рядками; від 21 сторінки — по 10 у рядку, щоб номер легко було знайти */
+async function putPages(H,key,size,nm,L){
+  const room=CO.room,W0=800,GAP=32,cols=L.length<=4?L.length:L.length>20?10:Math.min(5,Math.ceil(Math.sqrt(L.length*1.6))),P=[];
+  try{toast('Вставляю сторінки…',60000);let x=0,y=0,rowH=0;
+    for(let i=0;i<L.length;i++){if(i%50===49)toast('Вставляю сторінки: '+(i+1)+' з '+L.length,60000);let v;try{const p=await H.d.getPage(L[i]);v=p.getViewport({scale:1})}catch(e){continue}
+      const h=r1(W0*v.height/v.width);if(P.length&&P.length%cols===0){x=0;y+=Math.ceil((rowH+GAP)/CELL)*CELL;rowH=0}P.push({x,y,h,pg:L[i]});x+=W0+GAP;rowH=Math.max(rowH,h)}
+    const f=await key;H.end();if(CO.room!==room||!canEdit())return;if(!P.length)throw 0;
+    const s=freeSpot(cols*(W0+GAP)-GAP,P[P.length-1].y+rowH),A=P.map(p=>mk({k:'i',f,pd:size,pg:p.pg,nm,x:s[0]+p.x,y:s[1]+p.y,w:W0,h:p.h,lk:1}));addItems(A);fitRect(bounds(A[0]),260,1.2);setTool('pen');
+    toast(A.length<L.length?'Вставлено '+A.length+' з '+L.length+'. Решту не вдалося відкрити.':A.length>12?'Готово. Перейти до сторінки за номером можна в «Закладках».':'Готово. Пишіть просто на сторінках.',A.length>12?5000:0)}
+  catch(e){console.error(e);H.end();toast('Не вдалося вставити сторінки.')}}
 function takeFile(f,x,y){if(!f)return;if(f.type==='application/pdf'||/\.pdf$/i.test(f.name))openPdf(f);else if(/html/.test(f.type)||/\.html?$/i.test(f.name))addTrainer(f);else if(/\.ggb$/i.test(f.name))addGgbFile(f).catch(()=>toast('Не вдалося відкрити файл.'));else if(/^image\//.test(f.type))addImage(f,x,y);else toast('Можна вставити картинку, PDF, файл GeoGebra (.ggb) або тренажер (.html).')}
 $('#pickggb').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(f)addGgbFile(f).catch(()=>toast('Не вдалося відкрити файл.'))});
 $('#pickpdf').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(f)openPdf(f)});
 $('#pickhtml').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(f)addTrainer(f).catch(()=>toast('Не вдалося відкрити файл.'))});
+
+/* ===== підручник PDF: у базі лежить один файл шматками, а сторінку малює сам пристрій, коли її видно =====
+   запис сторінки: {k:'i', f:відбиток файлу, pg:номер, pd:розмір файлу в байтах, nm:назва}
+   шматок i лежить у rooms/f<відбиток>[p<i/100>]/c<i%100>, бо правила бази дозволяють до 100 шматків у вузлі */
+const PC=393216,PDMAX=200e6,PB=new Map(),PDK=/^b[a-z0-9]{20,38}$/;
+const pcN=s=>Math.ceil(s/PC),pcNode=(k,i)=>'rooms/f'+k+(i>=100?'p'+Math.floor(i/100):''),pcPath=(k,i)=>pcNode(k,i)+'/c'+i%100,pcBlob=(b,i)=>b.slice(i*PC,(i+1)*PC).arrayBuffer(),RESTQ='';
+/* великі шматки йдуть окремим запитом, щоб не затримувати живе малювання */
+async function rest(path,body){const u=AU&&AU.currentUser;if(!u)throw new Error('net');const url=DB.ref(path).toString()+'.json?auth='+encodeURIComponent(await u.getIdToken())+RESTQ;
+  const r=await fetch(body==null?url:url+'&print=silent',body==null?{}:{method:'PUT',body:JSON.stringify(body)});if(!r.ok)throw new Error(r.status===401||r.status===403?'permission':'net');return body==null?r.json():null}
+const pcGet=async p=>{try{return await rest(p)}catch(e){return(await DB.ref(p).once('value')).val()}},pcSet=async(p,s)=>{try{await rest(p,s)}catch(e){if(denied(e))throw e;await DB.ref(p).set(s)}};
+/* pb<відбиток> — увесь файл, доки його не розкладено на шматки: якщо сторінку закрили зарано, продовжуємо з нього */
+async function pcBack(k){if(PB.has(k))return true;const b=await IDB.get('pb'+k);if(!b)return false;if(!PB.has(k)){PB.set(k,b);pdfKeep(k,b)}return true}
+const pcHave=async k=>await pcBack(k)||!!await IDB.get('q'+k+'.0');
+const PM=new Map();/* кілька останніх шматків тримаємо в пам'яті */
+function pcRead(k,size,i){const K=k+'.'+i;let p=PM.get(K);if(p){PM.delete(K);PM.set(K,p);return p}p=pcRead0(k,size,i);PM.set(K,p);p.then(v=>v||PM.delete(K),()=>PM.delete(K));for(const q of PM.keys()){if(PM.size<=12)break;PM.delete(q)}return p}
+async function pcRead0(k,size,i){
+  const b=PB.get(k);if(b)return pcBlob(b,i);const c=await IDB.get('q'+k+'.'+i);if(c)return c;if(await pcBack(k))return pcBlob(PB.get(k),i);if(!DB)return null;
+  const s=await pcGet(pcPath(k,i));if(typeof s!=='string')return null;const u=unb(s);if(u.length!==Math.min(PC,size-i*PC))return null;const a=u.buffer;IDB.put('q'+k+'.'+i,a.slice(0));return a}
+/* pdf.js просить лише ті шматки, які потрібні для видимих сторінок */
+async function pdfDoc(size,read,map,seen){
+  const L=await loadPdf();let dead=false;const tr=new L.PDFDataRangeTransport(size,null);
+  tr.requestDataRange=(a,b)=>{(async()=>{const o=new Uint8Array(b-a);if(seen)for(let q=a;q<b;q+=PQ)seen.add(q/PQ);
+    await null;/* pdf.js чекає на відповідь не раніше, ніж завершить сам запит */if(map){let all=true;for(let q=a;q<b;q+=PQ){const m=map.get(q/PQ);if(!m){all=false;break}o.set(m,q-a)}if(all){tr.onDataRange(a,o);return}}
+    for(let i=Math.floor(a/PC);i*PC<b;i++){let c=null;for(let n=0;!c&&!dead;n++){try{c=await read(i)}catch(e){}if(!c)await new Promise(ok=>setTimeout(ok,Math.min(12000,1500*(n+1))))}if(dead)return;const s=i*PC,u=new Uint8Array(c),x=Math.max(a,s),y=Math.min(b,s+u.length);o.set(u.subarray(x-s,y-s),x-a)}tr.onDataRange(a,o)})()};
+  const T=L.getDocument({range:tr,length:size,rangeChunkSize:PQ,disableAutoFetch:true,disableStream:true,cMapUrl:PDFX+'cmaps/',cMapPacked:true,standardFontDataUrl:PDFX+'standard_fonts/'});
+  try{const d=await T.promise;return{d,end(){dead=true;T.destroy().catch(()=>{})}}}catch(e){dead=true;T.destroy().catch(()=>{});throw e}}
+/* відбиток файлу: той самий підручник у різних учнів лежить у базі один раз */
+async function pdfKey(b){const n=pcN(b.size),h=new Uint8Array(32*n);try{for(let i=0;i<n;i++)h.set(new Uint8Array(await crypto.subtle.digest('SHA-256',await pcBlob(b,i))),i*32);return'b'+[...new Uint8Array(await crypto.subtle.digest('SHA-256',h)).slice(0,14)].map(v=>v.toString(16).padStart(2,'0')).join('')}catch(e){if(e&&e.name==='NotReadableError')throw e;return'b'+rid(28)}}
+/* У багатьох підручниках описи сторінок розкидані по всьому файлу, і заради однієї сторінки довелося б качати його весь.
+   Тому окремо кладемо маленьку мапу: лише ті клаптики файлу, які потрібні, щоб знайти будь-яку сторінку. */
+const PQ=4096,PMAPS=new Map(),KEEP=new Map(),mapFor=s=>s>PC*4;
+async function pdfMap(b){const seen=new Set(),H=await pdfDoc(b.size,i=>pcBlob(b,i),null,seen);try{for(let i=1;i<=H.d.numPages;i++)try{await H.d.getPage(i)}catch(e){}}finally{H.end()}
+  const L=[...seen].sort((x,y)=>x-y);if(L.length*PQ>12e6)return null;const o=new Uint8Array(4+4*L.length+L.length*PQ),v=new DataView(o.buffer);v.setUint32(0,L.length);for(let i=0;i<L.length;i++){v.setUint32(4+4*i,L[i]);o.set(new Uint8Array(await b.slice(L[i]*PQ,(L[i]+1)*PQ).arrayBuffer()),4+4*L.length+i*PQ)}return o.buffer}
+function mapOpen(a,size){const v=new DataView(a),n=v.getUint32(0),M=new Map();for(let i=0;i<n;i++){const q=v.getUint32(4+4*i);M.set(q,new Uint8Array(a,4+4*n+i*PQ,Math.min(PQ,size-q*PQ)))}return M}
+function mapGet(k,size){if(!mapFor(size)||PB.has(k))return Promise.resolve(null);if(!PMAPS.has(k)){const p=(async()=>{let a=await IDB.get('m'+k);
+    if(!a&&DB)for(let t=0;!a;t++){let no=false;try{const s=await pcGet('rooms/f'+k+'x/c0');if(typeof s==='string'){let u=unb(s);const n=new DataView(u.buffer).getUint32(0),len=4+4*n+n*PQ,o=new Uint8Array(len);o.set(u);for(let i=1;i*PC<len;i++)o.set(unb(await pcGet('rooms/f'+k+'x/c'+i)),i*PC);a=o.buffer;IDB.put('m'+k,a)}else/* мапу передаємо першою: файл є, а її немає — отже, й не буде */no=typeof await pcGet(pcPath(k,0))==='string'}catch(e){a=null}if(no)break;if(!a)await new Promise(ok=>setTimeout(ok,Math.min(8000,1200*(t+1))))}
+    return a?mapOpen(a,size):null})();PMAPS.set(k,p);p.then(v=>v||PMAPS.delete(k),()=>PMAPS.delete(k))}return PMAPS.get(k)}
+/* KEEP: мапа, щойно готова (або null) */
+function pdfKeep(k,b){if(!KEEP.has(k))KEEP.set(k,(async()=>{if(!mapFor(b.size))return null;let m=await IDB.get('m'+k);if(!m){m=await pdfMap(b).catch(()=>null);if(m)await IDB.put('m'+k,m)}return m})().catch(()=>null));return pdfKeep0(k,b)}
+async function pdfKeep0(k,b){upN++;try{await KEEP.get(k);for(let i=0;i<pcN(b.size);i++)if(!await IDB.get('q'+k+'.'+i))await IDB.put('q'+k+'.'+i,await pcBlob(b,i));if(await IDB.get('q'+k+'.'+(pcN(b.size)-1)))await IDB.put('pb'+k,undefined)}catch(e){}finally{upN--}}
+/* передаємо файл до бази; якщо сторінку закрили посередині, наступного разу продовжуємо */
+let pdQ=Promise.resolve(),pdPc='';
+function upPdf(k,size){const room=CO.room,R=CO.R,id=room+k;if(!R||upl.has(id))return;upl.add(id);upN++;
+  pdQ=pdQ.then(async()=>{await pcBack(k);const F=DB.ref('rooms/f'+k),N=pcN(size),K='nd.up.'+k;let full=false;if(CO.role==='t')try{full=(await F.child('r').once('value')).exists()}catch(e){}
+    const m=await KEEP.get(k)||await IDB.get('m'+k);if(m&&!(full&&(await DB.ref('rooms/f'+k+'x/c0').once('value')).exists()))for(let j=0;j*PC<m.byteLength;j++)try{await pcSet('rooms/f'+k+'x/c'+j,b64u(new Uint8Array(m,j*PC,Math.min(PC,m.byteLength-j*PC))))}catch(e){if(!denied(e))throw e}
+    if(!full){let i=+LS.get(K)||0,bad=0;if(i&&CO.role==='t'&&!(await DB.ref(pcPath(k,0)).once('value')).exists())i=0;
+      const one=async j=>{for(;;)try{const c=PB.has(k)?await pcBlob(PB.get(k),j):await IDB.get('q'+k+'.'+j);if(!c)throw new Error('gone');await pcSet(pcPath(k,j),b64u(new Uint8Array(c)));return}catch(e){if(denied(e))return;/* такий шматок уже є */if(e.message==='gone'||++bad>20)throw e;await new Promise(ok=>setTimeout(ok,3000))}};
+      for(;i<N;i+=3){pdPc=N>3?Math.floor(i/N*100)+'%':'';trSync();await Promise.all([i,i+1,i+2].filter(j=>j<N).map(one));LS.set(K,i+3)}}
+    await F.child('r/'+room).set(true);await R.child('fr/'+k).set(size);LS.set(K,null)}).catch(e=>{upl.delete(id);if(e&&e.message!=='gone')toast('Підручник не передано до кінця. Відкрийте дошку ще раз, коли буде інтернет.',5000)}).finally(()=>{upN--;pdPc='';trSync()})}
+
+/* ---------- малювання видимих сторінок ---------- */
+const PG=new Map(),PDOC=new Map(),PLV=[480,900,1600,2400],PSM=130;let FR=0,pgT=0,pgRun=0;
+function pageDoc(k,size){let e=PDOC.get(k);if(!e){e={use:0,p:mapGet(k,size).then(m=>pdfDoc(size,i=>pcRead(k,size,i),m))};PDOC.set(k,e);e.p.catch(()=>PDOC.delete(k))}e.n=++useN;
+  const L=[...PDOC].filter(q=>!q[1].use&&q[1]!==e).sort((a,b)=>b[1].n-a[1].n);for(const [q,o] of L.slice(1)){PDOC.delete(q);o.p.then(d=>d.end()).catch(()=>{})}return e}
+function pageImg(t){
+  const K=t.f+'.'+t.pg,css=t.w*cam.z,px=css*DPR;let e=PG.get(K);if(!e){e={th:null,im:null,iw:0,busy:false,err:0,t};PG.set(K,e)}
+  e.fr=FR;e.n=++useN;e.d=hyp(t.x+t.w/2-cam.x-VW/2/cam.z,t.y+t.h/2-cam.y-VH/2/cam.z);e.want=css<PSM?0:px<=300?240:PLV.find(v=>v>=px*.95)||2400;
+  if(!e.busy&&e.err<4&&e.want>(e.im?e.iw:e.th?240:0)){e.busy=true;pgPump()}
+  return e}
+function pgPump(){if(!pgT)pgT=setTimeout(()=>{pgT=0;pgGo()},90)}
+function pgGo(){
+  while(pgRun<2){let b=null;for(const e of PG.values())if(e.busy&&!e.on){if(e.fr<FR){e.busy=false;continue}if(!b||e.d<b.d)b=e}if(!b)return;const e=b;e.on=true;pgRun++;let rel=false;const free=()=>{if(!rel){rel=true;pgRun--;pgPump()}};
+    /* сторінка, яку ще передають, не має затримувати решту */const w=setTimeout(free,8000);
+    pgDraw(e).then(()=>{e.err=0},x=>{console.warn(x);if(x&&x.message==='net'){}else e.err++;setTimeout(redraw,4000)}).finally(()=>{e.on=e.busy=false;clearTimeout(w);free();redraw()})}}
+async function pgDraw(e){
+  const t=e.t,D=pageDoc(t.f,t.pd);D.use++;
+  try{const q=await D.p,p=await q.d.getPage(t.pg),W=Math.max(240,e.want),v=p.getViewport({scale:1}),k=Math.min(W/v.width,Math.sqrt(8e6/v.width/v.height)),vp=p.getViewport({scale:k}),c=document.createElement('canvas');c.width=Math.max(1,Math.round(vp.width));c.height=Math.max(1,Math.round(vp.height));
+    const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);await p.render({canvasContext:g,viewport:vp}).promise;p.cleanup();
+    if(W<=240)e.th=c;else{if(e.im)e.im.width=0;e.im=c;e.iw=W;if(!e.th){const s=document.createElement('canvas');s.width=240;s.height=Math.max(1,Math.round(240*c.height/c.width));s.getContext('2d').drawImage(c,0,0,s.width,s.height);e.th=s}}
+    pgTrim()}finally{D.use--}}
+/* у пам'яті лише видиме й нещодавнє: на планшеті її мало */
+function pgTrim(){let s=0,n=0;const M=(navigator.maxTouchPoints>0?26e6:50e6);for(const e of [...PG.values()].sort((a,b)=>b.n-a.n)){if(e.im){s+=e.im.width*e.im.height;if(s>M&&e.fr<FR){e.im.width=0;e.im=null;e.iw=0}}if(e.th&&++n>160&&e.fr<FR){e.th.width=0;e.th=null}}}
+function drawPage(c,t){
+  const e=pageImg(t),css=t.w*cam.z,far=css<PSM,im=!far&&css*DPR>300&&e.im||e.th||e.im;c.fillStyle='#fff';c.fillRect(t.x,t.y,t.w,t.h);
+  if(im){if(far)c.globalAlpha*=.35;c.drawImage(im,t.x,t.y,t.w,t.h);c.globalAlpha=1}
+  c.strokeStyle='#cdd3e2';c.lineWidth=1/cam.z;c.strokeRect(t.x,t.y,t.w,t.h);
+  if(far||!im){c.fillStyle=far?'#3f4a63':'#667085';c.textAlign='center';c.textBaseline='middle';c.font='600 '+(far?t.w*.34:t.w*.12)+'px '+FONT;c.fillText(t.pg,t.x+t.w/2,t.y+t.h/2,t.w*.9);
+    if(!far){c.font='500 '+t.w*.032+'px '+FONT;c.fillText(e.err>3?'Сторінку не вдалося показати':'Сторінка завантажується',t.x+t.w/2,t.y+t.h/2+t.w*.11,t.w*.9)}}}
+
+/* ---------- знайти сторінку за номером ---------- */
+function books(){const B=new Map();for(const t of list())if(t.k==='i'&&t.pg){const n=t.nm||'';if(!B.has(n))B.set(n,[]);B.get(n).push(t)}return[...B]}
+const bookHtml=()=>books().map(([n,L],i)=>{const a=L.map(t=>t.pg),lo=Math.min(...a),hi=Math.max(...a);return'<h4 class="bk">'+esc(n||'Сторінки підручника')+'</h4><form class="fx" data-book="'+i+'"><input inputmode="numeric" autocomplete="off" maxlength="4" placeholder="Сторінка'+(hi>lo?' '+lo+'-'+hi:' '+lo)+'" aria-label="Номер сторінки"><button class="bt p">Перейти</button>'+(CO.role==='s'?'':'<button type="button" class="ic" data-bkx="'+i+'" title="Прибрати підручник з дошки" aria-label="Прибрати підручник з дошки">'+ic('del')+'</button>')+'</form>'}).join('');
+pop.addEventListener('submit',e=>{const f=e.target;if(!f.dataset.book)return;e.preventDefault();e.stopImmediatePropagation();const B=books()[+f.dataset.book],i=f.querySelector('input'),n=parseInt(i.value,10);if(!B||!n)return;
+  const q=toW(VW/2,VH/2),L=B[1].filter(t=>t.pg===n).sort((a,b)=>dist([a.x,a.y],[q.x,q.y])-dist([b.x,b.y],[q.x,q.y]));if(!L.length){toast('Сторінки '+n+' на дошці немає.');return}i.blur();closePop();userMoved();fitRect(bounds(L[0]),300,1.2)},true);
+pop.addEventListener('click',e=>{const b=e.target.closest('[data-bkx]');if(!b)return;const B=books()[+b.dataset.bkx];closePop();if(B&&canEdit()){removeIds(B[1].map(t=>t.id));toast('Підручник прибрано, написане лишилося. Повернути можна стрілкою «Скасувати».',4500)}},true);
 
 /* ===== написане поверх тренажера тримається свого рядка =====
    Той самий тренажер на різних пристроях має трохи різну висоту рядків: інші шрифти, значки, прокрутка.
@@ -2069,7 +2158,7 @@ const bmList=()=>Object.entries(BM).filter(([,v])=>v&&v.r&&typeof v.n==='string'
 function bmPut(id,v){if(CO.R)CO.R.child('d/bm/'+id).set(v).catch(()=>toast('Закладку не збережено. Перевірте інтернет.'));else{const o={...BM};if(v)o[id]=v;else delete o[id];LS.set('nd.bm',o);bmGot(o)}}
 const bmName=()=>{const n='Урок '+new Date().toLocaleDateString('uk-UA',{day:'2-digit',month:'2-digit'}),h=new Set(bmList().map(e=>e[1].n));let i=1,s=n;while(h.has(s))s=n+' ('+ ++i+')';return s};
 let bmEd='';
-POP.bm=()=>{const L=bmList(),s=CO.role==='s';return'<h4>Закладки</h4>'+(L.length?'<div class="bms">'+L.map(([k,v])=>bmEd===k?'<form id="bmr" class="fx" data-id="'+esc(k)+'"><input id="bmi" maxlength="60" value="'+esc(v.n)+'" aria-label="Назва закладки"><button class="bt p">Зберегти</button></form>':'<div><button class="nm" data-bm="'+esc(k)+'">'+ic('mk')+'<span>'+esc(v.n)+'</span></button>'+(s?'':'<button class="ic" data-bme="'+esc(k)+'" title="Змінити назву" aria-label="Змінити назву">'+ic('edit')+'</button><button class="ic" data-bmx="'+esc(k)+'" title="Прибрати закладку" aria-label="Прибрати закладку">'+ic('del')+'</button>')+'</div>').join('')+'</div>':'<p class="mt">Тут з\'являться місця, до яких можна повернутися одним дотиком.</p>')+(s?'':'<form class="fx" id="bma"><input id="bmn" maxlength="60" value="'+esc(bmName())+'" aria-label="Назва нової закладки"><button class="bt p">Позначити це місце</button></form><div class="lst one" style="margin-top:6px"><button data-x="bmnew">'+ic('plus')+'Новий урок на чистому місці</button></div>')};
+POP.bm=()=>{const L=bmList(),s=CO.role==='s';return bookHtml()+'<h4>Закладки</h4>'+(L.length?'<div class="bms">'+L.map(([k,v])=>bmEd===k?'<form id="bmr" class="fx" data-id="'+esc(k)+'"><input id="bmi" maxlength="60" value="'+esc(v.n)+'" aria-label="Назва закладки"><button class="bt p">Зберегти</button></form>':'<div><button class="nm" data-bm="'+esc(k)+'">'+ic('mk')+'<span>'+esc(v.n)+'</span></button>'+(s?'':'<button class="ic" data-bme="'+esc(k)+'" title="Змінити назву" aria-label="Змінити назву">'+ic('edit')+'</button><button class="ic" data-bmx="'+esc(k)+'" title="Прибрати закладку" aria-label="Прибрати закладку">'+ic('del')+'</button>')+'</div>').join('')+'</div>':'<p class="mt">Тут з\'являться місця, до яких можна повернутися одним дотиком.</p>')+(s?'':'<form class="fx" id="bma"><input id="bmn" maxlength="60" value="'+esc(bmName())+'" aria-label="Назва нової закладки"><button class="bt p">Позначити це місце</button></form><div class="lst one" style="margin-top:6px"><button data-x="bmnew">'+ic('plus')+'Новий урок на чистому місці</button></div>')};
 function bmNew(n,r){bmPut(rid(8),{n:n.trim().slice(0,60)||bmName(),r,t:Date.now()})}
 pop.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||popK!=='bm')return;const d=b.dataset;
   if(d.bm){const v=BM[d.bm];closePop();if(v){userMoved();camShow(v.r)}}
