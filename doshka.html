@@ -1584,6 +1584,7 @@ function trSync(){
   else if(t)h+='<button id="who" data-a="home" title="Учні"><i class="pd'+(o?' on':'')+'"></i><span class="tx">'+esc(CO.name)+'</span></button>'+(CO.name===TPLN?'':btn('link','Скопіювати посилання для учня')+btn('view','Екран учня',ic('eye'),CO.ctl.f||CO.ctl.l||watch?' class="on"':''));
   else h+='<button id="who" data-a="home">'+ic('home')+'<span class="tx">Учні</span></button>';
   if(tr._h!==h){tr._h=h;tr.innerHTML=h}
+  favSync();
 }
 POP.view=()=>'<div class="lst one"><button data-x="go">'+ic('call')+'Показати учневі це місце</button><button data-x="tos">'+ic('eye')+'Перейти туди, де учень</button></div>'+chk('vf','Учень іде за моїм екраном',!!CO.ctl.f)+chk('vw','Я йду за екраном учня',watch)+chk('vl','Учень лише дивиться',!!CO.ctl.l);
 const toOther=()=>{const o=other();if(o&&o.cam){movedAt=0;camShow(o.cam)}else toast(CO.role==='s'?'Вчителя зараз немає на дошці.':'Учня зараз немає на дошці.')};
@@ -1598,7 +1599,7 @@ async function copyLink(r){const u=linkOf(r);try{await navigator.clipboard.write
 const SL={list:{},old:{},hid:{},on:{},w:{},ok:false,refs:[]};let sErr='',sOpen='',sDel='',sBusy=false;
 async function watchStudents(){
   const u=await whoami();if(!isTeacher(u)){return}await syncTk().catch(()=>{});if(SL.ok===TK())return;SL.refs.forEach(f=>f());SL.refs=[];SL.w={};SL.ok=TK();
-  const R=DB.ref('rooms/'+TK()),f=s=>{SL.list=s.val()||{};SL.got=true;for(const r in SL.list)if(!SL.w[r]&&Object.keys(SL.w).length<80){const q=DB.ref('rooms/'+r+'/u');SL.w[r]=1;const g=s=>{SL.on[r]=Object.values(s.val()||{}).some(u=>u&&u.r==='s');startUpd()};q.on('value',g,()=>{});SL.refs.push(()=>q.off('value',g))}startUpd()};
+  const R=DB.ref('rooms/'+TK()),f=s=>{SL.list=s.val()||{};SL.got=true;favSync();for(const r in SL.list)if(!SL.w[r]&&Object.keys(SL.w).length<80){const q=DB.ref('rooms/'+r+'/u');SL.w[r]=1;const g=s=>{SL.on[r]=Object.values(s.val()||{}).some(u=>u&&u.r==='s');startUpd()};q.on('value',g,()=>{});SL.refs.push(()=>q.off('value',g))}startUpd()};
   R.child('list2').on('value',f,e=>{sErr=errText(e);SL.ok=false;startUpd()});SL.refs.push(()=>R.child('list2').off('value',f));
   /* імена зі старої дошки, прибрані з цього списку: саму стару дошку не чіпаємо */const hf=s=>{SL.hid=s.val()||{};startUpd()};R.child('hid2').on('value',hf,()=>{});SL.refs.push(()=>R.child('hid2').off('value',hf));
   R.child('list').once('value').then(s=>{SL.old=s.val()||{};startUpd()}).catch(()=>{});
@@ -2276,6 +2277,23 @@ function startHtml(){
   else if(AU)h+='<div class="studs shelf" aria-hidden="true">'+HC.map((c,i)=>'<div class="st" style="--c:'+c+'">'+fig((i*5+4)%8)+'</div>').join('')+'</div>';
   return h+'</main>';
 }
+
+/* ===== значок вкладки: фігура й колір відкритого учня, а без учня — жовтий куб ===== */
+const FV=[
+  [['l','M8 32L58 6L108 32L58 58z'],['m','M8 32L58 58V108L8 80z'],['d','M108 32L58 58V108L108 80z']],
+  [['l','M56 4L6 84L66 106z'],['d','M56 4L66 106L110 74z']],
+  [['m','M14 24V88a43 17 0 0 0 86 0V24z'],['d','M68 24V104.500Q100 101 100 88V24z'],['l','M14 24a43 17 0 0 0 86 0a43 17 0 0 0-86 0z']],
+  [['l','M57 3L10 88a47 18 0 0 0 94 0z'],['d','M57 3L72 105Q104 101 104 88z']],
+  [['l','M108 57a51 51 0 1 1-102 0a51 51 0 1 1 102 0z'],['d','M92 20A51 51 0 1 1 18 90.500A64 64 0 0 0 92 20z']],
+  [['l','M4 104H70L38 28z'],['d','M70 104L110 80L78 6L38 28z']],
+  [['l','M56 2L8 52L66 66z'],['m','M56 2L66 66L106 48z'],['m','M56 112L8 52L66 66z'],['d','M56 112L66 66L106 48z']],
+  [['l','M8 26L34 6H82L108 26L82 46H34z'],['m','M34 46H82V110H34z'],['l','M8 26L34 46V110L8 88z'],['d','M108 26L82 46V110L108 88z']]];
+const mixC=(a,b,k)=>'#'+[1,3,5].map(i=>Math.round(parseInt(a.substr(i,2),16)*(1-k)+parseInt(b.substr(i,2),16)*k).toString(16).padStart(2,'0')).join('');
+const favSvg=(f,c)=>{const C={l:mixC(c,'#ffffff',.42),m:c,d:mixC(c,'#1d2433',.34)};return'<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="-1 -1 116 116"><g stroke="#1d2433" stroke-width="6" stroke-linejoin="round">'+FV[f].map(p=>'<path fill="'+C[p[0]]+'" d="'+p[1]+'"/>').join('')+'</g></svg>'};
+/* PNG, бо значок у SVG показують не всі браузери */
+let favK='';
+function favSet(f,c){const k=f+c;if(k===favK)return;favK=k;const im=new Image();im.onload=()=>{if(favK!==k)return;const v=document.createElement('canvas');v.width=v.height=64;v.getContext('2d').drawImage(im,0,0,64,64);document.querySelectorAll('link[rel=icon]').forEach(l=>l.remove());const l=document.createElement('link');l.rel='icon';l.type='image/png';l.href=v.toDataURL();document.head.append(l)};im.src='data:image/svg+xml,'+encodeURIComponent(favSvg(f,c))}
+function favSync(){let v=null;if(CO.role==='t'&&CO.name!==TPLN){const L=SL.got&&SL.list[CO.room]?looks(Object.keys(SL.list).filter(r=>SL.list[r]&&SL.list[r].n))[CO.room]:null;v=L||LS.get('nd.look.'+CO.room);if(L)LS.set('nd.look.'+CO.room,L)}if(!v||!FV[v[0]]||!colOK(v[1]))v=[0,HC[0]];favSet(v[0],v[1])}
 
 /* ---------- запуск ---------- */
 resize();setCur();trSync();
