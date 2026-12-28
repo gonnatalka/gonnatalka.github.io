@@ -267,6 +267,16 @@ body.lock #lp,body.lock #sb{display:none}
 .shelf .st{display:grid;place-items:center;padding:26px 0}
 .shelf .sol{width:min(150px,76%)}
 @media (min-width:701px) and (max-width:1080px){.wire svg:first-child{display:none}}
+
+/* список тренажерів із папки */
+.tfl{overflow:auto;flex:1;min-height:120px;margin-top:10px;touch-action:pan-y}
+.tfl h4{margin:12px 0 4px;font-size:13px;font-weight:600;color:var(--mute)}
+.tfl>div{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(250px,100%),1fr));gap:4px 8px}
+.tfl [data-i]{display:flex;align-items:center;gap:10px;min-height:44px;padding:6px 10px;border-radius:10px;text-align:left;overflow-wrap:anywhere}
+.tfl [data-i] svg{flex:none}
+.tfl [data-i]:hover{background:#f0f2f8}
+.tfq{width:100%;margin-top:8px}
+.lnk{color:#2a45b8;text-decoration:underline;text-underline-offset:2px;padding:6px 4px}
 </style>
 </head>
 <body>
@@ -282,6 +292,7 @@ body.lock #lp,body.lock #sb{display:none}
 <div id="toast" role="status" hidden></div>
 <input id="pickpdf" type="file" accept="application/pdf,.pdf" hidden>
 <input id="pickggb" type="file" hidden>
+<input id="pickdir" type="file" webkitdirectory multiple hidden>
 <input id="pickhtml" type="file" accept=".html,.htm,text/html" hidden>
 <input id="pickimg" type="file" accept="image/*" multiple hidden>
 <script>
@@ -1391,7 +1402,7 @@ pop.addEventListener('click',e=>{
   if(d.i){const i=$('#gf')||$('#nli');i.focus();i.setRangeText(d.i,i.selectionStart,i.selectionEnd,'end');return}
   if(d.g){$('#gf').value=d.g;tryGraph();return}
   if(d.v){const k=popK;if(k==='ins'){addIns(d.v);closePop();return}S[{line:'ln',fig:'fig',sol:'sol',ang:'ang',cn:'cn',er:'er'}[k]]=d.v;save();closePop();if(k==='ang'||k==='cn')toast(k==='ang'?(d.v[0]==='t'?'Торкніться сторони. Ще раз туди ж, щоб прибрати.':'Торкніться вершини кута. Ще раз туди ж, щоб прибрати.'):('iod'.includes(d.v)?'Торкніться фігури.':'Торкніться вершини фігури.'),2200);return}
-  if(d.pdf){closePop();openPdf(null,d.pdf)}else if(d.ggb){closePop();addGgb(d.ggb)}else if(d.x==='pdf'||d.x==='html'||d.x==='ggb'){closePop();$('#pick'+d.x).click()}
+  if(d.pdf){closePop();openPdf(null,d.pdf)}else if(d.ggb){closePop();addGgb(d.ggb)}else if(d.x==='html'){closePop();tfDlg()}else if(d.x==='pdf'||d.x==='ggb'){closePop();$('#pick'+d.x).click()}
   else if(d.x==='img'){closePop();$('#pickimg').click()}else if(d.x==='text'){closePop();setTool('text');toast('Торкніться місця, де писати.',1800)}else if(d.x==='help'){closePop();helpScr()}
   else if(d.x==='sec'){closePop();startSec()}else if(d.x==='clip'){closePop();fromClip()}else if(d.x==='nline'){const a=add(newLine());setTool('sel');sel=[a.id];overlay();openPop('nl',lb('gr'),true)}else if(d.iv){const i=$('#nli');i.value=d.iv;addIvs(d.iv)}
   else if(d.x==='axes'){const a=add(newAxes());closePop();setTool('sel');sel=[a.id];overlay()}
@@ -2037,6 +2048,44 @@ const bookHtml=()=>books().map(([n,L],i)=>{const a=L.map(t=>t.pg),lo=Math.min(..
 pop.addEventListener('submit',e=>{const f=e.target;if(!f.dataset.book)return;e.preventDefault();e.stopImmediatePropagation();const B=books()[+f.dataset.book],i=f.querySelector('input'),n=parseInt(i.value,10);if(!B||!n)return;
   const q=toW(VW/2,VH/2),L=B[1].filter(t=>t.pg===n).sort((a,b)=>dist([a.x,a.y],[q.x,q.y])-dist([b.x,b.y],[q.x,q.y]));if(!L.length){toast('Сторінки '+n+' на дошці немає.');return}i.blur();closePop();userMoved();fitRect(bounds(L[0]),300,1.2)},true);
 pop.addEventListener('click',e=>{const b=e.target.closest('[data-bkx]');if(!b)return;const B=books()[+b.dataset.bkx];closePop();if(B&&canEdit()){removeIds(B[1].map(t=>t.id));toast('Підручник прибрано, написане лишилося. Повернути можна стрілкою «Скасувати».',4500)}},true);
+
+/* ===== папка з тренажерами: обираємо раз, далі беремо тренажери зі списку =====
+   Chrome та Edge на комп'ютері пам'ятають саму папку, і список завжди свіжий;
+   решта браузерів цього не вміють, тому там дошка зберігає в собі копії файлів */
+let TF=null;                      /* {h:папка, n:назва} або {c:[{n:назва, p:підпапка, k:ключ}], n, t:коли скопійовано} */
+IDB.get('trf').then(v=>{if(v&&!TF)TF=v});
+const TFP=()=>typeof window.showDirectoryPicker==='function',isHtml=n=>/\.html?$/i.test(n)&&!/^\./.test(n),byName=(a,b)=>a.p.localeCompare(b.p,'uk',{numeric:true})||a.n.localeCompare(b.n,'uk',{numeric:true});
+async function tfWalk(h,p,d,o){for await(const e of h.values()){if(o.length>=600)return;if(e.kind==='file'){if(isHtml(e.name))o.push({n:e.name,p,get:()=>e.getFile()})}else if(d<3&&!/^(\.|node_modules$)/.test(e.name))try{await tfWalk(e,p?p+' / '+e.name:e.name,d+1,o)}catch(x){}}}
+async function tfList(){
+  if(TF.h){if(await TF.h.queryPermission({mode:'read'})!=='granted'&&await TF.h.requestPermission({mode:'read'})!=='granted')throw new Error('perm');const o=[];await tfWalk(TF.h,'',0,o);return o.sort(byName)}
+  return TF.c.map(q=>({n:q.n,p:q.p,get:async()=>{const s=await IDB.get('trf.'+q.k);if(typeof s!=='string')throw new Error('gone');return new File([s],q.n,{type:'text/html'})}})).sort(byName)}
+async function tfPick(){
+  if(!TFP()){$('#pickdir').click();return}
+  let h;try{h=await window.showDirectoryPicker({id:'trainers',mode:'read'})}catch(e){if(e&&e.name!=='AbortError')toast('Браузер не дав відкрити цю папку. Спробуйте іншу.',4500);return}
+  await tfSet({h,n:h.name});tfDlg()}
+async function tfSet(v){const old=TF;TF=v;await IDB.put('trf',v);if(old&&old.c)for(const q of old.c)await IDB.put('trf.'+q.k,undefined)}
+/* запасний шлях: папка або кілька файлів одразу, зберігаємо копії */
+async function tfCopy(L){
+  const F=[...L].filter(f=>isHtml(f.name)&&f.size<=15e6).slice(0,300);if(!F.length){toast('Тут немає тренажерів (.html).');return}
+  scr('<h2>Зберігаю тренажери…</h2>');const c=[],run=rid(6);let n='';
+  for(const [i,f] of F.entries())try{const a=(f.webkitRelativePath||'').split('/');if(a.length>1)n=a[0];const k=run+i;await IDB.put('trf.'+k,await f.text());c.push({n:f.name,p:a.slice(1,-1).join(' / '),k})}catch(e){}
+  if(!c.length||typeof await IDB.get('trf.'+c[c.length-1].k)!=='string'){closeScr();toast('Не вдалося зберегти тренажери на цьому пристрої.');return}
+  await tfSet({c,n,t:Date.now()});tfDlg()}
+function tfDlg(){
+  if(!canEdit())return;const foot='<div class="row"><button class="bt" data-x="one">Вибрати один файл</button><span class="sp"></span><button class="bt" data-x="no">Закрити</button></div>';
+  const on=d=>{d.querySelector('.box').classList.add('wide');d.addEventListener('click',e=>{const x=(e.target.closest('[data-x]')||{dataset:{}}).dataset.x;if(x==='no')closeScr();else if(x==='one'){closeScr();$('#pickhtml').click()}else if(x==='dir')tfPick();else if(x==='again')tfDlg()});return d};
+  if(!TF){const d=on(scr('<h2>Де лежать ваші тренажери?</h2><p>Оберіть папку один раз. Далі тренажери будуть тут списком.</p><div class="row"><button class="bt p" data-x="dir">Обрати папку</button></div><p style="font-size:13.5px">'+(TFP()?'Самі «Завантаження», «Документи» чи «Робочий стіл» браузер обрати не дасть. Покладіть тренажери в окрему папку всередині них.':'Дошка збереже копії тренажерів у цьому браузері. Коли в папці щось зміниться, оберіть її ще раз.')+'</p>'+foot,true));d.querySelector('.box').classList.remove('wide');return}
+  const d=on(scr('<h2>Мої тренажери</h2><p>'+(TF.n?'Папка «'+esc(TF.n)+'»':'Збережені файли')+(TF.c?', копія від '+new Date(TF.t).toLocaleDateString('uk-UA',{day:'numeric',month:'long'}):'')+' <button class="lnk" data-x="dir">'+(TF.c?'Оновити або змінити':'Змінити папку')+'</button></p><input class="pin tfq" placeholder="Знайти за назвою" autocomplete="off" aria-label="Знайти тренажер за назвою" hidden><div class="tfl"><p>Відкриваю папку…</p></div>'+foot,true)),bx=d.querySelector('.tfl'),q=d.querySelector('.tfq');let L=[];
+  const last=()=>LS.get('nd.trl')||[],key=f=>f.p+'/'+f.n;
+  const draw=()=>{const s=q.value.trim().toLowerCase(),M=L.filter(f=>(f.p+' '+f.n).toLowerCase().includes(s)),li=f=>'<button data-i="'+L.indexOf(f)+'">'+ic('html')+'<span>'+esc(f.n.replace(/\.html?$/i,''))+'</span></button>';let h='',p='';
+    const R=s||L.length<9?[]:last().map(k=>L.find(f=>key(f)===k)).filter(Boolean);if(R.length)h+='<h4>Нещодавні</h4><div>'+R.map(li).join('')+'</div><h4>Усі</h4>';
+    h+='<div>';for(const f of M){if(f.p!==p){p=f.p;h+='</div><h4>'+esc(p)+'</h4><div>'}h+=li(f)}bx.innerHTML=M.length?h+'</div>':'<p>'+(L.length?'Такої назви немає.':'У цій папці немає тренажерів (.html).')+'</p>'};
+  q.addEventListener('input',draw);
+  bx.addEventListener('click',async e=>{const b=e.target.closest('[data-i]');if(!b)return;const f=L[+b.dataset.i];try{const x=await f.get();if(!d.isConnected)return;closeScr();await addTrainer(x);LS.set('nd.trl',[key(f),...last().filter(k=>k!==key(f))].slice(0,4))}catch(x){toast('Не вдалося відкрити файл. Можливо, його перемістили.')}});
+  tfList().then(o=>{L=o;q.hidden=o.length<9;draw();if(!q.hidden&&matchMedia('(hover:hover)').matches)q.focus()}).catch(e=>{bx.innerHTML=e&&e.message==='perm'?'<p>Браузер питає дозволу відкрити папку. Натисніть «Дозволити».</p><button class="bt p" data-x="again">Відкрити папку</button>':'<p>Не вдалося відкрити папку. Можливо, її перемістили або перейменували.</p><button class="bt p" data-x="dir">Обрати папку</button>'})}
+$('#pickdir').addEventListener('change',e=>{const L=[...e.target.files];e.target.value='';if(L.length)tfCopy(L)});
+/* де браузер не вміє обирати папку, обираємо кілька файлів одразу */
+if(!('webkitdirectory' in document.createElement('input')))$('#pickdir').accept='.html,.htm,text/html';
 
 /* ===== написане поверх тренажера тримається свого рядка =====
    Той самий тренажер на різних пристроях має трохи різну висоту рядків: інші шрифти, значки, прокрутка.
