@@ -1259,7 +1259,7 @@ function drawLive(c){
       if(h.k==='r'||h.k==='o'){c.beginPath();c.arc(h.x,h.y,3/z,0,4.4);c.lineWidth=1.3/z;c.stroke()}}}
   drawSP(c);
   if(hover&&!pinch&&!panP&&canEdit()){const [x,y]=hover;
-    if(S.tool==='pen'||S.tool==='mark'){const w=S.tool==='pen'?S.w:S.mw,r=Math.max(5/z,w+2/z)/2;c.beginPath();c.arc(x,y,r,0,TAU);c.fillStyle=S.tool==='pen'?S.c:S.mc;c.globalAlpha=S.tool==='pen'?1:.45;c.fill();c.globalAlpha=1;c.lineWidth=1/z;c.strokeStyle=S.c==='#ffffff'?'#667085':'#fff';c.stroke()}
+    if(S.tool==='pen'||S.tool==='mark'){const w=S.tool==='pen'?S.w:S.mw,r=S.tool==='pen'?/* точка вдвічі більша за тонку лінію, щоб її було видно */Math.max(5/z,Math.min(w+2/z,w/2+4/z)):Math.max(5/z,w+2/z)/2;c.beginPath();c.arc(x,y,r,0,TAU);c.fillStyle=S.tool==='pen'?S.c:S.mc;c.globalAlpha=S.tool==='pen'?1:.45;c.fill();c.globalAlpha=1;c.lineWidth=1/z;c.strokeStyle=S.c==='#ffffff'?'#667085':'#fff';c.stroke()}
     else if(S.tool==='er'){c.beginPath();c.arc(x,y,(S.er==='part'?S.es/2:Math.max(8,S.es/3))/z,0,TAU);c.fillStyle='rgba(255,255,255,.7)';c.fill();c.strokeStyle='#667085';c.lineWidth=1.4/z;c.stroke()}
     else if(['line','fig','sol','dot'].includes(S.tool)&&!G){const q=snapPt(x,y);if(q[2]){c.beginPath();c.arc(q[0],q[1],5/z,0,TAU);c.strokeStyle='#3b5bdb';c.lineWidth=1.6/z;c.stroke()}}}
   barSync();
